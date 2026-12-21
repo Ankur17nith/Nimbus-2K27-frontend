@@ -12,6 +12,9 @@ class SignIn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
+    final busy = state.startsWith('loading'),
+        success = state == 'success',
+        offline = state == 'offline';
     return Scaffold(
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -29,12 +32,20 @@ class SignIn extends StatelessWidget {
               gap(21),
               const DashedDivider(),
               gap(20),
-              const InkText('BE THERE.\nGET COUNTED.', size: 32, height: 1.19),
+              InkText(
+                success
+                    ? 'SIGNED IN,\n${user.name.split(' ').first.toUpperCase()}.'
+                    : 'BE THERE.\nGET COUNTED.',
+                size: 32,
+                height: 1.19,
+              ),
               gap(8),
               SizedBox(
                 height: 56,
                 child: InkText(
-                  'Use your @nith.ac.in Google account.',
+                  success
+                      ? '${user.roll} · CSE · SEM 5'
+                      : 'Use your @nith.ac.in Google account.',
                   color: n.muted,
                   bold: false,
                   height: 1.43,
@@ -62,12 +73,40 @@ class SignIn extends StatelessWidget {
               gap(7),
               const DashedDivider(),
               gap(24),
-              GoogleButton(login),
+              AnimatedSwitcher(
+                duration: Motion.toggle,
+                child: busy
+                    ? Container(
+                        height: 52,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: n.skeleton,
+                          border: Border.all(color: n.muted, width: 2),
+                        ),
+                        child: const InkText('SIGNING IN …'),
+                      )
+                    : offline
+                    ? SecondaryButton('TRY AGAIN', login)
+                    : success
+                    ? PrimaryButton('CONTINUE', login)
+                    : GoogleButton(login),
+              ),
               gap(16),
-              const Center(
-                child: Caption(
-                  'Only NIT Hamirpur student accounts can sign in.',
-                  center: true,
+              SizedBox(
+                height: 34,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Caption(
+                    busy
+                        ? '${state == 'loading' ? '[#####-----]' : '[########--]'}  CHECKING @NITH.AC.IN'
+                        : offline
+                        ? 'NO CONNECTION. Check your network, then try again.'
+                        : success
+                        ? 'Verified with your @nith.ac.in account.'
+                        : 'Only NIT Hamirpur student accounts can sign in.',
+                    color: offline ? n.warning : null,
+                    center: true,
+                  ),
                 ),
               ),
               gap(30),
