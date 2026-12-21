@@ -1,3 +1,4 @@
+import 'package:nimbus/features/admin/attendees.dart';
 import 'package:nimbus/features/admin/code_screen.dart';
 import 'package:nimbus/features/admin/manage.dart';
 import 'package:nimbus/features/admin/receipt.dart';
@@ -101,6 +102,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/admin/events/:id/qr',
         (s) => CodeScreen(campus.event(s.pathParameters['id']!), variant(s)),
         duration: Motion.action,
+      ),
+      screen(
+        '/admin/events/:id/attendees',
+        (s) => Scaffold(
+          body: Attendees(campus.event(s.pathParameters['id']!), variant(s)),
+        ),
       ),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),

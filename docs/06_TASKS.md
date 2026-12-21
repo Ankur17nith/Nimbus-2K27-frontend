@@ -128,7 +128,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T9.8 End event confirm, Cancel event confirm, Event ended. `feat(admin): add end and cancel flows`
 - [x] T9.9 Dynamic QR: fresh, almost expired, refreshing loop (real 30 s timer). `feat(admin): add dynamic qr`
 - [x] T9.10 QR offline state and projector view. `feat(admin): add qr offline and projector`
-- [ ] T9.11 Attendees list, search field, loading, loading more, empty. `feat(admin): add attendees`
+- [x] T9.11 Attendees list, search field, loading, loading more, empty. `feat(admin): add attendees`
 - [ ] T9.12 Export CSV (UI feedback only). `feat(admin): add export action`
 - [ ] T9.13 Hook the student scanner to the admin's current mock code. `feat(data): share rotating code with scanner`
 - [ ] T9.14 Wire admin navigation per `04_MOTION_AND_FLOWS.md`. `feat(admin): wire navigation`

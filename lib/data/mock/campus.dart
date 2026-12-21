@@ -111,6 +111,6 @@ class Campus
   @override
   Future<List<Attendee>> guests() async {
     await network.delay();
-    return checkedIn;
+    return guestList;
   }
 }

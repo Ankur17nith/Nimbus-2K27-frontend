@@ -201,3 +201,14 @@ const headcounts = {
   'sensor': 47,
   'meet': 96,
 };
+
+/// Additional local rows for mock pagination and roll number search.
+final guestList = <Attendee>[
+  ...checkedIn,
+  for (int i = checkedIn.length; i < 62; i++)
+    (
+      name: students[i % students.length].name,
+      roll: "23BCS${(120 + i).toString().padLeft(3, '0')}",
+      time: "10:${(40 - i ~/ 6).toString().padLeft(2, '0')} AM",
+    ),
+];
