@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
@@ -9,6 +11,12 @@ class Nimbus extends ConsumerWidget {
   const Nimbus({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
+    builder: (context, child) => GestureDetector(
+      onLongPress: kDebugMode
+          ? () => ref.read(routerProvider).push('/dev/states')
+          : null,
+      child: child,
+    ),
     debugShowCheckedModeBanner: false,
     title: 'Nimbus',
     theme: NimbusTheme.build(false),

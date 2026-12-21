@@ -1,3 +1,4 @@
+import 'package:nimbus/features/launch/launch.dart';
 import 'package:nimbus/dev/state_gallery.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -26,9 +27,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
+      screen('/launch', (_) => const Launch()),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
-      for (final route in ['/launch', '/sign-in', '/events'])
+      for (final route in ['/sign-in', '/events'])
         GoRoute(path: route, builder: (_, _) => const Scaffold()),
     ],
   );
