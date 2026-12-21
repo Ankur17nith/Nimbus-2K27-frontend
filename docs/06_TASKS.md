@@ -55,7 +55,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T3.3 Sign-in screen layout and copy. `feat(auth): add sign-in screen`
 - [x] T3.4 Sign-in loading (progress line animates `[#####-----]`), success, offline states. `feat(auth): add sign-in states`
 - [x] T3.5 Not-eligible screen. `feat(auth): add not eligible screen`
-- [ ] T3.6 Mock auth (`@nith.ac.in` ok, other rejected) and redirect to Events. `feat(auth): wire mock sign-in`
+- [x] T3.6 Mock auth (`@nith.ac.in` ok, other rejected) and redirect to Events. `feat(auth): wire mock sign-in`
 
 ## Phase 4 — Events (MVP-1)
 

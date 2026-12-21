@@ -1,3 +1,4 @@
+import 'package:nimbus/features/auth/login.dart';
 import 'package:nimbus/features/launch/launch.dart';
 import 'package:nimbus/dev/state_gallery.dart';
 import 'package:flutter/material.dart';
@@ -28,9 +29,14 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       screen('/launch', (_) => const Launch()),
+      screen(
+        '/sign-in',
+        (s) => Login(s.uri.queryParameters['state'] ?? ''),
+        duration: const Duration(milliseconds: 400),
+      ),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
-      for (final route in ['/sign-in', '/events'])
+      for (final route in ['/events'])
         GoRoute(path: route, builder: (_, _) => const Scaffold()),
     ],
   );
