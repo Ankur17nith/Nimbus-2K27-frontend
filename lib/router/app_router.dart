@@ -1,3 +1,4 @@
+import 'package:nimbus/dev/state_gallery.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,6 +27,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       // Features
+      if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
       for (final route in ['/launch', '/sign-in', '/events'])
         GoRoute(path: route, builder: (_, _) => const Scaffold()),
     ],

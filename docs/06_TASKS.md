@@ -46,7 +46,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T2.4 Mock fixtures from `01_PRODUCT_AND_MVP.md` and mock repositories. `feat(data): add mock repositories`
 - [x] T2.5 `ViewState<T>` type and shared controller helpers. `feat(core): add view state`
 - [x] T2.6 Router with all routes, signed-out redirect, tab shell that keeps the tab bar fixed. `feat(router): add app router`
-- [ ] T2.7 Dev state gallery scaffold (`kDebugMode`). `feat(dev): add state gallery scaffold`
+- [x] T2.7 Dev state gallery scaffold (`kDebugMode`). `feat(dev): add state gallery scaffold`
 
 ## Phase 3 — Launch and sign-in (MVP-1)
 
