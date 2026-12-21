@@ -118,7 +118,12 @@ class Slip extends StatelessWidget {
             jaggedBottom: !square,
             child: Container(
               constraints: BoxConstraints(minHeight: minHeight),
-              padding: const EdgeInsets.fromLTRB(21, 18, 21, 24),
+              padding: EdgeInsets.fromLTRB(
+                21,
+                18,
+                21,
+                minHeight == 722 || minHeight == 698 ? 8 : 16,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: children,
