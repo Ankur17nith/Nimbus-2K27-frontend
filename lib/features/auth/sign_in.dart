@@ -15,6 +15,7 @@ class SignIn extends StatelessWidget {
     final busy = state.startsWith('loading'),
         success = state == 'success',
         offline = state == 'offline';
+    if (state == 'rejected') return Rejected(login);
     return Scaffold(
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -139,5 +140,61 @@ class SignHeader extends StatelessWidget {
         style: printStyle(12, bold: false, height: 1.5, color: context.n.muted),
       ),
     ],
+  );
+}
+
+class Rejected extends StatelessWidget {
+  const Rejected(this.retry, {super.key});
+  final VoidCallback retry;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(11, 44, 11, 44),
+      child: ReceiptPaper(
+        padding: const EdgeInsets.all(21),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SignHeader(),
+            gap(18),
+            const DashedDivider(),
+            gap(34),
+            Stack(
+              children: [
+                const InkText("THAT\nACCOUNT\nISN'T\nSUPPORTED.", size: 32),
+                Align(
+                  alignment: Alignment.topRight,
+                  child: Sticker(
+                    'NOT ELIGIBLE',
+                    angle: -.07,
+                    stamp: true,
+                    color: context.n.danger,
+                  ),
+                ),
+              ],
+            ),
+            gap(24),
+            const InkText(
+              "Personal accounts can't sign in. Use your college email, or ask at the help desk.",
+              bold: false,
+              height: 1.4,
+            ),
+            gap(16),
+            const DashedDivider(),
+            gap(12),
+            const Caption('ACCOUNT', bold: true),
+            const InkText(personalEmail),
+            gap(30),
+            PrimaryButton('TRY ANOTHER ACCOUNT', retry),
+            gap(18),
+            const Center(child: Caption('Help desk, Main Auditorium lobby')),
+            gap(24),
+            const DashedDivider(),
+            gap(54),
+            const Center(child: Caption('TXN 0000 · REJECTED')),
+          ],
+        ),
+      ),
+    ),
   );
 }
