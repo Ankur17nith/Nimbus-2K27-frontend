@@ -7,7 +7,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 ## Phase 0 — Project setup
 
 - [x] T0.1 `flutter create` (org `in.ac.nith`, name `nimbus`, platforms android+ios), remove the counter demo. `chore(build): create flutter project`
-- [ ] T0.2 Add `.gitignore` additions, `analysis_options.yaml` with `flutter_lints` + extra rules. `chore(build): configure lints`
+- [x] T0.2 Add `.gitignore` additions, `analysis_options.yaml` with `flutter_lints` + extra rules. `chore(build): configure lints`
 - [ ] T0.3 Add dependencies to `pubspec.yaml` (flutter_riverpod, go_router, qr_flutter, mobile_scanner, intl, shared_preferences, flutter_svg). `build(deps): add app dependencies`
 - [ ] T0.4 Add Courier Prime fonts to `assets/fonts` and declare in pubspec. `chore(assets): add courier prime fonts`
 - [ ] T0.5 Add the Nimbus logo asset exactly as exported from Figma (no edits). `chore(assets): add nimbus logo`
