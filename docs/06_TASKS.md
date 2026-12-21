@@ -74,7 +74,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 
 - [x] T5.1 Camera primer screen. `feat(scanner): add camera primer`
 - [x] T5.2 Permission handling and Camera blocked screen. `feat(scanner): add camera blocked state`
-- [ ] T5.3 Scanner screen (viewfinder, brackets, scan line, bottom panel). `feat(scanner): add scanner screen`
+- [x] T5.3 Scanner screen (viewfinder, brackets, scan line, bottom panel). `feat(scanner): add scanner screen`
 - [ ] T5.4 Torch toggle state. `feat(scanner): add torch toggle`
 - [ ] T5.5 `mobile_scanner` integration + mock QR payload parser. `feat(scanner): decode mock qr payload`
 - [ ] T5.6 Locked state then transition to check-in pass. `feat(scanner): add locked state`
