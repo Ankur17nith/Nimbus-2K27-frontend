@@ -1,5 +1,6 @@
+import 'package:nimbus/core/widgets/banner.dart';
 import 'package:flutter/material.dart';
-
+import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
 import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
@@ -96,12 +97,111 @@ class _Events extends ConsumerState<Events> {
                   reverse: variant == 'loading2',
                   child: const EventSkeleton(),
                 )
+              : variant == 'empty'
+              ? empty()
+              : variant == 'offline'
+              ? saved()
               : timeline(data),
         ),
       ],
     );
   }
 
+  Widget saved() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      OfflineBanner('Showing saved events.', () => select(day)),
+      gap(16),
+      const DashedDivider(),
+      gap(14),
+      const LeaderLine('PENDING SYNC', '', null, 12),
+      gap(10),
+      Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(border: Border.all(color: context.n.ink)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkText('$clock  ${live.title}'),
+            gap(6),
+            const Caption('Scan saved. Retrying when online.'),
+            gap(12),
+            const Row(
+              children: [Sticker('PENDING'), Caption(' +10 PTS ON SYNC')],
+            ),
+          ],
+        ),
+      ),
+      const Caption('SAVED · TODAY', bold: true),
+      for (final e in schedule.take(5).where((e) => e != live)) ...[
+        gap(14),
+        Row(
+          children: [
+            SizedBox(width: 72, child: Caption(e.time, bold: true)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [InkText(e.title), Caption(e.venue)],
+              ),
+            ),
+            if (e.status != Status.attended)
+              InkText('+10', color: context.n.accent),
+          ],
+        ),
+        gap(6),
+        const DashedDivider(),
+      ],
+      gap(36),
+      const Caption('Saved 10:31 AM. Live status unavailable offline.'),
+    ],
+  );
+  Widget empty() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      gap(60),
+      const DashedDivider(solid: true),
+      gap(12),
+      Caption(
+        '${const ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'][day - 15]} $day DEC',
+        bold: true,
+      ),
+      gap(26),
+      Stack(
+        children: [
+          const InkText('QUIET\nDAY.', size: 64),
+          Align(
+            alignment: Alignment.topRight,
+            child: Sticker(
+              'NO ITEMS',
+              color: context.n.muted,
+              angle: -.07,
+              stamp: true,
+            ),
+          ),
+        ],
+      ),
+      gap(12),
+      const InkText(
+        'Nothing printed for today. Go touch grass.',
+        bold: false,
+        height: 1.42,
+      ),
+      gap(24),
+      const DashedDivider(),
+      gap(14),
+      const Caption('NEXT UP', bold: true),
+      gap(6),
+      const InkText('Mon 22 Dec, 4:00 PM', size: 16),
+      gap(6),
+      Caption('${schedule[5].title} · ${schedule[5].venue}'),
+      gap(24),
+      PrimaryButton('GO THERE', () => select(20)),
+      gap(28),
+      const DashedDivider(solid: true),
+      gap(12),
+      const LeaderLine('0 EVENTS', '+0 PTS'),
+    ],
+  );
   Widget timeline(Campus data) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
