@@ -40,7 +40,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 
 ## Phase 2 — Data layer and routing (MVP-1)
 
-- [ ] T2.1 Models: User, Club, Event (with series sessions), Attendance, LeaderEntry, ClubEntry, Checkin, Attendee. `feat(data): add models`
+- [x] T2.1 Models: User, Club, Event (with series sessions), Attendance, LeaderEntry, ClubEntry, Checkin, Attendee. `feat(data): add models`
 - [ ] T2.2 Repository interfaces. `feat(data): add repository interfaces`
 - [ ] T2.3 `FakeNetwork` (latency, offline, failing). `feat(data): add fake network`
 - [ ] T2.4 Mock fixtures from `01_PRODUCT_AND_MVP.md` and mock repositories. `feat(data): add mock repositories`
