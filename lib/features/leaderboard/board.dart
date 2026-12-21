@@ -96,7 +96,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
         ),
         gap(6),
         SizedBox(
-          height: 38,
+          height: 34,
           child: Caption(
             widget.variant == 'offline' ||
                     ref.read(campusProvider).network.mode != NetworkMode.online
@@ -107,21 +107,27 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
           ),
         ),
         Container(
-          height: 40,
-          decoration: BoxDecoration(border: Border.all(color: n.ink, width: 2)),
+          height: 44,
+          foregroundDecoration: BoxDecoration(
+            border: Border.all(color: n.ink, width: 2),
+          ),
           child: Row(
             children: [
               for (final value in [true, false])
                 Expanded(
-                  child: GestureDetector(
-                    onTap: () => select(value),
-                    child: AnimatedContainer(
-                      duration: Motion.toggle,
-                      color: value == showClubs ? n.ink : n.paper,
-                      alignment: Alignment.center,
-                      child: InkText(
-                        value ? 'CLUBS' : 'STUDENTS',
-                        color: value == showClubs ? n.paper : n.ink,
+                  child: Semantics(
+                    button: true,
+                    selected: showClubs == value,
+                    child: GestureDetector(
+                      onTap: () => select(value),
+                      child: AnimatedContainer(
+                        duration: Motion.toggle,
+                        color: value == showClubs ? n.ink : n.paper,
+                        alignment: Alignment.center,
+                        child: InkText(
+                          value ? 'CLUBS' : 'STUDENTS',
+                          color: value == showClubs ? n.paper : n.ink,
+                        ),
                       ),
                     ),
                   ),

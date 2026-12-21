@@ -26,14 +26,6 @@ class InputField extends StatefulWidget {
 
 class _Input extends State<InputField> {
   final focus = FocusNode();
-  bool editing = false;
-  @override
-  void initState() {
-    super.initState();
-    focus.addListener(() {
-      editing = focus.hasFocus;
-    });
-  }
 
   Future<void> choose() async {
     final choice = await showModalBottomSheet<String>(
@@ -81,36 +73,33 @@ class _Input extends State<InputField> {
           ),
         SizedBox(
           height: 44,
-          child: TextField(
-            onTapOutside: (_) => focus.unfocus(),
-            onTap: () {
-              if (editing) {
-                focus.unfocus();
-              }
-              editing = true;
-            },
-            onChanged: widget.onChanged,
-            focusNode: focus,
-            autofocus: widget.focus,
-            controller: widget.controller,
-            textInputAction: TextInputAction.next,
-            style: printStyle(14, bold: false, color: n.ink),
-            cursorColor: n.accent,
-            decoration: InputDecoration(
-              hintText: widget.hint,
-              contentPadding: const EdgeInsets.all(12),
-              enabledBorder: border(n.ink),
-              focusedBorder: border(n.accent),
-              suffixIcon: widget.dropdown
-                  ? IconButton(
-                      tooltip: 'Select ${widget.label.toLowerCase()}',
-                      onPressed: widget.options.isEmpty ? null : choose,
-                      icon: RotatedBox(
-                        quarterTurns: 1,
-                        child: glyph(Mark.next, n.ink, 17),
-                      ),
-                    )
-                  : null,
+          child: Semantics(
+            label: widget.label,
+            child: TextField(
+              onTapOutside: (_) => focus.unfocus(),
+              onChanged: widget.onChanged,
+              focusNode: focus,
+              autofocus: widget.focus,
+              controller: widget.controller,
+              textInputAction: TextInputAction.next,
+              style: printStyle(14, bold: false, color: n.ink),
+              cursorColor: n.accent,
+              decoration: InputDecoration(
+                hintText: widget.hint,
+                contentPadding: const EdgeInsets.all(12),
+                enabledBorder: border(n.ink),
+                focusedBorder: border(n.accent),
+                suffixIcon: widget.dropdown
+                    ? IconButton(
+                        tooltip: 'Select ${widget.label.toLowerCase()}',
+                        onPressed: widget.options.isEmpty ? null : choose,
+                        icon: RotatedBox(
+                          quarterTurns: 1,
+                          child: glyph(Mark.next, n.ink, 17),
+                        ),
+                      )
+                    : null,
+              ),
             ),
           ),
         ),
