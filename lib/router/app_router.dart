@@ -36,7 +36,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      screen('/launch', (_) => const Launch()),
+      screen('/launch', (s) => Launch(variant(s))),
       screen(
         '/sign-in',
         (s) => Login(s.uri.queryParameters['state'] ?? ''),

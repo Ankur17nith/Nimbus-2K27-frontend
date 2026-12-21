@@ -7,7 +7,8 @@ import 'package:nimbus/core/theme/type.dart';
 import 'package:nimbus/core/widgets/ui.dart';
 
 class Launch extends ConsumerStatefulWidget {
-  const Launch({super.key});
+  const Launch(this.stage, {super.key});
+  final String stage;
   @override
   ConsumerState<Launch> createState() => _Launch();
 }
@@ -17,7 +18,8 @@ class _Launch extends ConsumerState<Launch> {
   @override
   void initState() {
     super.initState();
-    animate();
+    enlarge = widget.stage == 'enlarge';
+    if (widget.stage.isEmpty) animate();
   }
 
   Future<void> animate() async {
@@ -39,7 +41,8 @@ class _Launch extends ConsumerState<Launch> {
     body: LayoutBuilder(
       builder: (context, box) {
         final scale = (box.maxWidth / 390).clamp(.7, 1.0);
-        return Center(
+        return Align(
+          alignment: const Alignment(0, .23),
           child: SizedBox(
             width: 310 * scale,
             height: (box.maxHeight - 104).clamp(0, 740),
