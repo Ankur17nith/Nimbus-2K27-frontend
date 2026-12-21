@@ -1,9 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nimbus/app.dart';
 
-void main() => runApp(const Nimbus());
-
-class Nimbus extends StatelessWidget {
-  const Nimbus({super.key});
-  @override
-  Widget build(BuildContext context) => const SizedBox.expand();
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  runApp(const ProviderScope(child: Nimbus()));
 }
