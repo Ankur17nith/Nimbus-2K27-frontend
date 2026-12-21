@@ -141,5 +141,5 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T10.4 Performance pass (profile mode, no jank on leaderboard entrance, shimmer, scrolling). `perf(core): reduce rebuilds`
 - [x] T10.5 Error/edge pass: long names, 0 events, rank 1, rank beyond list. `fix(<scope>): handle edge cases`
 - [x] T10.6 App icon and splash from the Nimbus logo. `chore(platform): add icon and splash`
-- [ ] T10.7 README screenshots from the running app. `docs(readme): add screenshots`
+- [x] T10.7 README screenshots from the running app. `docs(readme): add screenshots`
 - [ ] T10.8 Final run of `08_QA_CHECKLIST.md`; fix leftovers. `docs(qa): record final review`
