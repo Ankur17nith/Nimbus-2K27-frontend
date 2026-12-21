@@ -5,7 +5,8 @@ import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
 
 class Primer extends StatelessWidget {
-  const Primer(this.allow, this.cancel, {super.key});
+  const Primer(this.allow, this.cancel, {super.key, this.blocked = false});
+  final bool blocked;
   final VoidCallback allow, cancel;
   @override
   Widget build(BuildContext context) {
@@ -25,14 +26,20 @@ class Primer extends StatelessWidget {
               ),
               child: glyph(Mark.camera, n.ink, 56),
             ),
-            const Sticker('ONE-TIME ASK', angle: -.07, stamp: true),
+            Sticker(
+              blocked ? 'BLOCKED' : 'ONE-TIME ASK',
+              angle: -.07,
+              stamp: true,
+            ),
           ],
         ),
         gap(32),
-        const InkText('ALLOW\nCAMERA.', size: 48),
+        InkText(blocked ? 'CAMERA IS\nBLOCKED.' : 'ALLOW\nCAMERA.', size: 48),
         gap(12),
         InkText(
-          'Nimbus scans the event QR to mark you present. Nothing is recorded, nothing is saved.',
+          blocked
+              ? 'Camera access is off for Nimbus. Turn it on in Settings, then come back to scan.'
+              : 'Nimbus scans the event QR to mark you present. Nothing is recorded, nothing is saved.',
           bold: false,
           color: n.muted,
           height: 1.43,
@@ -46,9 +53,9 @@ class Primer extends StatelessWidget {
         gap(12),
         const LeaderLine('SAVES PHOTOS', 'NO'),
         gap(42),
-        PrimaryButton('ALLOW CAMERA', allow),
+        PrimaryButton(blocked ? 'OPEN SETTINGS' : 'ALLOW CAMERA', allow),
         gap(12),
-        SecondaryButton('NOT NOW', cancel),
+        SecondaryButton(blocked ? 'BACK TO EVENTS' : 'NOT NOW', cancel),
         gap(22),
         const Caption(
           "Can't scan? Ask a volunteer at the help desk.",
