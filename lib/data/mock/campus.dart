@@ -57,6 +57,8 @@ class Campus
     schedule[2],
     schedule[3].update(Status.draft),
     schedule[4],
+    ...planned,
+    ...past,
   ];
   Event event(String id) => managed
       .followedBy(schedule)
