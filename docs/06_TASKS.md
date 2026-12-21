@@ -19,7 +19,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 
 - [x] T1.1 Colour tokens PAPER and CARBON (`02_DESIGN_SYSTEM.md` §2). `feat(theme): add paper and carbon colour tokens`
 - [x] T1.2 `NimbusTheme` ThemeExtension and `context.nimbus` accessor. `feat(theme): add theme extension`
-- [ ] T1.3 Text styles (all sizes in §3) with Courier Prime. `feat(theme): add courier prime text styles`
+- [x] T1.3 Text styles (all sizes in §3) with Courier Prime. `feat(theme): add courier prime text styles`
 - [ ] T1.4 Theme mode provider + persistence. `feat(theme): persist theme choice`
 - [ ] T1.5 Spacing and sizes constants. `feat(core): add spacing constants`
 - [ ] T1.6 Jagged path generator (depth 5, pitch ~11, top/bottom flags) + unit test. `feat(receipt): add jagged edge path`
