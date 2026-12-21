@@ -100,6 +100,35 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('ATTENDANCE'), findsOneWidget);
+    await go('/profile');
+    final carbon = find.text('CARBON');
+    await tester.ensureVisible(carbon);
+    await tester.pump();
+    await tester.tap(carbon);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(container.read(carbonProvider), isFalse);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pumpAndSettle();
+    expect(container.read(carbonProvider), isTrue);
+    final restarted = ProviderContainer(
+      overrides: [preferences.overrideWithValue(prefs)],
+    );
+    addTearDown(restarted.dispose);
+    expect(restarted.read(carbonProvider), isTrue);
+    final logOut = find.text('LOG OUT');
+    await tester.ensureVisible(logOut);
+    await tester.pump();
+    await tester.tap(logOut);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CANCEL'));
+    await tester.pumpAndSettle();
+    expect(prefs.getBool('signed'), isTrue);
+    await tester.tap(logOut);
+    await tester.pumpAndSettle();
+    await tester.tap(logOut.last);
+    await tester.pumpAndSettle();
+    expect(prefs.getBool('signed'), isFalse);
+    expect(find.text('Continue with Google'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 4));
   });
