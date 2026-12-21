@@ -88,7 +88,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 ## Phase 6 — Leaderboard (MVP-1)
 
 - [x] T6.1 Medal gradient painter (hard-stop gold/silver/bronze) + golden. `feat(leaderboard): add medal bar painter`
-- [ ] T6.2 `PodiumBar` + student podium with points-based heights. `feat(leaderboard): add student podium`
+- [x] T6.2 `PodiumBar` + student podium with points-based heights. `feat(leaderboard): add student podium`
 - [ ] T6.3 Student list rows with progress bars. `feat(leaderboard): add student rows`
 - [ ] T6.4 Leaderboard header, `CLUBS | STUDENTS` toggle, own-row summary. `feat(leaderboard): add header and toggle`
 - [ ] T6.5 Club podium (fixed heights 104/80/58, no points) and rows 4–10. `feat(leaderboard): add club board`

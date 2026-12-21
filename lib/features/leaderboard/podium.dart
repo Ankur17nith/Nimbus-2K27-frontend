@@ -1,0 +1,79 @@
+import 'package:flutter/material.dart';
+import 'package:nimbus/core/theme/nimbus_theme.dart';
+import 'package:nimbus/core/theme/type.dart';
+import 'package:nimbus/core/theme/spacing.dart';
+import 'package:nimbus/core/widgets/ui.dart';
+import 'package:nimbus/data/models/models.dart';
+import 'package:nimbus/core/paint/medal.dart';
+
+class Podium extends StatelessWidget {
+  const Podium(
+    this.entries, {
+    super.key,
+    this.progress = 1,
+    this.clubs = false,
+  });
+  final List<LeaderEntry> entries;
+  final bool clubs;
+  final double progress;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 150,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (final rank in [2, 1, 3]) ...[
+          if (rank != 2) space(7),
+          Expanded(child: PodiumBar(entries[rank - 1], rank, progress, clubs)),
+        ],
+      ],
+    ),
+  );
+}
+
+class PodiumBar extends StatelessWidget {
+  const PodiumBar(
+    this.entry,
+    this.rank,
+    this.progress,
+    this.clubs, {
+    super.key,
+  });
+  final LeaderEntry entry;
+  final int rank;
+  final double progress;
+  final bool clubs;
+  @override
+  Widget build(BuildContext context) {
+    final height = (entry.points * 96 / 560).roundToDouble();
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Opacity(
+          opacity: progress,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              children: [
+                InkText(entry.name, size: 12, center: true),
+                gap(6),
+                Caption(
+                  '${entry.points}',
+                  color: rank == 1 ? context.n.accent : context.n.muted,
+                ),
+                gap(6),
+              ],
+            ),
+          ),
+        ),
+        ClipRect(
+          child: Align(
+            heightFactor: progress,
+            alignment: Alignment.topCenter,
+            child: Medal(rank, height),
+          ),
+        ),
+      ],
+    );
+  }
+}
