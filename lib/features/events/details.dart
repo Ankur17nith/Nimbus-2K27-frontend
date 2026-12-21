@@ -19,6 +19,33 @@ class Details extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
+    final attended = variant == 'attended' || event.status == Status.attended;
+    if (variant.startsWith('loading')) {
+      return Scaffold(
+        body: Slip(
+          children: [
+            BackLink(back),
+            ShimmerController(
+              reverse: variant == 'loading2',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Skeleton(width: 100),
+                  gap(10),
+                  const Skeleton(height: 68, width: 238, alt: true),
+                  for (int i = 0; i < 10; i++) ...[
+                    gap(28),
+                    Skeleton(alt: i.isOdd, width: i < 3 ? 200 : 310),
+                    gap(10),
+                    const DashedDivider(),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     final live = event.status == Status.live || variant == 'live';
     return Scaffold(
       body: Slip(
@@ -51,9 +78,15 @@ class Details extends StatelessWidget {
             Caption(event.description),
             gap(14),
           ],
-          LeaderLine('ATTENDANCE', '+10 PTS', n.accent),
+          LeaderLine(
+            'ATTENDANCE',
+            attended ? '+10 EARNED' : '+10 PTS',
+            n.accent,
+          ),
           gap(14),
-          if (live)
+          if (attended)
+            SecondaryButton('✓ ATTENDED 2:04 PM', null, color: n.success)
+          else if (live)
             PrimaryButton('MARK ATTENDANCE', scan, height: 48)
           else
             Container(
@@ -78,7 +111,7 @@ class Details extends StatelessWidget {
                       height: 14,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: i < 4 ? n.ink : n.paper,
+                        color: i < (attended ? 5 : 4) ? n.ink : n.paper,
                         border: Border.all(
                           width: 1.5,
                           color: i == 4
@@ -94,13 +127,13 @@ class Details extends StatelessWidget {
                     space(14),
                     Caption(event.sessions[i]),
                     const Spacer(),
-                    if (i == 4)
+                    if (i == 4 && !attended)
                       const Sticker('TODAY', angle: .05)
                     else
                       Caption(
-                        i < 4 ? '✓ ATTENDED' : 'UPCOMING',
+                        i < (attended ? 5 : 4) ? '✓ ATTENDED' : 'UPCOMING',
                         bold: true,
-                        color: i < 4 ? n.success : n.muted,
+                        color: i < (attended ? 5 : 4) ? n.success : n.muted,
                       ),
                   ],
                 ),
@@ -110,7 +143,9 @@ class Details extends StatelessWidget {
             gap(12),
             const DashedDivider(solid: true),
             gap(10),
-            const InkText('ATTENDED 4 OF 4 SO FAR'),
+            InkText(
+              attended ? 'ATTENDED 5 OF 5 · +50 PTS' : 'ATTENDED 4 OF 4 SO FAR',
+            ),
             gap(10),
           ],
           const Row(
