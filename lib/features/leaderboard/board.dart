@@ -21,6 +21,7 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
     duration: Motion.rise,
   );
   int generation = 0;
+  bool loading = false;
   @override
   void initState() {
     super.initState();
@@ -30,6 +31,19 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
   Future<void> start() async {
     final token = ++generation;
     animation.reset();
+    setState(
+      () => loading =
+          widget.variant.isEmpty || widget.variant.startsWith('loading'),
+    );
+    if (loading) {
+      await Future<void>.delayed(Motion.beat * 2);
+      if (!mounted ||
+          token != generation ||
+          widget.variant.startsWith('loading')) {
+        return;
+      }
+      setState(() => loading = false);
+    }
     await Future<void>.delayed(Motion.hold);
     if (mounted && generation == token) {
       await animation.forward();
@@ -93,9 +107,15 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
             ],
           ),
         ),
-        AnimatedBuilder(
-          animation: animation,
-          builder: (_, _) => content(Curves.easeOut.transform(animation.value)),
+        AnimatedSwitcher(
+          duration: Motion.toggle,
+          child: loading
+              ? skeleton()
+              : AnimatedBuilder(
+                  animation: animation,
+                  builder: (_, _) =>
+                      content(Curves.easeOut.transform(animation.value)),
+                ),
         ),
         gap(20),
         const DashedDivider(solid: true),
@@ -114,6 +134,62 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
     );
   }
 
+  Widget skeleton() => ShimmerController(
+    reverse: widget.variant == 'loading2',
+    child: Column(
+      children: [
+        SizedBox(
+          height: 150,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (final h
+                  in showClubs ? [80.0, 104.0, 58.0] : [46.0, 74.0, 32.0])
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Skeleton(height: 12, width: 76, alt: true),
+                        gap(showClubs ? 8 : 46),
+                        Skeleton(height: h),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        gap(14),
+        for (int j = 0; j < 6; j++) ...[
+          SizedBox(
+            height: 37,
+            child: Row(
+              children: [
+                const Skeleton(width: 8, height: 12, alt: true),
+                space(18),
+                const ClipOval(child: Skeleton(width: 24, height: 24)),
+                space(12),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Skeleton(width: 110 + j % 3 * 15),
+                  ),
+                ),
+                if (!showClubs)
+                  const Skeleton(width: 40, height: 12, alt: true),
+              ],
+            ),
+          ),
+          const DashedDivider(),
+        ],
+        gap(42),
+        const Caption('LOADING BOARD .', center: true, bold: true),
+        gap(10),
+      ],
+    ),
+  );
   Widget content(double progress) {
     final entries = showClubs
         ? [for (final name in clubs) (name: name, points: 0)]
