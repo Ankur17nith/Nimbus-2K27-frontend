@@ -12,10 +12,12 @@ class Scanner extends StatelessWidget {
     this.close,
     this.read, {
     super.key,
+    this.locked = false,
     this.camera,
     this.torch = false,
     this.toggle,
   });
+  final bool locked;
   final bool torch;
   final VoidCallback? toggle;
   final Event event;
@@ -82,14 +84,17 @@ class Scanner extends StatelessWidget {
                             IgnorePointer(
                               child: CustomPaint(
                                 size: const Size.square(260),
-                                painter: _Brackets(Palette.white),
+                                painter: _Brackets(
+                                  locked ? context.n.success : Palette.white,
+                                ),
                               ),
                             ),
-                            Container(
-                              height: 3,
-                              width: 240,
-                              color: context.n.accent,
-                            ),
+                            if (!locked)
+                              Container(
+                                height: 3,
+                                width: 240,
+                                color: context.n.accent,
+                              ),
                             const Positioned(
                               bottom: 8,
                               child: Caption(
