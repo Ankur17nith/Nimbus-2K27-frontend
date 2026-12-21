@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:nimbus/core/theme/nimbus_theme.dart';
+import 'package:nimbus/core/theme/type.dart';
+import 'package:nimbus/core/theme/spacing.dart';
+import 'package:nimbus/core/widgets/ui.dart';
+import 'package:nimbus/data/mock/fixtures.dart';
+import 'package:nimbus/features/leaderboard/podium.dart';
+import 'package:nimbus/features/leaderboard/row.dart';
+
+class Board extends StatefulWidget {
+  const Board(this.variant, {super.key, this.initialClubs = false});
+  final String variant;
+  final bool initialClubs;
+  @override
+  State<Board> createState() => _Board();
+}
+
+class _Board extends State<Board> {
+  late bool showClubs = widget.initialClubs;
+  void select(bool value) => setState(() => showClubs = value);
+  @override
+  Widget build(BuildContext context) {
+    final n = context.n;
+    return Slip(
+      minHeight: showClubs ? 698 : 722,
+      children: [
+        const Caption('ITEMISED BILL · SEM 5', tracking: 1),
+        gap(2),
+        const FittedBox(
+          alignment: Alignment.centerLeft,
+          fit: BoxFit.scaleDown,
+          child: InkText('LEADERBOARD', size: 36),
+        ),
+        gap(6),
+        SizedBox(
+          height: 38,
+          child: Caption(
+            showClubs
+                ? 'Updated $clock'
+                : 'Semester 5 · Updated $clock · Points from event attendance',
+          ),
+        ),
+        Container(
+          height: 40,
+          decoration: BoxDecoration(border: Border.all(color: n.ink, width: 2)),
+          child: Row(
+            children: [
+              for (final value in [true, false])
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => select(value),
+                    child: AnimatedContainer(
+                      duration: Motion.toggle,
+                      color: value == showClubs ? n.ink : n.paper,
+                      alignment: Alignment.center,
+                      child: InkText(
+                        value ? 'CLUBS' : 'STUDENTS',
+                        color: value == showClubs ? n.paper : n.ink,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        content(1),
+        gap(20),
+        const DashedDivider(solid: true),
+        gap(14),
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [Barcode(height: 28), Caption('TXN 0042')],
+        ),
+        gap(14),
+        const Caption(
+          '*** THANKS FOR SHOWING UP ***',
+          center: true,
+          bold: true,
+        ),
+      ],
+    );
+  }
+
+  Widget content(double progress) {
+    final entries = students;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Podium(entries, progress: progress),
+        gap(14),
+        for (int i = 3; i < 8; i++) RankRow(entries[i], i + 1, progress),
+        gap(22),
+        ownRow(),
+      ],
+    );
+  }
+
+  Widget ownRow() => Stack(
+    clipBehavior: Clip.none,
+    children: [
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          border: Border.all(color: context.n.ink, width: 2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkText(user.name, size: 16),
+            gap(6),
+            InkText('#${user.rank} · ${user.points} PTS', bold: false),
+            gap(5),
+            Caption('5 pts to #11', bold: true, color: context.n.accent),
+          ],
+        ),
+      ),
+      const Positioned(
+        right: 12,
+        top: -12,
+        child: Sticker('YOU', solid: true, angle: -.06),
+      ),
+    ],
+  );
+}
