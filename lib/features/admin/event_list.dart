@@ -25,7 +25,20 @@ class _AdminEvents extends ConsumerState<AdminEvents> {
       : widget.variant == 'past'
       ? 2
       : 0;
-  late bool loading = widget.variant.startsWith('loading');
+  late bool loading =
+      widget.variant.isEmpty || widget.variant.startsWith('loading');
+  @override
+  void initState() {
+    super.initState();
+    if (widget.variant.isEmpty) {
+      Future<void>.delayed(Motion.beat * 2, () {
+        if (mounted) {
+          setState(() => loading = false);
+        }
+      });
+    }
+  }
+
   bool expanded = false;
   Future<void> more() async {
     setState(() => loading = true);

@@ -3,24 +3,34 @@ import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
 import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
-
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/core/widgets/tabs.dart';
 
-class AdminShell extends StatelessWidget {
+class AdminShell extends ConsumerWidget {
   const AdminShell(this.index, this.child, {super.key});
   final int index;
   final Widget child;
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     body: child,
     bottomNavigationBar: ReceiptTabs(index, (tab) {
+      final current =
+          ref
+              .read(campusProvider)
+              .managed
+              .where((e) => e.status == Status.live)
+              .firstOrNull ??
+          live;
       context.go(
         [
-          index == 0 ? '/admin/events' : '/admin/desk',
-          '/admin/events/showcase/attendees',
+          GoRouterState.of(context).uri.path == '/admin/desk'
+              ? '/admin/events'
+              : '/admin/desk',
+          '${manage(current)}/attendees?reports=1',
           '/admin/profile',
         ][tab],
       );

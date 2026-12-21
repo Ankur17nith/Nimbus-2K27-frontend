@@ -105,9 +105,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       screen(
         '/admin/events/:id/attendees',
-        (s) => Scaffold(
-          body: Attendees(campus.event(s.pathParameters['id']!), variant(s)),
-        ),
+        (s) => s.uri.queryParameters.containsKey('reports')
+            ? AdminShell(
+                1,
+                Attendees(campus.event(s.pathParameters['id']!), variant(s)),
+              )
+            : Scaffold(
+                body: Attendees(
+                  campus.event(s.pathParameters['id']!),
+                  variant(s),
+                ),
+              ),
       ),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
