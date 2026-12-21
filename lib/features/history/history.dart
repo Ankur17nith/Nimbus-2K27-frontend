@@ -88,16 +88,17 @@ class _History extends ConsumerState<History> {
           ),
           gap(12),
           if (empty) ...[
-            gap(100),
-            const InkText('NOTHING\nCOUNTED YET.', size: 40),
-            gap(16),
-            const InkText(
+            gap(84),
+            const BlankReceipt(
+              'NOTHING\nCOUNTED YET.',
               'Every event you check in to shows up here, with the points it earned.',
-              bold: false,
-              height: 1.4,
             ),
-            gap(48),
-            PrimaryButton('SEE TODAY’S EVENTS', () => context.go('/events')),
+            gap(56),
+            PrimaryButton(
+              'SEE TODAY’S EVENTS',
+              () => context.go('/events'),
+              height: 48,
+            ),
           ] else if (loading)
             ShimmerController(
               reverse: widget.variant == 'loading2',

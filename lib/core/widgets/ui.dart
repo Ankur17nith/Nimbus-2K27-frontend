@@ -1,3 +1,4 @@
+import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/receipt.dart';
 import 'package:nimbus/core/paint/icons.dart';
 import 'package:flutter/material.dart';
@@ -137,5 +138,38 @@ class BackLink extends StatelessWidget {
         children: [glyph(Mark.back, context.n.ink, 20), const InkText('BACK')],
       ),
     ),
+  );
+}
+
+class BlankReceipt extends StatelessWidget {
+  const BlankReceipt(this.title, this.message, {super.key});
+  final String title, message;
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Container(
+        width: 68,
+        height: 68,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(width: 2, color: context.n.ink),
+        ),
+        child: Container(height: 2, width: 48, color: context.n.ink),
+      ),
+      gap(32),
+      InkText(title, size: 28, center: true),
+      gap(24),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: InkText(
+          message,
+          bold: false,
+          center: true,
+          color: context.n.muted,
+          height: 1.15,
+        ),
+      ),
+    ],
   );
 }
