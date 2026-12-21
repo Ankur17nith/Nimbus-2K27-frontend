@@ -22,7 +22,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T1.3 Text styles (all sizes in §3) with Courier Prime. `feat(theme): add courier prime text styles`
 - [x] T1.4 Theme mode provider + persistence. `feat(theme): persist theme choice`
 - [x] T1.5 Spacing and sizes constants. `feat(core): add spacing constants`
-- [ ] T1.6 Jagged path generator (depth 5, pitch ~11, top/bottom flags) + unit test. `feat(receipt): add jagged edge path`
+- [x] T1.6 Jagged path generator (depth 5, pitch ~11, top/bottom flags) + unit test. `feat(receipt): add jagged edge path`
 - [ ] T1.7 `ReceiptPaper` widget: fill + clip + dark 1 px `#6B6B70` outline; straight-edge variant for sheets. `feat(receipt): add receipt paper widget`
 - [ ] T1.8 Golden tests for `ReceiptPaper` in both themes (jagged and straight). `test(receipt): add paper goldens`
 - [ ] T1.9 `PrimaryButton`, `SecondaryButton`, `TextLinkButton`, `GoogleButton`. `feat(core): add buttons`
