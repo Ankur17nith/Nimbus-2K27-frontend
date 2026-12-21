@@ -24,6 +24,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
     vsync: this,
     duration: Motion.rise,
   );
+  late final progress = animation.drive(CurveTween(curve: Curves.easeOut));
   int generation = 0;
   late bool more = widget.variant == 'more' || widget.variant == 'fetch';
   late bool fetching = widget.variant == 'fetch';
@@ -139,12 +140,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
           duration: Motion.toggle,
           child: loading
               ? skeleton()
-              : AnimatedBuilder(
-                  key: ValueKey(showClubs),
-                  animation: animation,
-                  builder: (_, _) =>
-                      content(Curves.easeOut.transform(animation.value)),
-                ),
+              : KeyedSubtree(key: ValueKey(showClubs), child: content()),
         ),
         gap(showClubs ? 27 : 20),
         const DashedDivider(solid: true),
@@ -226,7 +222,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
       ],
     ),
   );
-  Widget content(double progress) {
+  Widget content() {
     if (showClubs && widget.variant == 'empty') {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -252,13 +248,20 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
         ],
       );
     }
+    final isClub = showClubs;
     final entries = showClubs
         ? [for (final name in clubs) (name: name, points: 0)]
         : ref.watch(campusProvider).ranking;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Podium(entries, clubs: showClubs, progress: progress),
+        RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: progress,
+            builder: (_, _) =>
+                Podium(entries, clubs: isClub, progress: progress.value),
+          ),
+        ),
         gap(14),
         for (
           int i = 3;
