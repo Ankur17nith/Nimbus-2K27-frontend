@@ -28,6 +28,16 @@ class _Events extends ConsumerState<Events> {
   void initState() {
     super.initState();
     variant = widget.variant;
+    if (variant == 'two') {
+      items[2] = Event(
+        'hack',
+        schedule[2].title,
+        '11:00 AM',
+        schedule[2].venue,
+        status: Status.live,
+        end: '1:00 PM',
+      );
+    }
     if (variant.isEmpty) {
       select(day);
     } else {
@@ -106,6 +116,8 @@ class _Events extends ConsumerState<Events> {
           event,
           items.indexOf(event),
           last: event == items.last,
+          checked: data.confirmed.contains(event.id) || variant == 'after',
+          pending: data.pending.contains(event.id) || variant == 'pending',
           open: () => context.push(
             '/events/${Uri.encodeComponent(event.id)}',
             extra: event,
@@ -114,11 +126,23 @@ class _Events extends ConsumerState<Events> {
         ),
       const DashedDivider(solid: true),
       gap(14),
-      const Row(
+      Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          InkText('5 EVENTS', size: 12),
-          InkText('SUBTOTAL ....... +30 PTS', size: 12),
+          InkText(
+            variant == 'after' || data.confirmed.isNotEmpty
+                ? '2 OF 5 DONE'
+                : variant == 'pending' || data.pending.isNotEmpty
+                ? '1 WAITING'
+                : '${items.length} EVENTS',
+            size: 12,
+          ),
+          InkText(
+            variant == 'after' || data.confirmed.isNotEmpty
+                ? 'EARNED TODAY ....... +20 PTS'
+                : 'SUBTOTAL ....... +${items.length > 5 ? 70 : 30} PTS',
+            size: 12,
+          ),
         ],
       ),
     ],

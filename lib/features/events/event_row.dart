@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
@@ -118,14 +119,28 @@ class EventRow extends StatelessWidget {
                                   Caption(venue),
                                   gap(2),
                                   Caption(
-                                    'Open until ${event.end}',
+                                    checked
+                                        ? 'CHECKED IN 10:44 AM · +10 PTS'
+                                        : pending
+                                        ? 'CHECK-IN SAVED 10:44 AM'
+                                        : 'Open until ${event.end}',
                                     color: n.ink,
                                     bold: true,
                                   ),
                                   gap(10),
                                   PrimaryButton(
-                                    'MARK ATTENDANCE',
-                                    scan,
+                                    checked
+                                        ? 'VIEW PASS'
+                                        : pending
+                                        ? 'WAITING FOR NETWORK'
+                                        : 'MARK ATTENDANCE',
+                                    checked
+                                        ? () => context.push(
+                                            '/checkin/${event.id}',
+                                          )
+                                        : pending
+                                        ? null
+                                        : scan,
                                     height: 48,
                                   ),
                                 ],
