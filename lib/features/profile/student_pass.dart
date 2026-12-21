@@ -3,10 +3,11 @@ import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
 import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
-import 'package:nimbus/data/mock/fixtures.dart';
+import 'package:nimbus/data/models/models.dart';
 
 class StudentPass extends StatelessWidget {
-  const StudentPass({super.key});
+  const StudentPass(this.user, {super.key});
+  final User user;
   @override
   Widget build(BuildContext context) {
     final n = context.n;

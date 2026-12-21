@@ -8,7 +8,7 @@ import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
 import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
-import 'package:nimbus/data/mock/fixtures.dart';
+
 import 'package:nimbus/features/profile/student_pass.dart';
 import 'package:go_router/go_router.dart';
 
@@ -51,19 +51,23 @@ class _Profile extends ConsumerState<Profile> {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
+    final data = ref.watch(campusProvider);
+    final user = data.student;
     return Slip(
       square: true,
       minHeight: 910,
       children: [
         const Caption('PROFILE', bold: true, tracking: 1),
         gap(10),
-        const StudentPass(),
+        StudentPass(user),
         gap(29),
         const DashedDivider(solid: true),
         gap(8),
         const Caption('NEXT RANK', bold: true, tracking: 1),
         gap(8),
-        const InkText('5 points to reach #11'),
+        InkText(
+          user.rank == 1 ? 'TOP RANK' : '5 points to reach #${user.rank - 1}',
+        ),
         gap(18),
         const DashedDivider(solid: true),
         gap(8),
@@ -76,7 +80,7 @@ class _Profile extends ConsumerState<Profile> {
         const DashedDivider(solid: true),
         gap(8),
         const Caption('RECENT ATTENDANCE', bold: true, tracking: 1),
-        for (final a in historyItems.take(3)) ...[
+        for (final a in data.receipts.take(3)) ...[
           gap(9),
           LeaderLine(a.name.replaceAll('Session 3/8', 'S3'), '+10', n.accent),
           gap(6),

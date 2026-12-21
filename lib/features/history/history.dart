@@ -54,6 +54,7 @@ class _History extends ConsumerState<History> {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
+    final user = ref.watch(campusProvider).student;
     final name = const ['DECEMBER', 'NOVEMBER', 'OCTOBER', 'SEPTEMBER'][month];
     final empty = widget.variant == 'empty';
     final rows = month == 0 ? items : olderHistory(month);
