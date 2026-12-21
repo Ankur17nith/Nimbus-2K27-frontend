@@ -14,6 +14,7 @@ void main() {
   setUpAll(loadFonts);
   for (final dark in [false, true]) {
     testWidgets('Primary screens, carbon=$dark', (tester) async {
+      addTearDown(tester.view.reset);
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       SharedPreferences.setMockInitialValues({'signed': true, 'carbon': dark});

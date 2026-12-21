@@ -15,6 +15,7 @@ void main() {
   testWidgets('Desk, publishing, reports, search and ending an event', (
     tester,
   ) async {
+    addTearDown(tester.view.reset);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     SharedPreferences.setMockInitialValues({'signed': true});
