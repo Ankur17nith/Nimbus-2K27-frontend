@@ -1,3 +1,7 @@
+import 'package:nimbus/core/widgets/confirm.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nimbus/core/theme/theme_mode.dart';
+import 'package:nimbus/data/mock/campus.dart';
 import 'package:nimbus/features/profile/theme_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
@@ -8,10 +12,10 @@ import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/features/profile/student_pass.dart';
 import 'package:go_router/go_router.dart';
 
-class Profile extends StatelessWidget {
+class Profile extends ConsumerWidget {
   const Profile({super.key});
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final n = context.n;
     return Slip(
       square: true,
@@ -57,6 +61,24 @@ class Profile extends StatelessWidget {
         const DashedDivider(solid: true),
         gap(12),
         const ThemeSelector(),
+        gap(20),
+        SecondaryButton('LOG OUT', () async {
+          if (!await confirm(
+                context,
+                'LOG OUT OF\nNIMBUS?',
+                "You'll need your @nith.ac.in account to sign back in.",
+                'LOG OUT',
+                'CANCEL',
+              ) ||
+              !context.mounted) {
+            return;
+          }
+          ref.read(campusProvider).admin = false;
+          await ref.read(preferences).setBool('signed', false);
+          if (context.mounted) {
+            context.go('/sign-in');
+          }
+        }, color: n.danger),
       ],
     );
   }
