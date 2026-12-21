@@ -1,3 +1,4 @@
+import 'package:nimbus/features/admin/event_form.dart';
 import 'package:nimbus/features/admin/event_list.dart';
 import 'package:nimbus/features/admin/desk.dart';
 import 'package:nimbus/features/admin/shell.dart';
@@ -73,6 +74,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       screen('/admin/profile', (_) => const AdminShell(2, Profile())),
       screen('/admin/desk', (_) => const AdminShell(0, Desk())),
       screen('/admin/events', (s) => AdminShell(0, AdminEvents(variant(s)))),
+      screen(
+        '/admin/events/new',
+        (s) => EventForm(variant(s), edit: s.extra as Event?),
+        from: const Offset(1, 0),
+      ),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
       screen('/events', (s) => TabShell(0, Events(variant(s)))),

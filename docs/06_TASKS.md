@@ -121,7 +121,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T9.1 Admin tab bar variant and role gate (admin sees Desk). `feat(admin): add admin shell`
 - [x] T9.2 Desk screen (stats, live card, upcoming list). `feat(admin): add desk`
 - [x] T9.3 Admin events: upcoming, live, past + load more, empty, loading. `feat(admin): add events lists`
-- [ ] T9.4 New event form (fields: title, venue dropdown, date, time, fixed points row). `feat(admin): add new event form`
+- [x] T9.4 New event form (fields: title, venue dropdown, date, time, fixed points row). `feat(admin): add new event form`
 - [ ] T9.5 Typing/focus states for each field. `feat(admin): add field focus states`
 - [ ] T9.6 Publish → Event published; Save draft → Events. `feat(admin): add publish flow`
 - [ ] T9.7 Manage live event screen. `feat(admin): add manage live`
