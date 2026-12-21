@@ -35,3 +35,5 @@ flutter:
         - asset: assets/fonts/CourierPrime-Regular.ttf
         - asset: assets/fonts/CourierPrime-Bold.ttf
           weight: 700
+  assets:
+    - assets/images/

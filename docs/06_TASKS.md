@@ -10,7 +10,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T0.2 Add `.gitignore` additions, `analysis_options.yaml` with `flutter_lints` + extra rules. `chore(build): configure lints`
 - [x] T0.3 Add dependencies to `pubspec.yaml` (flutter_riverpod, go_router, qr_flutter, mobile_scanner, intl, shared_preferences, flutter_svg). `build(deps): add app dependencies`
 - [x] T0.4 Add Courier Prime fonts to `assets/fonts` and declare in pubspec. `chore(assets): add courier prime fonts`
-- [ ] T0.5 Add the Nimbus logo asset exactly as exported from Figma (no edits). `chore(assets): add nimbus logo`
+- [x] T0.5 Add the Nimbus logo asset exactly as exported from Figma (no edits). `chore(assets): add nimbus logo`
 - [ ] T0.6 Lock portrait, set up `main.dart`/`app.dart` skeleton with `ProviderScope`. `feat(core): app bootstrap and orientation lock`
 - [ ] T0.7 Android permission for camera, iOS `NSCameraUsageDescription` ("Nimbus scans the event QR to mark you present."). `chore(platform): declare camera permission`
 - [ ] T0.8 Set launcher icon/name `Nimbus`. `chore(platform): set app name`
