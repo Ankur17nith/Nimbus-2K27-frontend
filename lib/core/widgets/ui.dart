@@ -1,4 +1,5 @@
 import 'package:nimbus/core/theme/spacing.dart';
+import 'package:nimbus/core/motion/motion.dart';
 import 'package:nimbus/core/widgets/receipt.dart';
 import 'package:nimbus/core/paint/icons.dart';
 import 'package:flutter/material.dart';
@@ -88,11 +89,13 @@ class Slip extends StatelessWidget {
   const Slip({
     super.key,
     required this.children,
+    this.printed,
     this.minHeight = 722,
     this.square = false,
     this.footer = const [],
   });
   final List<Widget> children, footer;
+  final bool? printed;
   final double minHeight;
   final bool square;
   @override
@@ -106,15 +109,20 @@ class Slip extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ReceiptPaper(
-          jaggedTop: !square,
-          jaggedBottom: !square,
-          child: Container(
-            constraints: BoxConstraints(minHeight: minHeight),
-            padding: const EdgeInsets.fromLTRB(21, 18, 21, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
+        AnimatedSlide(
+          duration: Motion.print,
+          curve: const Cubic(.18, .82, .24, 1),
+          offset: printed == false ? const Offset(0, -1.2) : Offset.zero,
+          child: ReceiptPaper(
+            jaggedTop: !square,
+            jaggedBottom: !square,
+            child: Container(
+              constraints: BoxConstraints(minHeight: minHeight),
+              padding: const EdgeInsets.fromLTRB(21, 18, 21, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
             ),
           ),
         ),

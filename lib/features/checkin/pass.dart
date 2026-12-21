@@ -7,14 +7,33 @@ import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:go_router/go_router.dart';
 
-class Pass extends StatelessWidget {
-  const Pass(this.event, {super.key});
+class Pass extends StatefulWidget {
+  const Pass(this.event, {super.key, this.freeze = false});
   final Event event;
+  final bool freeze;
+  @override
+  State<Pass> createState() => _Print();
+}
+
+class _Print extends State<Pass> {
+  bool ready = false;
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.freeze) {
+      Future<void>.delayed(const Duration(milliseconds: 50), () {
+        if (mounted) setState(() => ready = true);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final n = context.n;
+    final event = widget.event;
     return Scaffold(
       body: Slip(
+        printed: ready,
         minHeight: 596,
         footer: [
           gap(24),
@@ -135,33 +154,4 @@ class Pass extends StatelessWidget {
       ),
     );
   }
-}
-
-class Printing extends StatefulWidget {
-  const Printing(this.event, {super.key});
-  final Event event;
-  @override
-  State<Printing> createState() => _Print();
-}
-
-class _Print extends State<Printing> {
-  bool ready = false;
-  @override
-  void initState() {
-    super.initState();
-    Future<void>.delayed(const Duration(milliseconds: 50), () {
-      if (mounted) setState(() => ready = true);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: context.n.bg,
-    child: AnimatedSlide(
-      duration: Motion.print,
-      curve: const Cubic(.18, .82, .24, 1),
-      offset: ready ? Offset.zero : const Offset(0, -1),
-      child: Pass(widget.event),
-    ),
-  );
 }

@@ -49,7 +49,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       screen(
         '/checkin/:id',
-        (s) => Printing(campus.event(s.pathParameters['id']!)),
+        (s) => Pass(
+          campus.event(s.pathParameters['id']!),
+          freeze: variant(s) == 'enter',
+        ),
         duration: const Duration(milliseconds: 120),
       ),
       screen(
