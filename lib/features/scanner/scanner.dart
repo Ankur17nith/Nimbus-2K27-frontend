@@ -62,7 +62,7 @@ class Scanner extends StatelessWidget {
                 child: Column(
                   children: [
                     GestureDetector(
-                      onTap: read,
+                      onTap: camera == null ? read : null,
                       child: Container(
                         width: 280,
                         height: 300,
