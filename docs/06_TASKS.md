@@ -80,7 +80,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T5.6 Locked state then transition to check-in pass. `feat(scanner): add locked state`
 - [x] T5.7 Failure sheets: invalid/expired, wrong event, closed (straight sheet). `feat(scanner): add failure sheets`
 - [x] T5.8 Network failure and saved-offline states. `feat(scanner): add offline states`
-- [ ] T5.9 Check-in pass screen. `feat(checkin): add check-in pass`
+- [x] T5.9 Check-in pass screen. `feat(checkin): add check-in pass`
 - [ ] T5.10 Check-in pass print-in animation (0.5 s custom cubic). `feat(motion): animate pass print-in`
 - [ ] T5.11 Already checked in sheet. `feat(checkin): add already checked in sheet`
 - [ ] T5.12 Mock check-in logic (points, rank, queued when offline). `feat(data): add mock check-in`
