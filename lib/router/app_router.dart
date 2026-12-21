@@ -91,6 +91,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         (s) => Manage(campus.event(s.pathParameters['id']!), variant(s)),
         from: const Offset(1, 0),
       ),
+      screen(
+        '/admin/events/:id/ended',
+        (s) => EventReceipt(campus.event(s.pathParameters['id']!), ended: true),
+        duration: Motion.action,
+      ),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
       screen('/events', (s) => TabShell(0, Events(variant(s)))),
