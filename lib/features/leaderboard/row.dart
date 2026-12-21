@@ -29,7 +29,7 @@ class RankRow extends StatelessWidget {
           child: Row(
             children: [
               SizedBox(width: 26, child: Caption('$rank', bold: true)),
-              Avatar(entry.name.characters.first, square: club),
+              Avatar(entry.name.characters.firstOrNull ?? '?', square: club),
               space(12),
               Expanded(
                 child: Column(
@@ -37,7 +37,13 @@ class RankRow extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: InkText(entry.name)),
+                        Expanded(
+                          child: FittedBox(
+                            alignment: Alignment.centerLeft,
+                            fit: BoxFit.scaleDown,
+                            child: InkText(entry.name),
+                          ),
+                        ),
                         if (!club) InkText('${entry.points}'),
                       ],
                     ),
