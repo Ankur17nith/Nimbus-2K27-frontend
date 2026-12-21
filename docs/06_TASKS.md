@@ -59,7 +59,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 
 ## Phase 4 — Events (MVP-1)
 
-- [ ] T4.1 `DayStrip` widget. `feat(events): add day strip`
+- [x] T4.1 `DayStrip` widget. `feat(events): add day strip`
 - [ ] T4.2 `EventRow` variants (attended, live, upcoming, pending). `feat(events): add event row`
 - [ ] T4.3 Events screen (loaded), header + monogram, footer lines. `feat(events): add events screen`
 - [ ] T4.4 Events loading (skeleton) and fade to content. `feat(events): add events loading state`
