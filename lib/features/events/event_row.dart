@@ -16,17 +16,19 @@ class EventRow extends StatelessWidget {
     required this.last,
     this.checked = false,
     this.pending = false,
+    this.dual = false,
   });
   final Event event;
   final int index;
-  final bool last, checked, pending;
+  final bool last, checked, pending, dual;
   final VoidCallback open, scan;
   @override
   Widget build(BuildContext context) {
     final n = context.n;
     final live = event.status == Status.live;
     final attended = event.status == Status.attended;
-    final color = Palette.stops[index % 5];
+    final second = dual && index == 2;
+    final color = Palette.stops[dual && index >= 2 ? index - 1 : index % 5];
     final venue = [
       event.venue,
       if (event.club.isNotEmpty) event.club,
@@ -46,7 +48,11 @@ class EventRow extends StatelessWidget {
           ),
           Positioned(
             left: 61,
-            top: live ? 30 : -1,
+            top: second
+                ? 2
+                : live
+                ? 30
+                : -1,
             child: Container(
               width: 22,
               height: 22,
@@ -70,10 +76,14 @@ class EventRow extends StatelessWidget {
           ),
           Padding(
             padding: EdgeInsets.only(
-              bottom: live
+              bottom: dual && live
+                  ? 12
+                  : live
                   ? 44
                   : attended
-                  ? 29
+                  ? dual
+                        ? 37
+                        : 29
                   : 13,
             ),
             child: Row(
@@ -82,7 +92,13 @@ class EventRow extends StatelessWidget {
                 SizedBox(
                   width: 88,
                   child: Padding(
-                    padding: EdgeInsets.only(top: live ? 32 : 0),
+                    padding: EdgeInsets.only(
+                      top: second
+                          ? 4
+                          : live
+                          ? 32
+                          : 0,
+                    ),
                     child: Caption(event.time, bold: true),
                   ),
                 ),
@@ -91,23 +107,28 @@ class EventRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       if (live) ...[
-                        Row(
-                          children: [
-                            const Caption(
-                              'HAPPENING NOW',
-                              tracking: 1,
-                              bold: true,
-                            ),
-                            space(8),
-                            const Expanded(child: DashedDivider(dots: true)),
-                          ],
-                        ),
-                        gap(10),
+                        if (!second) ...[
+                          Row(
+                            children: [
+                              const Caption(
+                                'HAPPENING NOW',
+                                tracking: 1,
+                                bold: true,
+                              ),
+                              space(8),
+                              const Expanded(child: DashedDivider(dots: true)),
+                            ],
+                          ),
+                          gap(10),
+                        ],
                         Stack(
                           clipBehavior: Clip.none,
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: dual ? 6 : 10,
+                              ),
                               decoration: BoxDecoration(
                                 border: Border.all(width: 2, color: n.ink),
                               ),

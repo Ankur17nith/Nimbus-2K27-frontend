@@ -31,6 +31,7 @@ class _Events extends ConsumerState<Events> {
     variant = widget.variant;
     if (variant == 'many') items = schedule;
     if (variant == 'two') {
+      items = items.take(4).toList();
       items[2] = Event(
         'hack',
         schedule[2].title,
@@ -217,6 +218,7 @@ class _Events extends ConsumerState<Events> {
         EventRow(
           event,
           items.indexOf(event),
+          dual: variant == 'two',
           last: event == items.last,
           checked: data.confirmed.contains(event.id) || variant == 'after',
           pending: data.pending.contains(event.id) || variant == 'pending',
@@ -236,6 +238,8 @@ class _Events extends ConsumerState<Events> {
                 ? '2 OF 5 DONE'
                 : variant == 'pending' || data.pending.isNotEmpty
                 ? '1 WAITING'
+                : variant == 'two'
+                ? '5 EVENTS'
                 : '${items.length} EVENTS',
             size: 12,
           ),
