@@ -130,7 +130,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T9.10 QR offline state and projector view. `feat(admin): add qr offline and projector`
 - [x] T9.11 Attendees list, search field, loading, loading more, empty. `feat(admin): add attendees`
 - [x] T9.12 Export CSV (UI feedback only). `feat(admin): add export action`
-- [ ] T9.13 Hook the student scanner to the admin's current mock code. `feat(data): share rotating code with scanner`
+- [x] T9.13 Hook the student scanner to the admin's current mock code. `feat(data): share rotating code with scanner`
 - [ ] T9.14 Wire admin navigation per `04_MOTION_AND_FLOWS.md`. `feat(admin): wire navigation`
 
 ## Phase 10 — Dev gallery completion and QA (MVP-3)

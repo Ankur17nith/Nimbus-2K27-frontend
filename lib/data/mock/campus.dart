@@ -1,3 +1,4 @@
+import 'package:nimbus/data/mock/display_codes.dart';
 import 'package:nimbus/data/mock/decode.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nimbus/data/models/models.dart';
@@ -17,7 +18,7 @@ class Campus
         ProfileRepository,
         AttendanceRepository,
         AdminRepository {
-  String currentCode(String id, DateTime now) => '7F3A-17';
+  final codes = const DisplayCodes();
   @override
   Future<Checkin> scan(String id, String payload) async {
     final now = DateTime.now();
@@ -27,7 +28,7 @@ class Campus
     }
     if (outcome != Checkin.success) return outcome;
     if (payload.isNotEmpty) {
-      final status = decode(payload, id, now, currentCode(id, now));
+      final status = decode(payload, id, now, codes.currentCode(id, now));
       if (status != Checkin.success) return status;
     }
     if (event(id).status != Status.live) {
