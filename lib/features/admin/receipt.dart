@@ -37,9 +37,9 @@ class EventReceipt extends StatelessWidget {
         children: [
           SizedBox(height: 34, child: BackLink(() => back(context))),
           InkText(ended ? 'EVENT\nENDED.' : 'EVENT\nPUBLISHED.', size: 36),
-          gap(18),
+          gap(22),
           const DashedDivider(solid: true),
-          gap(16),
+          gap(22),
           for (final row in rows) ...[
             LeaderLine(row.$1, row.$2, null, 12),
             gap(14),
@@ -65,7 +65,7 @@ class EventReceipt extends StatelessWidget {
             () => context.go('/admin/desk'),
             height: 48,
           ),
-          gap(96),
+          gap(114),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
