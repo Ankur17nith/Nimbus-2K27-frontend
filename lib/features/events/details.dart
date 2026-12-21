@@ -23,6 +23,7 @@ class Details extends StatelessWidget {
     if (variant.startsWith('loading')) {
       return Scaffold(
         body: Slip(
+          minHeight: 756,
           children: [
             BackLink(back),
             ShimmerController(
@@ -30,15 +31,62 @@ class Details extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Skeleton(width: 100),
+                  gap(6),
+                  const Skeleton(width: 80, height: 12),
                   gap(10),
-                  const Skeleton(height: 68, width: 238, alt: true),
-                  for (int i = 0; i < 10; i++) ...[
-                    gap(28),
-                    Skeleton(alt: i.isOdd, width: i < 3 ? 200 : 310),
-                    gap(10),
+                  const Skeleton(width: 250, height: 32),
+                  gap(10),
+                  const Skeleton(width: 180, height: 32),
+                  gap(15),
+                  const DashedDivider(),
+                  for (final w in [200.0, 160.0]) ...[
+                    gap(16),
+                    const Skeleton(width: 50, height: 11, alt: true),
+                    gap(7),
+                    Skeleton(width: w),
+                  ],
+                  gap(20),
+                  const Skeleton(height: 12, alt: true),
+                  gap(8),
+                  const Skeleton(height: 12, width: 260, alt: true),
+                  gap(20),
+                  const Skeleton(height: 48, alt: true),
+                  gap(21),
+                  const DashedDivider(solid: true),
+                  gap(14),
+                  const Skeleton(width: 120, height: 12),
+                  gap(4),
+                  for (int i = 0; i < 6; i++) ...[
+                    SizedBox(
+                      height: 37,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 14,
+                            height: 14,
+                            decoration: BoxDecoration(
+                              border: Border.all(color: n.skeleton, width: 2),
+                            ),
+                          ),
+                          space(10),
+                          Skeleton(height: 13, width: 76, alt: i.isOdd),
+                          space(18),
+                          const Skeleton(width: 44, height: 11, alt: true),
+                        ],
+                      ),
+                    ),
                     const DashedDivider(),
                   ],
+                  gap(20),
+                  const Caption('LOADING EVENT .', bold: true),
+                  gap(10),
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Barcode(width: 120, height: 22),
+                      Caption('TXN 0038'),
+                    ],
+                  ),
                 ],
               ),
             ),
