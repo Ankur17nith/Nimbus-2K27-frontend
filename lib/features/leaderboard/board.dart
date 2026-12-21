@@ -82,15 +82,17 @@ class _Board extends State<Board> {
   }
 
   Widget content(double progress) {
-    final entries = students;
+    final entries = showClubs
+        ? [for (final name in clubs) (name: name, points: 0)]
+        : students;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Podium(entries, progress: progress),
+        Podium(entries, clubs: showClubs, progress: progress),
         gap(14),
-        for (int i = 3; i < 8; i++) RankRow(entries[i], i + 1, progress),
-        gap(22),
-        ownRow(),
+        for (int i = 3; i < (showClubs ? entries.length : 8); i++)
+          RankRow(entries[i], i + 1, progress, club: showClubs),
+        if (!showClubs) ...[gap(22), ownRow()],
       ],
     );
   }

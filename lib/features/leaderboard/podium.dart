@@ -45,7 +45,9 @@ class PodiumBar extends StatelessWidget {
   final bool clubs;
   @override
   Widget build(BuildContext context) {
-    final height = (entry.points * 96 / 560).roundToDouble();
+    final height = clubs
+        ? const [104.0, 80.0, 58.0][rank - 1]
+        : (entry.points * 96 / 560).roundToDouble();
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -55,12 +57,19 @@ class PodiumBar extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Column(
               children: [
-                InkText(entry.name, size: 12, center: true),
-                gap(6),
-                Caption(
-                  '${entry.points}',
-                  color: rank == 1 ? context.n.accent : context.n.muted,
+                InkText(
+                  clubs && entry.name.length > 14
+                      ? entry.name.replaceFirst(' ', '\n')
+                      : entry.name,
+                  size: 12,
+                  center: true,
                 ),
+                gap(6),
+                if (!clubs)
+                  Caption(
+                    '${entry.points}',
+                    color: rank == 1 ? context.n.accent : context.n.muted,
+                  ),
                 gap(6),
               ],
             ),

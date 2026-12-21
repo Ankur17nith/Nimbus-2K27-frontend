@@ -38,18 +38,19 @@ class RankRow extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(child: InkText(entry.name)),
-                        InkText('${entry.points}'),
+                        if (!club) InkText('${entry.points}'),
                       ],
                     ),
                     gap(4),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        width: 220 * entry.points / 560 * progress,
-                        height: 4,
-                        color: context.n.ink,
+                    if (!club)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          width: 220 * entry.points / 560 * progress,
+                          height: 4,
+                          color: context.n.ink,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
