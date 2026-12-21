@@ -117,3 +117,32 @@ class Pass extends StatelessWidget {
     );
   }
 }
+
+class Printing extends StatefulWidget {
+  const Printing(this.event, {super.key});
+  final Event event;
+  @override
+  State<Printing> createState() => _Print();
+}
+
+class _Print extends State<Printing> {
+  bool ready = false;
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(milliseconds: 50), () {
+      if (mounted) setState(() => ready = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: context.n.bg,
+    child: AnimatedSlide(
+      duration: Motion.print,
+      curve: const Cubic(.18, .82, .24, 1),
+      offset: ready ? Offset.zero : const Offset(0, -1),
+      child: Pass(widget.event),
+    ),
+  );
+}
