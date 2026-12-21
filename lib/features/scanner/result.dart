@@ -12,9 +12,15 @@ class ScanResult extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
+    final duplicate = result == Checkin.already;
     final saved = result == Checkin.queued;
     final network = result == Checkin.network;
     final (code, title, body) = switch (result) {
+      Checkin.already => (
+        'ERR 0409 · DUPLICATE',
+        "YOU'RE\nALREADY IN.",
+        'Project Showcase · checked in at 10:42 AM. One check-in per event, no double points.',
+      ),
       Checkin.network => (
         'ERR 0503 · OFFLINE',
         'NO\nCONNECTION.',
@@ -62,7 +68,7 @@ class ScanResult extends StatelessWidget {
               gap(18),
               Caption(code, bold: true, color: n.danger),
               gap(16),
-              if (!network)
+              if (!network && !duplicate)
                 Sticker(
                   saved ? 'PENDING.' : 'REJECTED.',
                   stamp: true,
@@ -75,15 +81,20 @@ class ScanResult extends StatelessWidget {
               InkText(body, bold: false, height: 1.4, color: n.muted),
               gap(26),
               PrimaryButton(
-                saved
+                duplicate
+                    ? 'BACK TO EVENTS'
+                    : saved
                     ? 'VIEW SAVED CHECK-IN'
                     : network
                     ? 'TRY AGAIN'
                     : 'SCAN AGAIN',
-                retry,
+                duplicate ? close : retry,
               ),
               gap(10),
-              SecondaryButton(network || saved ? 'DONE' : 'CLOSE', close),
+              if (duplicate)
+                TextLinkButton('View attendance', retry)
+              else
+                SecondaryButton(network || saved ? 'DONE' : 'CLOSE', close),
             ],
           ),
         ),
