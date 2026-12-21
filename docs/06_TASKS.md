@@ -124,7 +124,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T9.4 New event form (fields: title, venue dropdown, date, time, fixed points row). `feat(admin): add new event form`
 - [x] T9.5 Typing/focus states for each field. `feat(admin): add field focus states`
 - [x] T9.6 Publish → Event published; Save draft → Events. `feat(admin): add publish flow`
-- [ ] T9.7 Manage live event screen. `feat(admin): add manage live`
+- [x] T9.7 Manage live event screen. `feat(admin): add manage live`
 - [ ] T9.8 End event confirm, Cancel event confirm, Event ended. `feat(admin): add end and cancel flows`
 - [ ] T9.9 Dynamic QR: fresh, almost expired, refreshing loop (real 30 s timer). `feat(admin): add dynamic qr`
 - [ ] T9.10 QR offline state and projector view. `feat(admin): add qr offline and projector`
