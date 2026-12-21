@@ -1,3 +1,4 @@
+import 'package:nimbus/features/profile/profile.dart';
 import 'package:nimbus/features/leaderboard/board.dart';
 import 'package:nimbus/features/scanner/capture.dart';
 import 'package:nimbus/features/checkin/pass.dart';
@@ -60,6 +61,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ),
       ),
+      screen('/profile', (_) => const TabShell(2, Profile())),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
       screen('/events', (s) => TabShell(0, Events(variant(s)))),
