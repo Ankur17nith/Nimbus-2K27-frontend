@@ -22,7 +22,48 @@ class Events extends ConsumerStatefulWidget {
 class _Events extends ConsumerState<Events> {
   late int day = widget.variant == 'empty' ? 21 : 20;
   late List<Event> items = schedule.take(5).toList();
-  void select(int value) => setState(() => day = value);
+  bool loading = false;
+  String variant = '';
+  @override
+  void initState() {
+    super.initState();
+    variant = widget.variant;
+    if (variant.isEmpty) {
+      select(day);
+    } else {
+      loading = variant.startsWith('loading');
+    }
+  }
+
+  Future<void> select(int value) async {
+    setState(() {
+      day = value;
+      loading = true;
+      variant = '';
+    });
+    final campus = ref.read(campusProvider);
+    try {
+      final result = await campus.events(value);
+      if (!mounted || value != day) return;
+      setState(() {
+        items = result;
+        variant = campus.network.offline
+            ? 'offline'
+            : items.isEmpty
+            ? 'empty'
+            : '';
+        loading = false;
+      });
+    } on StateError {
+      if (mounted) {
+        setState(() {
+          variant = 'offline';
+          loading = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(campusProvider);
@@ -38,7 +79,15 @@ class _Events extends ConsumerState<Events> {
         DayStrip(day, select),
         gap(9),
         const DashedDivider(),
-        timeline(data),
+        AnimatedSwitcher(
+          duration: Motion.beat,
+          child: loading
+              ? ShimmerController(
+                  reverse: variant == 'loading2',
+                  child: const EventSkeleton(),
+                )
+              : timeline(data),
+        ),
       ],
     );
   }
@@ -71,6 +120,50 @@ class _Events extends ConsumerState<Events> {
           InkText('5 EVENTS', size: 12),
           InkText('SUBTOTAL ....... +30 PTS', size: 12),
         ],
+      ),
+    ],
+  );
+}
+
+class EventSkeleton extends StatelessWidget {
+  const EventSkeleton({super.key});
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      gap(38),
+      for (int i = 0; i < 5; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Skeleton(width: 52, height: 12),
+              space(12),
+              const ClipOval(child: Skeleton(width: 16, height: 16)),
+              space(24),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Skeleton(width: i.isEven ? 190 : 150),
+                    gap(6),
+                    const Skeleton(width: 140, height: 11, alt: true),
+                    if (i == 1) ...[
+                      gap(12),
+                      const Skeleton(height: 40, alt: true),
+                    ],
+                    gap(24),
+                    const DashedDivider(),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      gap(72),
+      const Align(
+        alignment: Alignment.centerLeft,
+        child: Caption('LOADING EVENTS .', bold: true),
       ),
     ],
   );
