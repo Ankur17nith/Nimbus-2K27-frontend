@@ -191,9 +191,9 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
                       : AnimatedSwitcher(
                           duration: Motion.toggle,
                           child: wait
-                              ? ColoredBox(
-                                  color: n.skeleton,
-                                  child: const Center(
+                              ? const ColoredBox(
+                                  color: Palette.codeMask,
+                                  child: Center(
                                     child: Caption(
                                       'NEW CODE IN A MOMENT',
                                       bold: true,
@@ -247,7 +247,7 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
                   clockText,
                   center: true,
                   size: 28,
-                  color: seconds <= 5 ? color : n.ink,
+                  color: seconds <= 5 && !wait ? color : n.ink,
                 ),
                 gap(12),
                 Center(
