@@ -102,7 +102,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 ## Phase 7 — Profile and history (MVP-1)
 
 - [x] T7.1 Student pass card (name, roll no., logo scaled inside, barcode white in dark). `feat(profile): add student pass`
-- [ ] T7.2 Stats, next rank, clubs list, recent attendance. `feat(profile): add profile sections`
+- [x] T7.2 Stats, next rank, clubs list, recent attendance. `feat(profile): add profile sections`
 - [ ] T7.3 Theme row (PAPER/CARBON) + switch animation + cross-fade. `feat(profile): add theme switch`
 - [ ] T7.4 Log out row + confirmation sheet + sign-out. `feat(profile): add log out flow`
 - [ ] T7.5 Profile scrolling with fixed tab bar and bottom spacer. `fix(profile): scroll full page above tab bar`
