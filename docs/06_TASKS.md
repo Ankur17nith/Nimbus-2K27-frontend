@@ -28,7 +28,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T1.9 `PrimaryButton`, `SecondaryButton`, `TextLinkButton`, `GoogleButton`. `feat(core): add buttons`
 - [x] T1.10 `Sticker/Chip` badges (ADMIN, LIVE, PENDING, PUBLISHED, DRAFT). `feat(core): add status stickers`
 - [x] T1.11 `DashedDivider`, `LeaderLine`, `StatBlock`. `feat(core): add divider, leader line and stat block`
-- [ ] T1.12 `InputField` with idle/focused/typing states and dropdown glyph. `feat(core): add input field`
+- [x] T1.12 `InputField` with idle/focused/typing states and dropdown glyph. `feat(core): add input field`
 - [ ] T1.13 `Avatar` (circle + square variants). `feat(core): add avatar`
 - [ ] T1.14 Icon painters (tab icons, back arrow, torch, close, check, chevron). `feat(core): add icon painters`
 - [ ] T1.15 `TabBar` (student): fixed, 3 tabs, active/inactive, cross-fade. `feat(core): add fixed tab bar`
