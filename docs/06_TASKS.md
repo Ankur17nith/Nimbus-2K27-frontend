@@ -78,7 +78,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T5.4 Torch toggle state. `feat(scanner): add torch toggle`
 - [x] T5.5 `mobile_scanner` integration + mock QR payload parser. `feat(scanner): decode mock qr payload`
 - [x] T5.6 Locked state then transition to check-in pass. `feat(scanner): add locked state`
-- [ ] T5.7 Failure sheets: invalid/expired, wrong event, closed (straight sheet). `feat(scanner): add failure sheets`
+- [x] T5.7 Failure sheets: invalid/expired, wrong event, closed (straight sheet). `feat(scanner): add failure sheets`
 - [ ] T5.8 Network failure and saved-offline states. `feat(scanner): add offline states`
 - [ ] T5.9 Check-in pass screen. `feat(checkin): add check-in pass`
 - [ ] T5.10 Check-in pass print-in animation (0.5 s custom cubic). `feat(motion): animate pass print-in`
