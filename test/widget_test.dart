@@ -15,6 +15,9 @@ void main() {
         child: const Nimbus(),
       ),
     );
+    await tester.pump(const Duration(milliseconds: 1300));
+    await tester.pump(const Duration(milliseconds: 1100));
+    await tester.pumpAndSettle();
     expect(find.byType(Nimbus), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
