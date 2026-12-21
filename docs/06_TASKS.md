@@ -36,7 +36,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T1.17 `Banner` (offline/info). `feat(core): add banner`
 - [x] T1.18 `ConfirmSheet` (straight bottom-sheet receipt). `feat(core): add confirm sheet`
 - [x] T1.19 Motion constants and page transitions (dissolve 0.15/0.2/0.3, move-in 0.32/0.28). `feat(motion): add transitions`
-- [ ] T1.20 Goldens for buttons, chips, fields, tab bar, banner in both themes. `test(core): add component goldens`
+- [x] T1.20 Goldens for buttons, chips, fields, tab bar, banner in both themes. `test(core): add component goldens`
 
 ## Phase 2 — Data layer and routing (MVP-1)
 
