@@ -1,3 +1,4 @@
+import 'package:nimbus/core/widgets/sticker.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
@@ -24,7 +25,7 @@ Future<bool> confirm(
         builder: (context) => ReceiptPaper(
           jaggedTop: false,
           jaggedBottom: false,
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 70),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, caption == null ? 70 : 26),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,20 +38,32 @@ Future<bool> confirm(
                     color: context.n.hairline,
                   ),
                 ),
-                gap(20),
+                gap(caption == null ? 20 : 10),
                 if (caption != null) ...[
-                  InkText(caption, size: 12, color: context.n.muted),
-                  gap(12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: InkText(
+                          caption,
+                          size: 12,
+                          bold: false,
+                          color: context.n.muted,
+                        ),
+                      ),
+                      Sticker('FINAL', color: context.n.danger),
+                    ],
+                  ),
+                  gap(16),
                 ],
-                InkText(title, size: 32),
-                gap(12),
+                InkText(title, size: caption == null ? 32 : 28),
+                gap(caption == null ? 12 : 20),
                 InkText(
                   message,
                   bold: false,
-                  height: 1.4,
+                  height: caption == null ? 1.4 : 1.15,
                   color: context.n.muted,
                 ),
-                gap(26),
+                gap(caption == null ? 26 : 10),
                 PrimaryButton(
                   yes,
                   () => Navigator.pop(context, true),
