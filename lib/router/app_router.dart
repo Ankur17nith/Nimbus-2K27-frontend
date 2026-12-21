@@ -148,17 +148,27 @@ GoRoute screen(
   ),
 );
 
-class TabShell extends StatelessWidget {
+class TabShell extends StatefulWidget {
   const TabShell(this.index, this.child, {super.key});
   final int index;
   final Widget child;
   @override
+  State<TabShell> createState() => _TabShell();
+}
+
+class _TabShell extends State<TabShell> {
+  int visit = 0;
+  @override
   Widget build(BuildContext context) => Scaffold(
-    body: child,
-    bottomNavigationBar: ReceiptTabs(
-      index,
-      (i) => context.go(['/events', '/leaderboard', '/profile'][i]),
-    ),
+    body: KeyedSubtree(key: ValueKey(visit), child: widget.child),
+    bottomNavigationBar: ReceiptTabs(widget.index, (i) {
+      if (i == 1 &&
+          GoRouterState.of(context).uri.toString() == '/leaderboard') {
+        setState(() => visit++);
+      } else {
+        context.go(['/events', '/leaderboard', '/profile'][i]);
+      }
+    }),
   );
 }
 
