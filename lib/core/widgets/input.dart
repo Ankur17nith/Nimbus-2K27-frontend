@@ -8,10 +8,12 @@ class InputField extends StatefulWidget {
     this.controller, {
     super.key,
     this.dropdown = false,
+    this.options = const [],
     this.focus = false,
     this.onChanged,
     this.hint,
   });
+  final List<String> options;
   final String label;
   final TextEditingController controller;
   final bool dropdown, focus;
@@ -23,6 +25,38 @@ class InputField extends StatefulWidget {
 
 class _Input extends State<InputField> {
   final focus = FocusNode();
+  bool editing = false;
+  @override
+  void initState() {
+    super.initState();
+    focus.addListener(() {
+      editing = focus.hasFocus;
+    });
+  }
+
+  Future<void> choose() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: context.n.paper,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final option in widget.options)
+              ListTile(
+                title: InkText(option),
+                onTap: () => Navigator.pop(context, option),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    widget.controller.text = choice;
+    widget.onChanged?.call(choice);
+    focus.unfocus();
+  }
+
   @override
   void dispose() {
     focus.dispose();
@@ -47,10 +81,17 @@ class _Input extends State<InputField> {
         SizedBox(
           height: 44,
           child: TextField(
+            onTapOutside: (_) => focus.unfocus(),
+            onTap: () {
+              if (editing) {
+                focus.unfocus();
+              }
+              editing = true;
+            },
+            onChanged: widget.onChanged,
             focusNode: focus,
             autofocus: widget.focus,
             controller: widget.controller,
-            onChanged: widget.onChanged,
             textInputAction: TextInputAction.next,
             style: printStyle(14, bold: false, color: n.ink),
             cursorColor: n.accent,
@@ -60,7 +101,11 @@ class _Input extends State<InputField> {
               enabledBorder: border(n.ink),
               focusedBorder: border(n.accent),
               suffixIcon: widget.dropdown
-                  ? const Icon(Icons.keyboard_arrow_down, size: 18)
+                  ? IconButton(
+                      tooltip: 'Select ${widget.label.toLowerCase()}',
+                      onPressed: widget.options.isEmpty ? null : choose,
+                      icon: const Icon(Icons.keyboard_arrow_down, size: 18),
+                    )
                   : null,
             ),
           ),

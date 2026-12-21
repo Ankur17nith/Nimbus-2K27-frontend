@@ -37,7 +37,9 @@ class _EventForm extends ConsumerState<EventForm> {
   Widget field(int i) => InputField(
     const ['EVENT TITLE', 'VENUE', 'DATE', 'TIME'][i],
     values[i],
+    focus: widget.variant == const ['title', 'venue', 'date', 'time'][i],
     dropdown: i == 1,
+    options: {for (final e in schedule) e.venue}.toList(),
   );
   @override
   Widget build(BuildContext context) => Scaffold(
