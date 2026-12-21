@@ -18,7 +18,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 ## Phase 1 — Design system (MVP-1)
 
 - [x] T1.1 Colour tokens PAPER and CARBON (`02_DESIGN_SYSTEM.md` §2). `feat(theme): add paper and carbon colour tokens`
-- [ ] T1.2 `NimbusTheme` ThemeExtension and `context.nimbus` accessor. `feat(theme): add theme extension`
+- [x] T1.2 `NimbusTheme` ThemeExtension and `context.nimbus` accessor. `feat(theme): add theme extension`
 - [ ] T1.3 Text styles (all sizes in §3) with Courier Prime. `feat(theme): add courier prime text styles`
 - [ ] T1.4 Theme mode provider + persistence. `feat(theme): persist theme choice`
 - [ ] T1.5 Spacing and sizes constants. `feat(core): add spacing constants`
