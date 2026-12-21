@@ -15,9 +15,39 @@ class Board extends StatefulWidget {
   State<Board> createState() => _Board();
 }
 
-class _Board extends State<Board> {
+class _Board extends State<Board> with SingleTickerProviderStateMixin {
+  late final animation = AnimationController(
+    vsync: this,
+    duration: Motion.rise,
+  );
+  int generation = 0;
+  @override
+  void initState() {
+    super.initState();
+    start();
+  }
+
+  Future<void> start() async {
+    final token = ++generation;
+    animation.reset();
+    await Future<void>.delayed(Motion.hold);
+    if (mounted && generation == token) {
+      await animation.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    animation.dispose();
+    super.dispose();
+  }
+
   late bool showClubs = widget.initialClubs;
-  void select(bool value) => setState(() => showClubs = value);
+  void select(bool value) {
+    setState(() => showClubs = value);
+    start();
+  }
+
   @override
   Widget build(BuildContext context) {
     final n = context.n;
@@ -63,7 +93,10 @@ class _Board extends State<Board> {
             ],
           ),
         ),
-        content(1),
+        AnimatedBuilder(
+          animation: animation,
+          builder: (_, _) => content(Curves.easeOut.transform(animation.value)),
+        ),
         gap(20),
         const DashedDivider(solid: true),
         gap(14),
