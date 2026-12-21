@@ -52,6 +52,17 @@ class _Attendees extends ConsumerState<Attendees> {
     super.dispose();
   }
 
+  bool exporting = false;
+  Future<void> export() async {
+    setState(() => exporting = true);
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    if (!mounted) return;
+    setState(() => exporting = false);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('CSV preview ready')));
+  }
+
   Future<void> more() async {
     setState(() => fetching = true);
     await Future<void>.delayed(const Duration(milliseconds: 1200));
@@ -167,7 +178,12 @@ class _Attendees extends ConsumerState<Attendees> {
               height: 44,
             ),
           gap(58),
-          SecondaryButton('EXPORT CSV', null, height: 44, color: n.ink),
+          SecondaryButton(
+            exporting ? 'EXPORTING ...' : 'EXPORT CSV',
+            exporting ? null : export,
+            height: 44,
+            color: n.ink,
+          ),
         ],
       ],
     );
