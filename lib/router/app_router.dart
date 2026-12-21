@@ -1,3 +1,4 @@
+import 'package:nimbus/features/admin/desk.dart';
 import 'package:nimbus/features/admin/shell.dart';
 import 'package:nimbus/features/profile/profile.dart';
 import 'package:nimbus/features/history/history.dart';
@@ -69,6 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       screen('/history', (s) => History(variant(s)), from: const Offset(1, 0)),
       screen('/profile', (s) => TabShell(2, Profile(variant: variant(s)))),
       screen('/admin/profile', (_) => const AdminShell(2, Profile())),
+      screen('/admin/desk', (_) => const AdminShell(0, Desk())),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
       screen('/events', (s) => TabShell(0, Events(variant(s)))),

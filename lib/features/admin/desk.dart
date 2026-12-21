@@ -1,0 +1,193 @@
+import 'package:flutter/material.dart';
+import 'package:nimbus/core/theme/nimbus_theme.dart';
+import 'package:nimbus/core/theme/type.dart';
+import 'package:nimbus/core/theme/spacing.dart';
+import 'package:nimbus/core/widgets/ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/data/mock/fixtures.dart';
+import 'package:nimbus/data/models/models.dart';
+import 'package:nimbus/features/admin/shell.dart';
+
+class Desk extends ConsumerWidget {
+  const Desk({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = ref.watch(campusProvider);
+    final active = data.managed
+        .where((e) => e.status == Status.live)
+        .firstOrNull;
+    final upcoming = data.managed
+        .where((e) => [Status.upcoming, Status.draft].contains(e.status))
+        .take(3);
+    return Slip(
+      children: [
+        AdminHeader(
+          'DESK',
+          '$today · ${upcoming.length} events this week',
+          badge: true,
+        ),
+        const DashedDivider(solid: true),
+        gap(12),
+        Row(
+          children: [
+            for (final stat in [
+              ('CHECK-INS', '148'),
+              ('EVENTS', '${upcoming.length}'),
+              ('LIVE NOW', active == null ? '0' : '62'),
+            ]) ...[
+              if (stat.$1 != 'CHECK-INS') ...[
+                Container(height: 50, width: 1, color: context.n.hairline),
+                space(8),
+              ],
+              Expanded(
+                child: StatBlock(stat.$1, stat.$2, size: 28, inverse: true),
+              ),
+            ],
+          ],
+        ),
+        gap(12),
+        const DashedDivider(solid: true),
+        if (active != null) ...[
+          gap(16),
+          const LeaderLine('LIVE NOW', '', null, 12),
+          gap(10),
+          LiveCard(active),
+        ],
+        gap(18),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => context.go('/admin/events'),
+          child: const LeaderLine('UPCOMING', '', null, 12),
+        ),
+        for (final e in upcoming)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => context.push('/admin/events/new', extra: e),
+            child: Column(
+              children: [
+                gap(14),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(width: 80, child: Caption(e.time, bold: true)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          InkText(e.title),
+                          gap(3),
+                          Row(
+                            children: [
+                              Expanded(child: Caption(e.venue)),
+                              EventStatus(e),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                gap(10),
+                const DashedDivider(),
+              ],
+            ),
+          ),
+        gap(30),
+        const NewButton(),
+        gap(18),
+        const Caption(
+          '*** CLUB DESK · ROBOTICS CLUB ***',
+          center: true,
+          bold: true,
+        ),
+      ],
+    );
+  }
+}
+
+class LiveCard extends StatelessWidget {
+  const LiveCard(this.event, {super.key});
+  final Event event;
+  @override
+  Widget build(BuildContext context) {
+    final n = context.n;
+    final path = manage(event);
+    return GestureDetector(
+      onTap: () => context.push(path),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+            decoration: BoxDecoration(
+              border: Border.all(color: n.ink, width: 2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                InkText(event.title, size: 16),
+                gap(3),
+                Caption('${event.venue} · ${event.time} – ${event.end}'),
+                gap(8),
+                Row(
+                  children: [
+                    const InkText('62', size: 28),
+                    space(10),
+                    const Caption('checked in'),
+                    space(36),
+                    const Expanded(child: Meter(62 / 80)),
+                  ],
+                ),
+                gap(10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: PrimaryButton(
+                        'SHOW QR',
+                        () => context.push('$path/qr'),
+                        height: 44,
+                      ),
+                    ),
+                    space(6),
+                    Expanded(
+                      child: SecondaryButton(
+                        'END EVENT',
+                        () => context.push('$path?state=end'),
+                        color: n.danger,
+                        height: 44,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: -10,
+            right: 2,
+            child: Sticker('LIVE', solid: true, color: n.danger),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class EventStatus extends StatelessWidget {
+  const EventStatus(this.event, {super.key});
+  final Event event;
+  @override
+  Widget build(BuildContext context) {
+    final n = context.n;
+    final (label, color) = switch (event.status) {
+      Status.live => ('LIVE', n.danger),
+      Status.draft => ('DRAFT', n.warning),
+      Status.cancelled => ('CANCELLED', n.danger),
+      Status.ended => ('ENDED', n.muted),
+      _ => ('PUBLISHED', n.success),
+    };
+    return Caption(label, color: color, bold: true);
+  }
+}
