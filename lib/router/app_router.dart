@@ -1,3 +1,4 @@
+import 'package:nimbus/features/admin/receipt.dart';
 import 'package:nimbus/features/admin/event_form.dart';
 import 'package:nimbus/features/admin/event_list.dart';
 import 'package:nimbus/features/admin/desk.dart';
@@ -78,6 +79,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/admin/events/new',
         (s) => EventForm(variant(s), edit: s.extra as Event?),
         from: const Offset(1, 0),
+      ),
+      screen(
+        '/admin/events/:id/published',
+        (s) => EventReceipt(campus.event(s.pathParameters['id']!)),
+        duration: Motion.action,
       ),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),

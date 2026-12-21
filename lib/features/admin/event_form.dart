@@ -4,7 +4,8 @@ import 'package:nimbus/core/theme/type.dart';
 import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:go_router/go_router.dart';
+import 'package:nimbus/data/mock/campus.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/admin/shell.dart';
@@ -32,6 +33,38 @@ class _EventForm extends ConsumerState<EventForm> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  void save(bool draft) {
+    final strings = values.map((v) => v.text.trim()).toList();
+    for (int i = 0; i < strings.length; i++) {
+      if (strings[i].isEmpty) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Fill all four fields.')));
+        return;
+      }
+    }
+    final times = strings.last
+        .split(RegExp('[–-]'))
+        .map((t) => t.trim())
+        .toList();
+    final data = ref.read(campusProvider);
+    String label(String time, String period) =>
+        RegExp(r'[aApP][mM]$').hasMatch(time) ? time : '$time $period';
+    final event = Event(
+      widget.edit?.id ?? 'club-${DateTime.now().microsecondsSinceEpoch}',
+      strings.first,
+      label(times.first, 'AM'),
+      strings[1],
+      day: strings[2],
+      club: club,
+      end: times.length > 1 ? label(times.last, 'PM') : source.end,
+      status: draft ? Status.draft : Status.live,
+    );
+    data.managed.removeWhere((e) => e.id == event.id);
+    data.managed.insert(0, event);
+    context.go(draft ? '/admin/events' : '${manage(event)}/published');
   }
 
   Widget field(int i) => InputField(
@@ -65,9 +98,9 @@ class _EventForm extends ConsumerState<EventForm> {
         gap(8),
         LeaderLine('POINTS PER CHECK-IN', '+10 FIXED', context.n.accent, 12),
         gap(56),
-        const PrimaryButton('PUBLISH EVENT', null, height: 48),
+        PrimaryButton('PUBLISH EVENT', () => save(false), height: 48),
         gap(10),
-        const SecondaryButton('SAVE DRAFT', null, height: 48),
+        SecondaryButton('SAVE DRAFT', () => save(true), height: 48),
       ],
     ),
   );
