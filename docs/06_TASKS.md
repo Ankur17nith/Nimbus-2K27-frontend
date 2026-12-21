@@ -13,7 +13,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T0.5 Add the Nimbus logo asset exactly as exported from Figma (no edits). `chore(assets): add nimbus logo`
 - [x] T0.6 Lock portrait, set up `main.dart`/`app.dart` skeleton with `ProviderScope`. `feat(core): app bootstrap and orientation lock`
 - [x] T0.7 Android permission for camera, iOS `NSCameraUsageDescription` ("Nimbus scans the event QR to mark you present."). `chore(platform): declare camera permission`
-- [ ] T0.8 Set launcher icon/name `Nimbus`. `chore(platform): set app name`
+- [x] T0.8 Set launcher icon/name `Nimbus`. `chore(platform): set app name`
 
 ## Phase 1 — Design system (MVP-1)
 
