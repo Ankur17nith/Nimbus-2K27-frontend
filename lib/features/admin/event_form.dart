@@ -77,9 +77,10 @@ class _EventForm extends ConsumerState<EventForm> {
   @override
   Widget build(BuildContext context) => Scaffold(
     body: Slip(
+      backInset: 10,
       minHeight: 560,
       children: [
-        SizedBox(height: 34, child: BackLink(() => back(context))),
+        BackLink(() => back(context), inset: 10),
         const InkText('NEW EVENT', size: 36),
         gap(4),
         const Caption('$club · it goes live when you publish'),

@@ -60,21 +60,12 @@ class _History extends ConsumerState<History> {
     final rows = month == 0 ? items : olderHistory(month);
     return Scaffold(
       body: Slip(
+        backInset: 13,
         minHeight: 756,
         children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              gap(31),
-              Positioned(
-                left: 0,
-                right: 0,
-                child: BackLink(
-                  () =>
-                      context.canPop() ? context.pop() : context.go('/profile'),
-                ),
-              ),
-            ],
+          BackLink(
+            () => context.canPop() ? context.pop() : context.go('/profile'),
+            inset: 13,
           ),
           const InkText('ATTENDANCE', size: 36),
           gap(6),
@@ -121,7 +112,8 @@ class _History extends ConsumerState<History> {
           else ...[
             Container(
               height: 44,
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              foregroundDecoration: BoxDecoration(
                 border: Border.all(color: n.ink, width: 2),
               ),
               child: Row(
@@ -131,16 +123,21 @@ class _History extends ConsumerState<History> {
                     if (step == 0)
                       InkText(name)
                     else
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () =>
-                            setState(() => month = (month + step).clamp(0, 3)),
-                        child: SizedBox(
-                          width: 44,
-                          child: Center(
-                            child: glyph(
-                              step > 0 ? Mark.back : Mark.next,
-                              n.ink,
+                      Semantics(
+                        button: true,
+                        label: step > 0 ? 'Previous month' : 'Next month',
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => setState(
+                            () => month = (month + step).clamp(0, 3),
+                          ),
+                          child: SizedBox(
+                            width: 44,
+                            child: Center(
+                              child: glyph(
+                                step > 0 ? Mark.back : Mark.next,
+                                n.ink,
+                              ),
                             ),
                           ),
                         ),

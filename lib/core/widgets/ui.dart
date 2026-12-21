@@ -90,13 +90,14 @@ class Slip extends StatelessWidget {
     super.key,
     required this.children,
     this.printed,
+    this.backInset = 0,
     this.minHeight = 722,
     this.square = false,
     this.footer = const [],
   });
   final List<Widget> children, footer;
   final bool? printed;
-  final double minHeight;
+  final double minHeight, backInset;
   final bool square;
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
@@ -120,7 +121,7 @@ class Slip extends StatelessWidget {
               constraints: BoxConstraints(minHeight: minHeight),
               padding: EdgeInsets.fromLTRB(
                 21,
-                18,
+                18 - backInset,
                 21,
                 minHeight == 722 || minHeight == 698 ? 8 : 16,
               ),
@@ -138,17 +139,27 @@ class Slip extends StatelessWidget {
 }
 
 class BackLink extends StatelessWidget {
-  const BackLink(this.tap, {super.key});
+  const BackLink(this.tap, {super.key, this.inset = 0});
+  final double inset;
   final VoidCallback tap;
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    onTap: tap,
-    child: SizedBox(
-      height: 44,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [glyph(Mark.back, context.n.ink, 20), const InkText('BACK')],
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: tap,
+      child: SizedBox(
+        height: 44,
+        child: Padding(
+          padding: EdgeInsets.only(top: inset),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              glyph(Mark.back, context.n.ink, 20),
+              const InkText('BACK'),
+            ],
+          ),
+        ),
       ),
     ),
   );
