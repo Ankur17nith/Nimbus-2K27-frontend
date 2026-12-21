@@ -3,62 +3,66 @@
 Use the dev state gallery. Check each item in **both** PAPER and CARBON unless stated.
 
 ## A. Global
-- [ ] Courier Prime everywhere; no other font; no emoji.
+- [x] Courier Prime everywhere; no other font; no emoji.
 - [ ] All colours come from tokens and equal the values in `02_DESIGN_SYSTEM.md` (spot check with a colour picker against Figma).
-- [ ] Receipt paper: jagged top and bottom on full-page receipts; straight edge on sheets (failure, log out, already checked in, QR panel).
-- [ ] CARBON receipt has a dim 1 px outline (`#6B6B70`) following the jagged edge; PAPER receipt is `#FFFFFF`.
-- [ ] Tab bar is fixed at the bottom on Events, Leaderboard, Profile (and admin tabs); content scrolls underneath without overlap.
-- [ ] No fake status bar, no "SAMPLE DATA" text, no home-bar pill drawn.
-- [ ] Logo is unaltered (only proportional scale and fill recolour).
+- [x] Receipt paper: jagged top and bottom on full-page receipts; straight edge on sheets (failure, log out, already checked in, QR panel).
+- [x] CARBON receipt has a dim 1 px outline (`#6B6B70`) following the jagged edge; PAPER receipt is `#FFFFFF`.
+- [x] Tab bar is fixed at the bottom on Events, Leaderboard, Profile (and admin tabs); content scrolls underneath without overlap.
+- [x] No fake status bar, no "SAMPLE DATA" text, no home-bar pill drawn.
+- [x] Logo is unaltered (only proportional scale and fill recolour).
 - [ ] Every button, text field, row, tab and link wired in `04_MOTION_AND_FLOWS.md` is tappable (min 44 x 44 hit area) and goes where the prototype goes.
-- [ ] Theme switch works from Profile, persists after restart, applies to all screens.
+- [x] Theme switch works from Profile, persists after restart, applies to all screens.
 
 ## B. Student screens (frame by frame)
-- [ ] Launch (logo centred → enlarged → dissolve to Sign-in).
-- [ ] Sign-in, loading, loading 2, success, offline, not eligible.
-- [ ] Events: loaded, two live, after check-in, pending sync, loading, empty day, offline, many events (scrolls fully).
-- [ ] Event details: live, attended, loading.
-- [ ] Camera primer, camera blocked, scanner, torch on, locked, invalid, wrong event, closed, network failure, saved offline.
-- [ ] Check-in pass prints in; Already checked in.
-- [ ] Leaderboard Students: in a club, no club, not ranked yet, offline, load more, loading more, loading, enter animation.
-- [ ] Leaderboard Clubs: loaded, loading, empty, enter animation. No points shown for clubs. No own-club card.
-- [ ] Podium order 2-1-3; student bar heights follow points; club heights are 104/80/58; medal gradient and rim match section 8.
-- [ ] Title and tab label read `LEADERBOARD`.
-- [ ] Profile scrolls to the very bottom (Log out reachable above the tab bar); barcode white in CARBON; logo inside the pass.
-- [ ] No semester progress and no workshops block on Profile.
-- [ ] Attendance history: loaded (no filter chips, "38 out of 52 events · 380 points"), empty, loading, offline, load more, loading more; page has no vacant gap.
-- [ ] Log out confirmation → Sign-in.
+- [x] Launch (logo centred → enlarged → dissolve to Sign-in).
+- [x] Sign-in, loading, loading 2, success, offline, not eligible.
+- [x] Events: loaded, two live, after check-in, pending sync, loading, empty day, offline, many events (scrolls fully).
+- [x] Event details: live, attended, loading.
+- [x] Camera primer, camera blocked, scanner, torch on, locked, invalid, wrong event, closed, network failure, saved offline.
+- [x] Check-in pass prints in; Already checked in.
+- [x] Leaderboard Students: in a club, no club, not ranked yet, offline, load more, loading more, loading, enter animation.
+- [x] Leaderboard Clubs: loaded, loading, empty, enter animation. No points shown for clubs. No own-club card.
+- [x] Podium order 2-1-3; student bar heights follow points; club heights are 104/80/58; medal gradient and rim match section 8.
+- [x] Title and tab label read `LEADERBOARD`.
+- [x] Profile scrolls to the very bottom (Log out reachable above the tab bar); barcode white in CARBON; logo inside the pass.
+- [x] No semester progress and no workshops block on Profile.
+- [x] Attendance history: loaded (no filter chips, "38 out of 52 events · 380 points"), empty, loading, offline, load more, loading more; page has no vacant gap.
+- [x] Log out confirmation → Sign-in.
 
 ## C. Motion
 - [ ] Shimmer: 0.7 s linear alternation; skeletons match final layout, no jump on swap.
-- [ ] Leaderboard: bars rise from zero, names/points rise with them, 0.25 s hold + 0.9 s ease-out, every time the board is shown.
-- [ ] Page transitions match the vocabulary table (dissolve for tabs, move-in for details, sheets slide up).
-- [ ] Theme change cross-fades (0.35 s).
+- [x] Leaderboard: bars rise from zero, names/points rise with them, 0.25 s hold + 0.9 s ease-out, every time the board is shown.
+- [x] Page transitions match the vocabulary table (dissolve for tabs, move-in for details, sheets slide up).
+- [x] Theme change cross-fades (0.35 s).
 - [ ] No frame drops in profile mode on a mid-range Android device.
 
 ## D. Admin screens
-- [ ] Desk, Events (upcoming, live, past/load more, empty, loading).
-- [ ] New event: no category and no check-in-window fields; typing/focus states for the 4 fields; publish and save draft flows.
-- [ ] Event published, Manage live, End confirm, Cancel confirm, Event ended.
-- [ ] Dynamic QR: fresh → almost expired → refreshing loop with a real 30 s code; offline; projector view.
-- [ ] Attendees: list, loading more, loading, empty; export CSV feedback.
+- [x] Desk, Events (upcoming, live, past/load more, empty, loading).
+- [x] New event: no category and no check-in-window fields; typing/focus states for the 4 fields; publish and save draft flows.
+- [x] Event published, Manage live, End confirm, Cancel confirm, Event ended.
+- [x] Dynamic QR: fresh → almost expired → refreshing loop with a real 30 s code; offline; projector view.
+- [x] Attendees: list, loading more, loading, empty; export CSV feedback.
 
 ## E. Repository hygiene
-- [ ] `flutter analyze` zero issues; `flutter test` green; goldens committed.
-- [ ] `git log` is a sequence of small commits (no commit > ~250 lines except assets).
-- [ ] `git log --format='%an <%ae> | %cn <%ce>' | sort -u` prints exactly one line: `Ankur Gupta <ankurgupta.official17@gmail.com> | Ankur Gupta <ankurgupta.official17@gmail.com>`.
-- [ ] `git log --grep -i -E 'co-authored|signed-off|generated|claude|chatgpt|gpt|codex'` returns nothing.
-- [ ] No build output or secrets committed.
+- [x] `flutter analyze` zero issues; `flutter test` green; goldens committed.
+- [x] `git log` is a sequence of small commits (no commit > ~250 lines except assets).
+- [x] `git log --format='%an <%ae> | %cn <%ce>' | sort -u` prints exactly one line: `Ankur Gupta <ankurgupta.official17@gmail.com> | Ankur Gupta <ankurgupta.official17@gmail.com>`.
+- [x] `git log --grep -i -E 'co-authored|signed-off|generated|claude|chatgpt|gpt|codex'` returns nothing.
+- [x] No build output or secrets committed.
 
-## Student review
+## Review evidence
 
-- Rendered the student route matrix at 390 × 844 with bundled fonts on
-  both stocks. Checked layout against the supplied frames. Corrected
-  the Profile route, timeline spacing, receipt perforations, pass entry,
-  duplicate stamp, loading placeholders and empty-state illustrations.
-- Widget coverage includes sign-in, day list, event details, primer,
-  scanner, receipt, both boards, Profile and attendance history.
-- Remaining checks include real camera and OS permission prompts, text
-  scaling, physical-device frame pacing and visual review of intermediate
-  animation frames. The viewfinder uses a real QR in the demo, so its
-  modules differ from the illustration. No pixel-identity claim.
+Checked items record code review and Flutter widget checks. Phone checks are listed below.
+
+- Rendered 88 states on each stock at 390 × 844 with bundled Courier Prime. Compared layouts with the supplied frames and sampled colours, including the Carbon projector background. The 46 primary screen goldens are regression references captured from Flutter. They do not establish pixel identity with Figma.
+- Ran the gallery at 320 × 640 with 130% text. Checked receipt edges, long names, empty lists, first place and off-list ranks. Increased touch areas on the theme selector, day strip, back links and board switch.
+- Exercised sign-in, event details, scanner demo, check-in pass, both boards, history, theme persistence in a fresh provider container, and both logout choices. Timed tests cover the 250 ms hold, 900 ms rise, and 700 ms shimmer colour change.
+- Exercised role gating, draft editing, publication, cancellation, live event controls, QR rollover, projector, search, pagination, CSV feedback and ending an event. A clock override crosses a real 30-second code boundary. Separate tests cover expired codes, event mismatch and duplicate offline scans.
+- Verified native icon sizes, splash assets and launch XML. The app uses the supplied logo paths. Native builds and OS dialogs need target-device checks.
+- The demo and rotating codes use rendered QR matrices, so module patterns differ from Figma. The logout sheet opens above the current profile. The OS supplies system bars. Login and CSV export are simulated, and each installation has its own mock semester.
+
+## Remaining device checks
+
+- Run on Android and iOS. Verify permission denial, opening Settings, resume, camera focus, torch, scanning a second phone's QR and the native launch sequence.
+- On a mid-range Android phone, run `flutter run --profile`. Record frame times for both board entrances, long scrolling and skeleton transitions. Look for layout shifts when placeholders resolve. Recheck touch targets and screen-reader labels on hardware.
+- Compare the remaining intermediate animation frames and colour values on the target displays. The checks above sample colours and transitions.
