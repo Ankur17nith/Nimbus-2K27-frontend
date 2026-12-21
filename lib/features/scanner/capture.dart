@@ -52,6 +52,7 @@ class _Capture extends ConsumerState<Capture> {
         : '/events',
   );
   void allow() {
+    controller?.dispose();
     ref.read(campusProvider).allowed = true;
     setState(() {
       primer = blocked = false;
@@ -60,7 +61,9 @@ class _Capture extends ConsumerState<Capture> {
   }
 
   Future<void> read([String payload = '']) async {
-    if (reading || result != null) return;
+    if (reading || result != null || locked) {
+      return;
+    }
     reading = true;
     final outcome = await ref.read(campusProvider).scan(widget.id, payload);
     if (!mounted) return;
