@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
@@ -207,6 +208,26 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
     ),
   );
   Widget content(double progress) {
+    if (showClubs && widget.variant == 'empty') {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          gap(64),
+          const InkText('NO CHECK-INS\nYET.', size: 40),
+          gap(20),
+          const InkText(
+            'Clubs appear here after the first event of the semester is checked in.',
+            bold: false,
+            height: 1.4,
+          ),
+          gap(60),
+          const Caption('THIS BOARD FILLS UP AS EVENTS HAPPEN'),
+          gap(20),
+          PrimaryButton('SEE THIS WEEK’S EVENTS', () => context.go('/events')),
+          gap(30),
+        ],
+      );
+    }
     final entries = showClubs
         ? [for (final name in clubs) (name: name, points: 0)]
         : students;

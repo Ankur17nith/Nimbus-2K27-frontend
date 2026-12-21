@@ -96,7 +96,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T6.7 Loading skeleton for both boards. `feat(leaderboard): add loading states`
 - [x] T6.8 Student states: in a club, no club, not ranked yet, offline. `feat(leaderboard): add student variants`
 - [x] T6.9 Load more / loading more. `feat(leaderboard): add pagination`
-- [ ] T6.10 Club empty state. `feat(leaderboard): add club empty state`
+- [x] T6.10 Club empty state. `feat(leaderboard): add club empty state`
 - [ ] T6.11 Wire tab switching (always enters Students with animation). `feat(leaderboard): wire navigation`
 
 ## Phase 7 — Profile and history (MVP-1)
