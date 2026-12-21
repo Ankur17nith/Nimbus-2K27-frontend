@@ -113,7 +113,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 ## Phase 8 — MVP-1 review
 
 - [x] T8.1 Compare every student frame (both themes) against Figma in the dev gallery; fix diffs, one commit per fix. `fix(<scope>): <diff>`
-- [ ] T8.2 Widget tests for each screen's main states. `test(<scope>): add screen tests`
+- [x] T8.2 Widget tests for each screen's main states. `test(<scope>): add screen tests`
 - [ ] T8.3 Run `08_QA_CHECKLIST.md` sections A–C. `docs(qa): record mvp-1 review`
 
 ## Phase 9 — Admin (MVP-2)
