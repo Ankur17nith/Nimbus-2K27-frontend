@@ -12,10 +12,44 @@ import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/features/profile/student_pass.dart';
 import 'package:go_router/go_router.dart';
 
-class Profile extends ConsumerWidget {
-  const Profile({super.key});
+class Profile extends ConsumerStatefulWidget {
+  const Profile({super.key, this.variant = ''});
+  final String variant;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<Profile> createState() => _Profile();
+}
+
+class _Profile extends ConsumerState<Profile> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.variant == 'logout') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) logout();
+      });
+    }
+  }
+
+  Future<void> logout() async {
+    if (!await confirm(
+          context,
+          'LOG OUT OF\nNIMBUS?',
+          "You'll need your @nith.ac.in account to sign back in.",
+          'LOG OUT',
+          'CANCEL',
+        ) ||
+        !mounted) {
+      return;
+    }
+    ref.read(campusProvider).admin = false;
+    await ref.read(preferences).setBool('signed', false);
+    if (mounted) {
+      context.go('/sign-in');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final n = context.n;
     return Slip(
       square: true,
@@ -24,13 +58,13 @@ class Profile extends ConsumerWidget {
         const Caption('PROFILE', bold: true, tracking: 1),
         gap(10),
         const StudentPass(),
-        gap(26),
+        gap(29),
         const DashedDivider(solid: true),
         gap(8),
         const Caption('NEXT RANK', bold: true, tracking: 1),
         gap(8),
         const InkText('5 points to reach #11'),
-        gap(14),
+        gap(18),
         const DashedDivider(solid: true),
         gap(8),
         const Caption('CLUBS', bold: true, tracking: 1),
@@ -60,25 +94,9 @@ class Profile extends ConsumerWidget {
         gap(12),
         const DashedDivider(solid: true),
         gap(12),
-        const ThemeSelector(),
+        ThemeSelector(preview: widget.variant == 'switch'),
         gap(20),
-        SecondaryButton('LOG OUT', () async {
-          if (!await confirm(
-                context,
-                'LOG OUT OF\nNIMBUS?',
-                "You'll need your @nith.ac.in account to sign back in.",
-                'LOG OUT',
-                'CANCEL',
-              ) ||
-              !context.mounted) {
-            return;
-          }
-          ref.read(campusProvider).admin = false;
-          await ref.read(preferences).setBool('signed', false);
-          if (context.mounted) {
-            context.go('/sign-in');
-          }
-        }, color: n.danger),
+        SecondaryButton('LOG OUT', logout, color: n.danger),
       ],
     );
   }

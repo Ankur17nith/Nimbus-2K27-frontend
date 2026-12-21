@@ -66,7 +66,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       screen('/history', (s) => History(variant(s)), from: const Offset(1, 0)),
-      screen('/profile', (_) => const TabShell(2, Profile())),
+      screen('/profile', (s) => TabShell(2, Profile(variant: variant(s)))),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
       screen('/events', (s) => TabShell(0, Events(variant(s)))),

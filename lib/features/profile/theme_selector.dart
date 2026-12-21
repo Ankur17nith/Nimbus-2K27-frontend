@@ -7,13 +7,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
 
 class ThemeSelector extends ConsumerStatefulWidget {
-  const ThemeSelector({super.key});
+  const ThemeSelector({super.key, this.preview = false});
+  final bool preview;
   @override
   ConsumerState<ThemeSelector> createState() => _Selector();
 }
 
 class _Selector extends ConsumerState<ThemeSelector> {
   bool? moving;
+  @override
+  void initState() {
+    super.initState();
+    if (widget.preview) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          Scrollable.ensureVisible(context, alignment: .7);
+          select(!ref.read(carbonProvider));
+        }
+      });
+    }
+  }
+
   Future<void> select(bool value) async {
     if (moving != null || ref.read(carbonProvider) == value) return;
     setState(() => moving = value);
