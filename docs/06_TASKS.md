@@ -83,7 +83,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T5.9 Check-in pass screen. `feat(checkin): add check-in pass`
 - [x] T5.10 Check-in pass print-in animation (0.5 s custom cubic). `feat(motion): animate pass print-in`
 - [x] T5.11 Already checked in sheet. `feat(checkin): add already checked in sheet`
-- [ ] T5.12 Mock check-in logic (points, rank, queued when offline). `feat(data): add mock check-in`
+- [x] T5.12 Mock check-in logic (points, rank, queued when offline). `feat(data): add mock check-in`
 
 ## Phase 6 — Leaderboard (MVP-1)
 

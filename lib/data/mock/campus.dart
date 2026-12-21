@@ -1,3 +1,4 @@
+import 'package:nimbus/data/mock/decode.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/data/repositories/contracts.dart';
@@ -9,12 +10,44 @@ final campusProvider = Provider((ref) => Campus());
 /// One in-memory semester shared by student and club views.
 class Campus
     implements
+        CheckinRepository,
         AuthRepository,
         EventsRepository,
         LeaderboardRepository,
         ProfileRepository,
         AttendanceRepository,
         AdminRepository {
+  String currentCode(String id, DateTime now) => '7F3A-17';
+  @override
+  Future<Checkin> scan(String id, String payload) async {
+    final now = DateTime.now();
+    if (network.mode == NetworkMode.failing) return Checkin.network;
+    if (confirmed.contains(id) || pending.contains(id)) {
+      return Checkin.already;
+    }
+    if (outcome != Checkin.success) return outcome;
+    if (payload.isNotEmpty) {
+      final status = decode(payload, id, now, currentCode(id, now));
+      if (status != Checkin.success) return status;
+    }
+    if (event(id).status != Status.live) {
+      return Checkin.closed;
+    }
+    if (network.offline) {
+      pending.add(id);
+      return Checkin.queued;
+    }
+    confirmed.add(id);
+    return Checkin.success;
+  }
+
+  void sync() {
+    if (network.mode == NetworkMode.online) {
+      confirmed.addAll(pending);
+      pending.clear();
+    }
+  }
+
   final network = FakeNetwork();
   bool admin = false, allowed = false;
   Checkin outcome = Checkin.success;
@@ -37,6 +70,7 @@ class Campus
   @override
   Future<List<Event>> events(int day) async {
     await network.delay();
+    sync();
     if (day == 20) return schedule.take(5).toList();
     return [
       for (final a in historyItems)

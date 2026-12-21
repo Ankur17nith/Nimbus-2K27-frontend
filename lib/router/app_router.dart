@@ -1,3 +1,5 @@
+import 'package:nimbus/features/scanner/capture.dart';
+import 'package:nimbus/features/checkin/pass.dart';
 import 'package:nimbus/features/events/events.dart';
 import 'package:nimbus/features/events/details.dart';
 import 'package:nimbus/data/models/models.dart';
@@ -36,6 +38,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/sign-in',
         (s) => Login(s.uri.queryParameters['state'] ?? ''),
         duration: const Duration(milliseconds: 400),
+      ),
+      screen(
+        '/scan',
+        (s) => Capture(s.uri.queryParameters['id'] ?? 'showcase', variant(s)),
+        from: const Offset(0, 1),
+      ),
+      screen(
+        '/checkin/:id',
+        (s) => Printing(campus.event(s.pathParameters['id']!)),
+        duration: const Duration(milliseconds: 120),
       ),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
