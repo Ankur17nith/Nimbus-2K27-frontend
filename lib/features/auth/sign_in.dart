@@ -93,8 +93,8 @@ class SignIn extends StatelessWidget {
                     : GoogleButton(login),
               ),
               gap(16),
-              SizedBox(
-                height: 34,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 34),
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: Caption(
