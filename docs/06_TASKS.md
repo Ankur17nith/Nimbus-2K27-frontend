@@ -108,7 +108,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T7.5 Profile scrolling with fixed tab bar and bottom spacer. `fix(profile): scroll full page above tab bar`
 - [x] T7.6 Attendance history screen (grouped by month/date, header counts). `feat(history): add attendance history`
 - [x] T7.7 History states: empty, loading, offline, load more, loading more. `feat(history): add history states`
-- [ ] T7.8 Wire profile/history navigation. `feat(history): wire navigation`
+- [x] T7.8 Wire profile/history navigation. `feat(history): wire navigation`
 
 ## Phase 8 — MVP-1 review
 
