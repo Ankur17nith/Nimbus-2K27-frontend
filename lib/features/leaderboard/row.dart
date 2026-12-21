@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:nimbus/core/theme/nimbus_theme.dart';
+import 'package:nimbus/core/theme/type.dart';
+import 'package:nimbus/core/theme/spacing.dart';
+import 'package:nimbus/core/widgets/ui.dart';
+import 'package:nimbus/core/widgets/avatar.dart';
+import 'package:nimbus/data/models/models.dart';
+
+class RankRow extends StatelessWidget {
+  const RankRow(
+    this.entry,
+    this.rank,
+    this.progress, {
+    super.key,
+    this.club = false,
+  });
+  final LeaderEntry entry;
+  final int rank;
+  final double progress;
+  final bool club;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: 'Rank $rank, ${entry.name}',
+    child: Column(
+      children: [
+        SizedBox(
+          height: 37,
+          child: Row(
+            children: [
+              SizedBox(width: 26, child: Caption('$rank', bold: true)),
+              Avatar(entry.name.characters.first, square: club),
+              space(12),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(child: InkText(entry.name)),
+                        InkText('${entry.points}'),
+                      ],
+                    ),
+                    gap(4),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        width: 220 * entry.points / 560 * progress,
+                        height: 4,
+                        color: context.n.ink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const DashedDivider(),
+      ],
+    ),
+  );
+}
