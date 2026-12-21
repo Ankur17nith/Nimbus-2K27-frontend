@@ -7,7 +7,17 @@ import 'package:nimbus/data/models/models.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 class Scanner extends StatelessWidget {
-  const Scanner(this.event, this.close, this.read, {super.key, this.camera});
+  const Scanner(
+    this.event,
+    this.close,
+    this.read, {
+    super.key,
+    this.camera,
+    this.torch = false,
+    this.toggle,
+  });
+  final bool torch;
+  final VoidCallback? toggle;
   final Event event;
   final VoidCallback close, read;
   final Widget? camera;
@@ -101,18 +111,25 @@ class Scanner extends StatelessWidget {
                       height: 1.43,
                     ),
                     gap(26),
-                    Container(
-                      width: 56,
-                      height: 56,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Palette.white, width: 2),
+                    GestureDetector(
+                      onTap: toggle,
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: torch ? Palette.white : null,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Palette.white, width: 2),
+                        ),
+                        child: glyph(
+                          Mark.torch,
+                          torch ? Palette.black : Palette.white,
+                        ),
                       ),
-                      child: glyph(Mark.torch, Palette.white),
                     ),
                     gap(4),
-                    const Caption('TORCH', color: Palette.white),
+                    Caption(torch ? 'TORCH ON' : 'TORCH', color: Palette.white),
                   ],
                 ),
               ),
