@@ -136,7 +136,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 ## Phase 10 — Dev gallery completion and QA (MVP-3)
 
 - [x] T10.1 Register every state from `03_SCREENS.md` in the gallery. `feat(dev): list all screen states`
-- [ ] T10.2 Golden tests for each screen's primary state in both themes. `test(<scope>): add screen goldens`
+- [x] T10.2 Golden tests for each screen's primary state in both themes. `test(<scope>): add screen goldens`
 - [ ] T10.3 Accessibility pass (semantics, tap targets, text scaling up to 1.3 without overflow). `fix(core): improve accessibility`
 - [ ] T10.4 Performance pass (profile mode, no jank on leaderboard entrance, shimmer, scrolling). `perf(core): reduce rebuilds`
 - [ ] T10.5 Error/edge pass: long names, 0 events, rank 1, rank beyond list. `fix(<scope>): handle edge cases`
