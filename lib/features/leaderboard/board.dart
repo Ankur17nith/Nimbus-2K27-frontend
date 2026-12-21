@@ -79,7 +79,9 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
         SizedBox(
           height: 38,
           child: Caption(
-            showClubs
+            widget.variant == 'offline'
+                ? 'OFFLINE · SAVED COPY FROM $clock'
+                : showClubs
                 ? 'Updated $clock'
                 : 'Semester 5 · Updated $clock · Points from event attendance',
           ),
@@ -220,9 +222,26 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
           children: [
             InkText(user.name, size: 16),
             gap(6),
-            InkText('#${user.rank} · ${user.points} PTS', bold: false),
+            InkText(
+              widget.variant == 'unranked'
+                  ? 'NOT RANKED YET'
+                  : '#${user.rank} · ${user.points} PTS${switch (widget.variant) {
+                      'club' => ' · DRONE CLUB',
+                      'solo' => ' · NO CLUB',
+                      _ => '',
+                    }}',
+              bold: false,
+            ),
             gap(5),
-            Caption('5 pts to #11', bold: true, color: context.n.accent),
+            Caption(
+              widget.variant == 'unranked'
+                  ? 'Attend your first event to join the board.'
+                  : widget.variant == 'solo'
+                  ? '5 pts to #11 · JOIN A CLUB ›'
+                  : '5 pts to #11',
+              bold: true,
+              color: context.n.accent,
+            ),
           ],
         ),
       ),
