@@ -65,7 +65,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T4.4 Events loading (skeleton) and fade to content. `feat(events): add events loading state`
 - [x] T4.5 Events: two live, after check-in (`view pass`), pending sync. `feat(events): add live and pending variants`
 - [x] T4.6 Events: empty day, offline banner + saved sections. `feat(events): add empty and offline states`
-- [ ] T4.7 Events: many events scroll with spacer, tab bar fixed. `feat(events): support long scrolling list`
+- [x] T4.7 Events: many events scroll with spacer, tab bar fixed. `feat(events): support long scrolling list`
 - [ ] T4.8 Event details screen (+ series schedule). `feat(events): add event details`
 - [ ] T4.9 Event details: attended and loading states. `feat(events): add event details states`
 - [ ] T4.10 Wire all Events navigation per `04_MOTION_AND_FLOWS.md`. `feat(events): wire navigation`

@@ -29,6 +29,7 @@ class _Events extends ConsumerState<Events> {
   void initState() {
     super.initState();
     variant = widget.variant;
+    if (variant == 'many') items = schedule;
     if (variant == 'two') {
       items[2] = Event(
         'hack',
