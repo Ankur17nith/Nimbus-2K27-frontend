@@ -226,10 +226,17 @@ class _Events extends ConsumerState<Events> {
           pending:
               data.pending.contains(event.id) ||
               variant == 'pending' && event.id == live.id,
-          open: () => context.push(
-            '/events/${Uri.encodeComponent(event.id)}',
-            extra: event,
-          ),
+          open: () {
+            data.simulation = variant == 'two' ? event : null;
+            context.push(
+              '/events/${Uri.encodeComponent(event.id)}',
+              extra:
+                  data.confirmed.contains(event.id) ||
+                      variant == 'after' && event.id == live.id
+                  ? event.update(Status.attended)
+                  : event,
+            );
+          },
           scan: () {
             data.simulation = variant == 'two' ? event : null;
             context.push('/scan?id=${event.id}');

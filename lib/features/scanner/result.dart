@@ -6,8 +6,15 @@ import 'package:nimbus/core/widgets/ui.dart';
 import 'package:nimbus/data/models/models.dart';
 
 class ScanResult extends StatelessWidget {
-  const ScanResult(this.result, this.retry, this.close, {super.key});
+  const ScanResult(
+    this.result,
+    this.retry,
+    this.close,
+    this.event, {
+    super.key,
+  });
   final Checkin result;
+  final Event event;
   final VoidCallback retry, close;
   @override
   Widget build(BuildContext context) {
@@ -19,7 +26,7 @@ class ScanResult extends StatelessWidget {
       Checkin.already => (
         'ERR 0409 · DUPLICATE',
         "YOU'RE\nALREADY IN.",
-        'Project Showcase · checked in at 10:42 AM. One check-in per event, no double points.',
+        '${event.title} · checked in at 10:42 AM. One check-in per event, no double points.',
       ),
       Checkin.network => (
         'ERR 0503 · OFFLINE',
@@ -39,12 +46,12 @@ class ScanResult extends StatelessWidget {
       Checkin.wrongEvent => (
         'ERR 0420 · WRONG EVENT',
         'WRONG\nEVENT CODE.',
-        'You are scanning for Project Showcase, but this code opens Drone Flight Demo.',
+        'You are scanning for ${event.title}, but this code opens Drone Flight Demo.',
       ),
       Checkin.closed => (
         'ERR 0430 · CLOSED',
         'CHECK-IN\nIS CLOSED.',
-        'Check-in for Project Showcase closed at 12:30 PM. Ask the club organiser.',
+        'Check-in for ${event.title} closed at ${event.end}. Ask the club organiser.',
       ),
       _ => (
         'ERR 0410 · EXPIRED CODE',
@@ -58,7 +65,7 @@ class ScanResult extends StatelessWidget {
       child: ReceiptPaper(
         jaggedTop: false,
         jaggedBottom: false,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 64),
+        padding: EdgeInsets.fromLTRB(20, 12, 20, duplicate ? 39 : 64),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -86,13 +93,12 @@ class ScanResult extends StatelessWidget {
                     ),
                 ],
               ),
-              gap(16),
+              gap(duplicate ? 9 : 16),
               InkText(title, size: duplicate ? 32 : 28),
               gap(12),
               InkText(body, bold: false, height: 1.4, color: n.muted),
               gap(14),
-              const DashedDivider(),
-              gap(16),
+              if (!duplicate) ...[const DashedDivider(), gap(16)] else gap(1),
               PrimaryButton(
                 duplicate
                     ? 'BACK TO EVENTS'
