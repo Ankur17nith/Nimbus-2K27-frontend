@@ -49,7 +49,7 @@ class ScanResult extends StatelessWidget {
       _ => (
         'ERR 0410 · EXPIRED CODE',
         'THIS CODE\nHAS EXPIRED.',
-        'The code changes every 30 seconds. Scan the new one on the screen.',
+        'Event codes refresh regularly. Ask a volunteer to show the current one.',
       ),
     };
     return Container(
@@ -58,28 +58,33 @@ class ScanResult extends StatelessWidget {
       child: ReceiptPaper(
         jaggedTop: false,
         jaggedBottom: false,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 54),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 64),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Center(child: Container(width: 60, height: 4, color: n.hairline)),
-              gap(18),
-              Caption(code, bold: true, color: n.danger),
-              gap(16),
-              if (!network && !duplicate)
-                Sticker(
-                  saved ? 'PENDING.' : 'REJECTED.',
-                  stamp: true,
-                  color: n.danger,
-                  angle: -.07,
-                ),
               gap(10),
-              InkText(title, size: 36),
+              Row(
+                children: [
+                  Expanded(child: Caption(code, color: n.muted)),
+                  if (!network && !duplicate)
+                    Sticker(
+                      saved ? 'PENDING.' : 'REJECTED.',
+                      stamp: true,
+                      color: n.danger,
+                      angle: -.07,
+                    ),
+                ],
+              ),
+              gap(16),
+              InkText(title, size: 28),
               gap(12),
               InkText(body, bold: false, height: 1.4, color: n.muted),
-              gap(26),
+              gap(14),
+              const DashedDivider(),
+              gap(16),
               PrimaryButton(
                 duplicate
                     ? 'BACK TO EVENTS'

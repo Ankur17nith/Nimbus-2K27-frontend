@@ -27,6 +27,7 @@ class Scanner extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Palette.camera,
     body: SafeArea(
+      minimum: const EdgeInsets.only(top: 32),
       bottom: false,
       child: Column(
         children: [
@@ -55,7 +56,8 @@ class Scanner extends StatelessWidget {
             ],
           ),
           Expanded(
-            child: Center(
+            child: Align(
+              alignment: const Alignment(0, .5),
               child: SingleChildScrollView(
                 child: Column(
                   children: [
