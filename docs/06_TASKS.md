@@ -61,7 +61,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 
 - [x] T4.1 `DayStrip` widget. `feat(events): add day strip`
 - [x] T4.2 `EventRow` variants (attended, live, upcoming, pending). `feat(events): add event row`
-- [ ] T4.3 Events screen (loaded), header + monogram, footer lines. `feat(events): add events screen`
+- [x] T4.3 Events screen (loaded), header + monogram, footer lines. `feat(events): add events screen`
 - [ ] T4.4 Events loading (skeleton) and fade to content. `feat(events): add events loading state`
 - [ ] T4.5 Events: two live, after check-in (`view pass`), pending sync. `feat(events): add live and pending variants`
 - [ ] T4.6 Events: empty day, offline banner + saved sections. `feat(events): add empty and offline states`

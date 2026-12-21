@@ -1,3 +1,5 @@
+import 'package:nimbus/core/widgets/receipt.dart';
+import 'package:nimbus/core/paint/icons.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
@@ -79,4 +81,61 @@ class _Barcode extends CustomPainter {
 
   @override
   bool shouldRepaint(_Barcode old) => old.color != color;
+}
+
+class Slip extends StatelessWidget {
+  const Slip({
+    super.key,
+    required this.children,
+    this.minHeight = 722,
+    this.square = false,
+    this.footer = const [],
+  });
+  final List<Widget> children, footer;
+  final double minHeight;
+  final bool square;
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: EdgeInsets.fromLTRB(
+      11,
+      MediaQuery.paddingOf(context).top.clamp(44, 100),
+      11,
+      130,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ReceiptPaper(
+          jaggedTop: !square,
+          jaggedBottom: !square,
+          child: Container(
+            constraints: BoxConstraints(minHeight: minHeight),
+            padding: const EdgeInsets.fromLTRB(21, 18, 21, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+        ),
+        ...footer,
+      ],
+    ),
+  );
+}
+
+class BackLink extends StatelessWidget {
+  const BackLink(this.tap, {super.key});
+  final VoidCallback tap;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: tap,
+    child: SizedBox(
+      height: 44,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [glyph(Mark.back, context.n.ink, 20), const InkText('BACK')],
+      ),
+    ),
+  );
 }
