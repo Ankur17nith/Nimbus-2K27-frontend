@@ -1,3 +1,6 @@
+import 'package:nimbus/features/events/events.dart';
+import 'package:nimbus/features/events/details.dart';
+import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/auth/login.dart';
 import 'package:nimbus/features/launch/launch.dart';
 import 'package:nimbus/dev/state_gallery.dart';
@@ -36,8 +39,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
-      for (final route in ['/events'])
-        GoRoute(path: route, builder: (_, _) => const Scaffold()),
+      screen('/events', (s) => TabShell(0, Events(variant(s)))),
+      screen(
+        '/events/:id',
+        (s) => EventPage(
+          s.extra as Event? ?? campus.event(s.pathParameters['id']!),
+          variant(s),
+        ),
+        from: const Offset(1, 0),
+      ),
     ],
   );
   ref.onDispose(router.dispose);
@@ -64,6 +74,41 @@ class TabShell extends StatelessWidget {
     bottomNavigationBar: ReceiptTabs(
       index,
       (i) => context.go(['/events', '/leaderboard', '/profile'][i]),
+    ),
+  );
+}
+
+String variant(GoRouterState state) => state.uri.queryParameters['state'] ?? '';
+
+class EventPage extends StatefulWidget {
+  const EventPage(this.event, this.state, {super.key});
+  final Event event;
+  final String state;
+  @override
+  State<EventPage> createState() => _Details();
+}
+
+class _Details extends State<EventPage> {
+  late bool loading = widget.state.isEmpty;
+  @override
+  void initState() {
+    super.initState();
+    if (loading) {
+      Future<void>.delayed(Motion.beat * 2, () {
+        if (mounted) setState(() => loading = false);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: Motion.beat,
+    child: Details(
+      widget.event,
+      () => context.canPop() ? context.pop() : context.go('/events'),
+      () => context.push('/scan?id=${widget.event.id}'),
+      variant: loading ? 'loading' : widget.state,
+      key: ValueKey(loading),
     ),
   );
 }
