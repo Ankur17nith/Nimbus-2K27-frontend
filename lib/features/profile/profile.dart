@@ -1,3 +1,4 @@
+import 'package:nimbus/features/profile/theme_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
@@ -54,6 +55,8 @@ class Profile extends StatelessWidget {
         ),
         gap(12),
         const DashedDivider(solid: true),
+        gap(12),
+        const ThemeSelector(),
       ],
     );
   }
