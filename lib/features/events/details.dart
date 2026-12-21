@@ -61,19 +61,19 @@ class Details extends StatelessWidget {
           ),
           gap(6),
           InkText(event.title.toUpperCase(), size: 32),
-          gap(14),
+          gap(7),
           const DashedDivider(),
           gap(12),
           const Caption('WHEN', bold: true),
           gap(4),
           InkText(
-            '${event.day.toUpperCase()} · ${event.time}${event.sessions.isEmpty ? '' : '–${event.end}'}',
+            '${event.day.toUpperCase()} · ${event.sessions.isEmpty ? event.time : event.time.split(' ').first}${event.sessions.isEmpty ? '' : '–${event.end}'}',
           ),
-          gap(14),
+          gap(10),
           const Caption('WHERE', bold: true),
           gap(4),
           InkText(event.venue.toUpperCase()),
-          gap(16),
+          gap(13),
           if (event.description.isNotEmpty) ...[
             Caption(event.description),
             gap(14),
@@ -85,7 +85,13 @@ class Details extends StatelessWidget {
           ),
           gap(14),
           if (attended)
-            SecondaryButton('✓ ATTENDED 2:04 PM', null, color: n.success)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                glyph(Mark.tick, n.success, 18),
+                InkText(' ATTENDED 2:04 PM', color: n.success),
+              ],
+            )
           else if (live)
             PrimaryButton('MARK ATTENDANCE', scan, height: 48)
           else
@@ -129,12 +135,11 @@ class Details extends StatelessWidget {
                     const Spacer(),
                     if (i == 4 && !attended)
                       const Sticker('TODAY', angle: .05)
-                    else
-                      Caption(
-                        i < (attended ? 5 : 4) ? '✓ ATTENDED' : 'UPCOMING',
-                        bold: true,
-                        color: i < (attended ? 5 : 4) ? n.success : n.muted,
-                      ),
+                    else if (i < (attended ? 5 : 4)) ...[
+                      glyph(Mark.tick, n.success, 15),
+                      Caption(' ATTENDED', bold: true, color: n.success),
+                    ] else
+                      const Caption('UPCOMING', bold: true),
                   ],
                 ),
               ),
