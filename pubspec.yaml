@@ -29,3 +29,9 @@ dev_dependencies:
 flutter:
 
   uses-material-design: true
+  fonts:
+    - family: Courier Prime
+      fonts:
+        - asset: assets/fonts/CourierPrime-Regular.ttf
+        - asset: assets/fonts/CourierPrime-Bold.ttf
+          weight: 700
