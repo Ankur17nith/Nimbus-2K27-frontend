@@ -100,7 +100,7 @@ class _AdminEvents extends ConsumerState<AdminEvents> {
           ],
         ),
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 494),
+          constraints: BoxConstraints(minHeight: empty && !loading ? 264 : 494),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -130,11 +130,14 @@ class _AdminEvents extends ConsumerState<AdminEvents> {
                   ),
                 )
               else if (empty) ...[
-                gap(80),
-                const BlankReceipt(
-                  'NO EVENTS\nYET.',
+                gap(92),
+                const InkText('NO EVENTS\nYET.', center: true, size: 28),
+                gap(20),
+                const Caption(
                   'Create your first event. Students can check in once you show the QR.',
+                  center: true,
                 ),
+                gap(48),
               ] else ...[
                 gap(6),
                 for (final e in items)

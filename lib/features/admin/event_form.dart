@@ -25,7 +25,9 @@ class _EventForm extends ConsumerState<EventForm> {
     source.title,
     source.venue,
     source.day,
-    "${source.time.split(' ').first} – ${source.end.split(' ').first}",
+    widget.edit != null
+        ? "${source.time} – ${source.end}"
+        : "${source.time.split(' ').first} – ${source.end.split(' ').first}",
   ].map((s) => TextEditingController(text: s)).toList();
   @override
   void dispose() {
@@ -49,6 +51,12 @@ class _EventForm extends ConsumerState<EventForm> {
         .split(RegExp('[–-]'))
         .map((t) => t.trim())
         .toList();
+    if (times.length != 2 || times.any((part) => part.isEmpty)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a start and end time.')),
+      );
+      return;
+    }
     final data = ref.read(campusProvider);
     String label(String time, String period) =>
         RegExp(r'[aApP][mM]$').hasMatch(time) ? time : '$time $period';
@@ -59,7 +67,7 @@ class _EventForm extends ConsumerState<EventForm> {
       strings[1],
       day: strings[2],
       club: club,
-      end: times.length > 1 ? label(times.last, 'PM') : source.end,
+      end: label(times.last, 'PM'),
       status: draft ? Status.draft : Status.live,
     );
     data.managed.removeWhere((e) => e.id == event.id);
