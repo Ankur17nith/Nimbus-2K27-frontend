@@ -1,0 +1,131 @@
+import 'package:nimbus/data/models/models.dart';
+
+const user = (
+  name: 'Aarav Sharma',
+  roll: '22BCS045',
+  course: 'B.Tech CSE · 5th semester',
+  points: 380,
+  rank: 12,
+  attended: 38,
+  clubs: [(name: 'Drone Club', rank: 9), (name: 'Programming Club', rank: 2)],
+);
+const collegeEmail = 'aarav@nith.ac.in',
+    personalEmail = 'aarav.personal@gmail.com',
+    club = 'Robotics Club',
+    today = 'Sat 20 Dec',
+    clock = '10:42 AM',
+    venue = 'Main Ground';
+const live = Event(
+  'showcase',
+  'Project Showcase',
+  '10:30 AM',
+  venue,
+  club: club,
+  status: Status.live,
+);
+const schedule = [
+  Event(
+    'opening',
+    'Inauguration Ceremony',
+    '9:00 AM',
+    'Main Auditorium',
+    status: Status.attended,
+  ),
+  live,
+  Event(
+    'hack',
+    'Hackathon Demo Round',
+    '12:30 PM',
+    'CS Block Lab 2',
+    end: '1:00 PM',
+  ),
+  Event(
+    'drone',
+    'Drone Flight Demo',
+    '2:00 PM',
+    'Sports Ground',
+    club: 'Drone Club',
+    sessions: ['22 NOV', '29 NOV', '06 DEC', '13 DEC', '20 DEC', '27 DEC'],
+    description:
+        'Take the quad up solo for the first time. Bring goggles; batteries on us.',
+    end: '3:30 PM',
+  ),
+  Event('circuit', 'Circuit Design Contest', '4:30 PM', 'EC Block Hall 1'),
+  Event('walk', 'Photography Walk', '5:15 PM', 'Main Gate'),
+  Event('mic', 'Open Mic Night', '6:00 PM', 'Student Activity Centre'),
+  Event('quiz', 'Quiz Finals', '7:00 PM', 'Seminar Hall'),
+  Event('movie', 'Movie Under Stars', '8:00 PM', 'Sports Ground'),
+];
+const historyItems = [
+  (
+    day: 'SAT 20 DEC',
+    name: 'Project Showcase',
+    time: '10:42 AM',
+    venue: 'Main Ground',
+  ),
+  (
+    day: 'SAT 20 DEC',
+    name: 'Inauguration Ceremony',
+    time: '9:00 AM',
+    venue: 'Main Auditorium',
+  ),
+  (
+    day: 'FRI 19 DEC',
+    name: 'Intro to Rust · Session 3/8',
+    time: '5:00 PM',
+    venue: 'CS Block Lab 1',
+  ),
+  (
+    day: 'THU 18 DEC',
+    name: 'Alumni Guest Talk',
+    time: '4:00 PM',
+    venue: 'Seminar Hall',
+  ),
+  (
+    day: 'WED 17 DEC',
+    name: 'Drone Building · Session 4/6',
+    time: '3:00 PM',
+    venue: 'Sports Ground',
+  ),
+  (
+    day: 'TUE 16 DEC',
+    name: 'Circuit Basics Workshop',
+    time: '2:00 PM',
+    venue: 'EC Block Hall 1',
+  ),
+];
+const students = [
+  (name: 'Meera K.', points: 560),
+  (name: 'Rohan T.', points: 545),
+  (name: 'Ishita B.', points: 530),
+  (name: 'Kabir S.', points: 515),
+  (name: 'Ananya R.', points: 498),
+  (name: 'Dev P.', points: 470),
+  (name: 'Sana M.', points: 455),
+  (name: 'Arjun N.', points: 430),
+  (name: 'Neha G.', points: 412),
+  (name: 'Yash L.', points: 401),
+  (name: 'Tara V.', points: 390),
+  (name: 'Aarav Sharma', points: 380),
+];
+const clubs = [
+  'Robotics Club',
+  'Programming Club',
+  'Electronics Society',
+  'Cultural Society',
+  'Music Club',
+  'Photography Club',
+  'Design Club',
+  'Coding Ninjas',
+  'Literary Society',
+  'Quiz Club',
+];
+const checkedIn = [
+  (name: 'Aarav Sharma', roll: '22BCS045', time: '10:44 AM'),
+  (name: 'Meera K.', roll: '22BEC012', time: '10:44 AM'),
+  (name: 'Rohan T.', roll: '23BCS101', time: '10:43 AM'),
+  (name: 'Ishita B.', roll: '22BME077', time: '10:43 AM'),
+  (name: 'Kabir S.', roll: '23BEE020', time: '10:42 AM'),
+  (name: 'Ananya R.', roll: '22BCS118', time: '10:41 AM'),
+  (name: 'Dev P.', roll: '22BEC064', time: '10:40 AM'),
+];
