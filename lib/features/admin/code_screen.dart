@@ -14,6 +14,9 @@ import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/admin/shell.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+/// Override the display clock in tests to render a fixed 30-second window.
+final displayClock = Provider<DateTime Function()>((ref) => DateTime.now);
+
 class CodeScreen extends ConsumerStatefulWidget {
   const CodeScreen(this.event, this.variant, {super.key});
   final Event event;
@@ -24,7 +27,7 @@ class CodeScreen extends ConsumerStatefulWidget {
 
 class _CodeScreen extends ConsumerState<CodeScreen> {
   Timer? timer;
-  DateTime now = DateTime.now();
+  late DateTime now = ref.read(displayClock)();
   bool refreshing = false;
   @override
   void initState() {
@@ -36,7 +39,7 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
     timer?.cancel();
     if (!['', 'projector'].contains(widget.variant)) return;
     timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
-      final next = DateTime.now();
+      final next = ref.read(displayClock)();
       final change =
           next.millisecondsSinceEpoch ~/ 30000 !=
           now.millisecondsSinceEpoch ~/ 30000;
@@ -47,6 +50,15 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
         });
       }
     });
+  }
+
+  @override
+  void didUpdateWidget(CodeScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.variant != oldWidget.variant) {
+      now = ref.read(displayClock)();
+      start();
+    }
   }
 
   @override
