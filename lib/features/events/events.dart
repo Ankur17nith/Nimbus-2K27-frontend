@@ -129,7 +129,7 @@ class _Events extends ConsumerState<Events> {
             gap(6),
             const Caption('Scan saved. Retrying when online.'),
             gap(12),
-            const Row(
+            const Wrap(
               children: [Sticker('PENDING'), Caption(' +10 PTS ON SYNC')],
             ),
           ],
@@ -230,8 +230,9 @@ class _Events extends ConsumerState<Events> {
         ),
       const DashedDivider(solid: true),
       gap(14),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        runSpacing: 4,
         children: [
           InkText(
             variant == 'after' || data.confirmed.isNotEmpty
