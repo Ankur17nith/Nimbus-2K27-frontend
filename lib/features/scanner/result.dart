@@ -12,7 +12,19 @@ class ScanResult extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
+    final saved = result == Checkin.queued;
+    final network = result == Checkin.network;
     final (code, title, body) = switch (result) {
+      Checkin.network => (
+        'ERR 0503 · OFFLINE',
+        'NO\nCONNECTION.',
+        "We saved your scan and will retry when you're back online.",
+      ),
+      Checkin.queued => (
+        'NO NETWORK · SAVED LOCALLY',
+        'SAVED ON\nTHIS PHONE.',
+        "You're offline. We'll send this check-in the moment you're back online.",
+      ),
       Checkin.invalid => (
         'ERR 0400 · INVALID CODE',
         'NOT A NIMBUS\nCODE.',
@@ -50,15 +62,28 @@ class ScanResult extends StatelessWidget {
               gap(18),
               Caption(code, bold: true, color: n.danger),
               gap(16),
-              Sticker('REJECTED.', stamp: true, color: n.danger, angle: -.07),
+              if (!network)
+                Sticker(
+                  saved ? 'PENDING.' : 'REJECTED.',
+                  stamp: true,
+                  color: n.danger,
+                  angle: -.07,
+                ),
               gap(10),
               InkText(title, size: 36),
               gap(12),
               InkText(body, bold: false, height: 1.4, color: n.muted),
               gap(26),
-              PrimaryButton('SCAN AGAIN', retry),
+              PrimaryButton(
+                saved
+                    ? 'VIEW SAVED CHECK-IN'
+                    : network
+                    ? 'TRY AGAIN'
+                    : 'SCAN AGAIN',
+                retry,
+              ),
               gap(10),
-              SecondaryButton('CLOSE', close),
+              SecondaryButton(network || saved ? 'DONE' : 'CLOSE', close),
             ],
           ),
         ),
