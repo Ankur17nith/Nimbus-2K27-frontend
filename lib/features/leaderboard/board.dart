@@ -21,6 +21,20 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
     duration: Motion.rise,
   );
   int generation = 0;
+  late bool more = widget.variant == 'more' || widget.variant == 'fetch';
+  late bool fetching = widget.variant == 'fetch';
+  bool expanded = false;
+  Future<void> next() async {
+    setState(() => fetching = true);
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
+    if (mounted) {
+      setState(() {
+        more = fetching = false;
+        expanded = true;
+      });
+    }
+  }
+
   bool loading = false;
   @override
   void initState() {
@@ -201,9 +215,28 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
       children: [
         Podium(entries, clubs: showClubs, progress: progress),
         gap(14),
-        for (int i = 3; i < (showClubs ? entries.length : 8); i++)
+        for (
+          int i = 3;
+          i <
+              (showClubs
+                  ? entries.length
+                  : more || expanded
+                  ? 11
+                  : 8);
+          i++
+        )
           RankRow(entries[i], i + 1, progress, club: showClubs),
-        if (!showClubs) ...[gap(22), ownRow()],
+        if (!showClubs) ...[
+          gap(22),
+          if (more)
+            SecondaryButton(
+              fetching ? 'LOADING …' : 'SHOW NEXT 10',
+              fetching ? null : next,
+              height: 44,
+            )
+          else
+            ownRow(),
+        ],
       ],
     );
   }

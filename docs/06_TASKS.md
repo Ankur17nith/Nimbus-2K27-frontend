@@ -95,7 +95,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T6.6 Entrance animation (hold 0.25 s, 0.9 s ease-out, bars/names/points rise). `feat(motion): animate podium entrance`
 - [x] T6.7 Loading skeleton for both boards. `feat(leaderboard): add loading states`
 - [x] T6.8 Student states: in a club, no club, not ranked yet, offline. `feat(leaderboard): add student variants`
-- [ ] T6.9 Load more / loading more. `feat(leaderboard): add pagination`
+- [x] T6.9 Load more / loading more. `feat(leaderboard): add pagination`
 - [ ] T6.10 Club empty state. `feat(leaderboard): add club empty state`
 - [ ] T6.11 Wire tab switching (always enters Students with animation). `feat(leaderboard): wire navigation`
 
