@@ -32,7 +32,7 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 - [x] T1.13 `Avatar` (circle + square variants). `feat(core): add avatar`
 - [x] T1.14 Icon painters (tab icons, back arrow, torch, close, check, chevron). `feat(core): add icon painters`
 - [x] T1.15 `TabBar` (student): fixed, 3 tabs, active/inactive, cross-fade. `feat(core): add fixed tab bar`
-- [ ] T1.16 `ShimmerController` + `Skeleton` blocks (700 ms linear swap). `feat(motion): add skeleton shimmer`
+- [x] T1.16 `ShimmerController` + `Skeleton` blocks (700 ms linear swap). `feat(motion): add skeleton shimmer`
 - [ ] T1.17 `Banner` (offline/info). `feat(core): add banner`
 - [ ] T1.18 `ConfirmSheet` (straight bottom-sheet receipt). `feat(core): add confirm sheet`
 - [ ] T1.19 Motion constants and page transitions (dissolve 0.15/0.2/0.3, move-in 0.32/0.28). `feat(motion): add transitions`
