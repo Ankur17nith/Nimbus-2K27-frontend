@@ -49,3 +49,16 @@ Use the dev state gallery. Check each item in **both** PAPER and CARBON unless s
 - [ ] `git log --format='%an <%ae> | %cn <%ce>' | sort -u` prints exactly one line: `Ankur Gupta <ankurgupta.official17@gmail.com> | Ankur Gupta <ankurgupta.official17@gmail.com>`.
 - [ ] `git log --grep -i -E 'co-authored|signed-off|generated|claude|chatgpt|gpt|codex'` returns nothing.
 - [ ] No build output or secrets committed.
+
+## Student review
+
+- Rendered the student route matrix at 390 × 844 with bundled fonts on
+  both stocks. Checked layout against the supplied frames. Corrected
+  the Profile route, timeline spacing, receipt perforations, pass entry,
+  duplicate stamp, loading placeholders and empty-state illustrations.
+- Widget coverage includes sign-in, day list, event details, primer,
+  scanner, receipt, both boards, Profile and attendance history.
+- Remaining checks include real camera and OS permission prompts, text
+  scaling, physical-device frame pacing and visual review of intermediate
+  animation frames. The viewfinder uses a real QR in the demo, so its
+  modules differ from the illustration. No pixel-identity claim.
