@@ -71,10 +71,10 @@ class EventRow extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(
               bottom: live
-                  ? 46
+                  ? 44
                   : attended
-                  ? 30
-                  : 14,
+                  ? 29
+                  : 13,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,7 +168,7 @@ class EventRow extends StatelessWidget {
                         gap(4),
                         Caption(venue),
                         if (!attended) ...[
-                          gap(16),
+                          gap(15),
                           if (!last) const DashedDivider(),
                         ],
                       ],

@@ -81,6 +81,7 @@ class _Events extends ConsumerState<Events> {
     final data = ref.watch(campusProvider);
     return Slip(
       children: [
+        gap(10),
         Row(
           children: [
             const Expanded(child: InkText('EVENTS', size: 36)),
