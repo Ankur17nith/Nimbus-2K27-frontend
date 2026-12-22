@@ -92,4 +92,4 @@ Field names are suggestions. The app needs these values, and the types come from
 | iPad | Portrait only. Layouts are phone layouts. |
 | Small phones (320 px wide) and 130 % text | Covered by `test/core/layout_test.dart`. Short screens switch the receipt to one scrolling page. |
 | Landscape, web, desktop | Not supported. Portrait lock is set in `main.dart`. |
-| Renderer | Android uses Skia (`EnableImpeller` is off in the manifest). Impeller was about three times slower on the test phone. |
+| Renderer | Android uses Skia (`EnableImpeller` is off in the manifest). Impeller was several times slower on the test phone. |
