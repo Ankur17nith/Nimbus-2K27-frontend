@@ -13,6 +13,8 @@ import 'package:nimbus/core/motion/motion.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
 import 'package:nimbus/router/app_router.dart';
 
+import 'profile_view.dart';
+
 Future<void> main() async {
   if (!kProfileMode) throw StateError('Use flutter run --profile');
   final binding = WidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +24,12 @@ Future<void> main() async {
     overrides: [preferences.overrideWithValue(prefs)],
   );
   final router = scope.read(routerProvider);
-  runApp(UncontrolledProviderScope(container: scope, child: const Nimbus()));
+  runApp(
+    UncontrolledProviderScope(
+      container: scope,
+      child: const ProfileRun(child: Nimbus()),
+    ),
+  );
   await binding.endOfFrame;
   router.go('/events?state=loaded');
   await Future<void>.delayed(const Duration(seconds: 1));
@@ -83,10 +90,7 @@ Future<void> main() async {
   await Future<void>.delayed(const Duration(seconds: 2));
   binding.removeTimingsCallback(samples.addAll);
   final budget = Duration.microsecondsPerSecond / hz;
-  final report = <String, Object>{
-    'platform': defaultTargetPlatform.name,
-    'hz': hz,
-  };
+  final lines = <String>['${defaultTargetPlatform.name} / $hz Hz'];
   for (final label in labels.values.toSet()) {
     final frames = samples
         .where((f) => labels[f.frameNumber] == label)
@@ -99,7 +103,9 @@ Future<void> main() async {
     final raster = [for (final f in frames) f.rasterDuration.inMicroseconds]
       ..sort();
     final p95 = (frames.length * .95).ceil() - 1;
-    report[label] = {
+    final report = {
+      'phase': label,
+      'hz': hz,
       'frames': frames.length,
       'buildP95Us': build[p95],
       'rasterP95Us': raster[p95],
@@ -113,9 +119,17 @@ Future<void> main() async {
           )
           .length,
     };
+    debugPrintSynchronously('Nimbus profile ${jsonEncode(report)}');
+    lines.add(
+      '$label / ${frames.length} frames\n'
+      'P95 build ${(build[p95] / 1000).toStringAsFixed(1)} ms / '
+      'raster ${(raster[p95] / 1000).toStringAsFixed(1)} ms',
+    );
   }
-  if (report.length != 10) throw StateError('Missing frame samples');
-  debugPrintSynchronously('Nimbus profile ${jsonEncode(report)}');
+  if (lines.length != 9) throw StateError('Missing frame samples');
+  runApp(ProfileResults(lines));
+  await binding.endOfFrame;
+  scope.dispose();
 }
 
 ScrollPosition? _verticalList(BuildContext root) {
