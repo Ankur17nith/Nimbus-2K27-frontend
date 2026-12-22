@@ -1,3 +1,4 @@
+import 'package:nimbus/data/session.dart';
 import 'package:nimbus/features/admin/attendees.dart';
 import 'package:nimbus/features/admin/code_screen.dart';
 import 'package:nimbus/features/admin/manage.dart';
@@ -26,7 +27,6 @@ import 'package:nimbus/core/motion/motion.dart';
 import 'package:nimbus/core/motion/transitions.dart';
 import 'package:nimbus/core/widgets/tabs.dart';
 import 'package:nimbus/data/app_data.dart';
-import 'package:nimbus/data/mock/campus.dart';
 
 /// The event a route names, from the loaded app data.
 Event eventOf(Ref ref, String id) =>
@@ -34,7 +34,6 @@ Event eventOf(Ref ref, String id) =>
 
 final routerProvider = Provider<GoRouter>((ref) {
   final prefs = ref.watch(preferences);
-  final campus = ref.watch(campusProvider);
   final router = GoRouter(
     initialLocation: '/launch',
     redirect: (context, state) {
@@ -45,7 +44,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         return null;
       }
       if (!(prefs.getBool('signed') ?? false)) return '/sign-in';
-      if (path.startsWith('/admin') && !campus.admin) return '/events';
+      if (path.startsWith('/admin') && !ref.read(isAdminProvider)) {
+        return '/events';
+      }
       return null;
     },
     routes: [

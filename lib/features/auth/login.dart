@@ -1,3 +1,4 @@
+import 'package:nimbus/data/session.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -50,7 +51,7 @@ class _Login extends ConsumerState<Login> {
       );
       if (ok.first case final Session session) {
         // The role comes from the sign-in result, not from the screen.
-        data.admin = session.admin;
+        ref.read(isAdminProvider.notifier).set(session.admin);
         await Future<void>.delayed(Motion.beat);
         if (mounted) await enter();
       }
@@ -62,7 +63,7 @@ class _Login extends ConsumerState<Login> {
   Future<void> enter() async {
     await ref.read(preferences).setBool('signed', true);
     if (mounted) {
-      context.go(ref.read(campusProvider).admin ? '/admin/desk' : '/events');
+      context.go(ref.read(isAdminProvider) ? '/admin/desk' : '/events');
     }
   }
 

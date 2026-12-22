@@ -1,3 +1,4 @@
+import 'package:nimbus/data/session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -152,15 +153,17 @@ class _Gallery extends ConsumerState<StateGallery> {
           ),
           SwitchListTile(
             title: const Text('Club admin'),
-            value: data.admin,
-            onChanged: (v) => setState(() => data.admin = v),
+            value: ref.watch(isAdminProvider),
+            onChanged: (v) => ref.read(isAdminProvider.notifier).set(v),
           ),
           ListTile(
             title: const Text('Open app'),
             onTap: () async {
               await ref.read(preferences).setBool('signed', true);
               if (context.mounted) {
-                context.go(data.admin ? '/admin/desk' : '/events');
+                context.go(
+                  ref.read(isAdminProvider) ? '/admin/desk' : '/events',
+                );
               }
             },
           ),
@@ -168,7 +171,9 @@ class _Gallery extends ConsumerState<StateGallery> {
             ListTile(
               title: Text(item.key),
               onTap: () async {
-                data.admin = item.value.startsWith('/admin');
+                ref
+                    .read(isAdminProvider.notifier)
+                    .set(item.value.startsWith('/admin'));
                 await ref.read(preferences).setBool('signed', true);
                 if (context.mounted) {
                   await context.push(item.value);
