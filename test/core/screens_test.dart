@@ -54,6 +54,9 @@ void main() {
     expect(find.text('SERIES SCHEDULE'), findsOneWidget);
     await go('/scan?state=primer');
     expect(find.text('ALLOW CAMERA'), findsOneWidget);
+    await tester.tap(find.text('ALLOW CAMERA'));
+    await tester.pumpAndSettle();
+    expect(find.text('SCAN TO CHECK IN'), findsOneWidget);
     await go('/events?state=empty');
     expect(find.text('GO THERE'), findsOneWidget);
     await go('/scan?state=wrongEvent');

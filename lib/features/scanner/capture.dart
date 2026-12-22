@@ -1,10 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
-
 import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nimbus/data/mock/campus.dart';
-
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/scanner/primer.dart';
 import 'package:nimbus/features/scanner/camera.dart';
@@ -24,10 +23,23 @@ class _Capture extends ConsumerState<Capture> {
   MobileScannerController? controller;
   late bool primer, blocked, torch, locked;
   bool reading = false;
+  late final AppLifecycleListener lifecycle;
+  void watchSettings() {
+    lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (mounted && blocked && widget.variant.isEmpty) {
+          blocked = false;
+          allow();
+        }
+      },
+    );
+  }
+
   Checkin? result;
   @override
   void initState() {
     super.initState();
+    watchSettings();
     final state = widget.variant;
     final campus = ref.read(campusProvider);
     blocked = state == 'blocked';
@@ -40,6 +52,7 @@ class _Capture extends ConsumerState<Capture> {
 
   @override
   void dispose() {
+    lifecycle.dispose();
     controller?.dispose();
     super.dispose();
   }
@@ -51,8 +64,27 @@ class _Capture extends ConsumerState<Capture> {
         ? '/events?state=offline'
         : '/events',
   );
-  void allow() {
-    controller?.dispose();
+  Future<void> allow() async {
+    if (widget.variant.isNotEmpty) {
+      setState(() => primer = blocked = false);
+      return;
+    }
+    if (blocked) {
+      try {
+        await const MethodChannel('nimbus/settings').invokeMethod<void>('open');
+      } on PlatformException {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Allow camera access in your app settings.'),
+            ),
+          );
+        }
+      }
+      return;
+    }
+    await controller?.dispose();
+    if (!mounted) return;
     ref.read(campusProvider).allowed = true;
     setState(() {
       primer = blocked = false;
@@ -61,7 +93,10 @@ class _Capture extends ConsumerState<Capture> {
   }
 
   Future<void> read([String payload = '']) async {
-    if (reading || result != null || locked) {
+    if ((controller != null && payload.isEmpty) ||
+        reading ||
+        result != null ||
+        locked) {
       return;
     }
     reading = true;
@@ -114,6 +149,7 @@ class _Capture extends ConsumerState<Capture> {
                 ? null
                 : CameraFeed(controller!, read, () {
                     if (mounted && !blocked) {
+                      ref.read(campusProvider).allowed = false;
                       setState(() => blocked = primer = true);
                     }
                   }),
