@@ -17,8 +17,12 @@ class ReceiptTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
+    // Phones with on-screen buttons or a gesture bar draw over the bottom of
+    // the app, so the strip grows by that inset and keeps its labels clear.
+    final inset = MediaQuery.viewPaddingOf(context).bottom;
     return Container(
-      height: Spacing.tabs,
+      height: Spacing.tabs + inset,
+      padding: EdgeInsets.only(bottom: inset),
       decoration: BoxDecoration(
         color: n.bg,
         border: Border(top: BorderSide(color: n.ink)),
