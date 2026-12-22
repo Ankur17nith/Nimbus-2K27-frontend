@@ -10,6 +10,159 @@ a mock data layer that sits behind repository interfaces, so a real API can repl
 The look is a **thermal-receipt / paper-slip** aesthetic, set entirely in **Courier Prime**, in two themes:
 **PAPER** (light) and **CARBON** (dark).
 
+## FOR APPTEAM MEMBERS
+
+Read this section first. It gets the app running on your machine and tells you what to check.
+You do not need the benchmark app or any profiling tool.
+
+### 1. What you need
+
+| Tool | Version | Why |
+|---|---|---|
+| Git | any recent | clone the repo |
+| Flutter | **3.50.x exactly** (3.50.4 tested). `pubspec.yaml` rejects other versions. | the app and its golden images depend on it |
+| Dart | comes with Flutter (3.14) | nothing to install |
+| JDK | **21** (not 17, not 25) | Gradle 9.5 builds Android |
+| Android SDK | platform **36**, build-tools **36.0.0**, command-line tools | build for Android |
+| A phone or emulator | Android 7.0+ (API 24+) or iOS 13+ | run the app |
+| Xcode 15+ and CocoaPods | macOS only | build for iOS |
+
+Android Studio installs the Android SDK and a JDK for you, and it is the easiest route on Windows and macOS.
+
+### 2. Install Flutter 3.50.4
+
+The same steps work on Linux, macOS and Windows (use Git Bash on Windows).
+
+```bash
+git clone https://github.com/flutter/flutter.git -b 3.50.4 --depth 1 ~/flutter
+```
+
+Add Flutter to your path. On Linux and macOS:
+
+```bash
+echo 'export PATH="$HOME/flutter/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
+```
+
+On macOS with zsh, use `~/.zshrc` in place of `~/.bashrc`. On Windows, add `C:\Users\<you>\flutter\bin` to the `Path` environment variable.
+
+Check it:
+
+```bash
+flutter --version
+```
+
+It must print `Flutter 3.50.4`.
+
+### 3. Install the Android requirements
+
+Install JDK 21 first.
+
+| System | Command |
+|---|---|
+| Ubuntu or Debian | `sudo apt install openjdk-21-jdk` |
+| Fedora | `sudo dnf install java-21-openjdk-devel` (if it is missing, download Temurin 21 from adoptium.net) |
+| macOS | `brew install --cask temurin@21` |
+| Windows | install Temurin 21 from adoptium.net, or use the JDK inside Android Studio |
+
+Then install the Android SDK. With Android Studio, open **Settings > Languages & Frameworks > Android SDK**, tick
+**Android 16 (API 36)**, and under **SDK Tools** tick **Android SDK Build-Tools 36**, **Command-line Tools** and **Platform-Tools**.
+
+Without Android Studio, download the "command line tools only" zip from developer.android.com/studio, unpack it to
+`~/Android/Sdk/cmdline-tools/latest`, and run:
+
+```bash
+export ANDROID_HOME=$HOME/Android/Sdk
+$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+```
+
+Tell Flutter where they are, then let it check your setup:
+
+```bash
+flutter config --android-sdk $HOME/Android/Sdk
+flutter config --jdk-dir /path/to/jdk-21
+flutter doctor -v
+```
+
+`flutter doctor` must show a green tick for **Flutter** and **Android toolchain**. Fix whatever it marks before you go on.
+For iOS on a Mac, `flutter doctor` also needs Xcode and CocoaPods (`sudo gem install cocoapods`).
+
+### 4. Get the code and run it
+
+```bash
+git clone https://github.com/Ankur17nith/Nimbus-Frontend-2k27.git
+cd Nimbus-Frontend-2k27
+flutter pub get
+flutter run
+```
+
+`flutter run` asks which device to use. To run on a real Android phone, turn on **Developer options** and **USB debugging**,
+plug it in, accept the prompt, and check that `flutter devices` lists it. On Xiaomi phones also turn on **Install via USB**.
+For an emulator, create one in Android Studio (Device Manager) with API 24 or newer.
+
+Build an installable Android file with:
+
+```bash
+flutter build apk --release
+```
+
+The file is `build/app/outputs/flutter-apk/app-release.apk`. Install it with `adb install -r` on the phone.
+The first Gradle build downloads a lot and can take ten minutes.
+
+### 5. Check that everything works
+
+```bash
+flutter analyze
+flutter test
+```
+
+`flutter analyze` reports no errors. It prints about 50 `info` lines about `package:flutter/material.dart`; those are
+a known notice from the new Flutter version and are not failures. `flutter test` must pass every test.
+The golden images are pixel comparisons, so a different Flutter version fails them. Use 3.50.x.
+
+### 6. What to try in the app
+
+| Flow | How |
+|---|---|
+| Launch animation | Open the app. The logo grows into the sign-in or the Events tab. Swipe the app away from recents and open it again to see it again. |
+| Student | On the sign-in screen tap **Continue with Google**. You land on the Events tab. Try the Leaderboard and Profile tabs and the day strip. |
+| Club admin (demo) | On the sign-in screen, **press and hold the Nimbus logo**. You land on the club Desk. Create an event, publish it, open its QR, view attendees, end or cancel it. |
+| Check in | Tap **MARK ATTENDANCE** on the live event and allow the camera. Scan the QR from the admin's phone. One phone cannot scan its own screen, so use two phones. |
+| Theme | Profile > theme selector switches **PAPER** (light) and **CARBON** (dark). |
+| Log out | Profile > **LOG OUT**. This also leaves the admin Desk. |
+
+A debug build has one more tool: long-press a blank area to open the **state gallery**, which lists every screen state
+by Figma node. It is the quickest way to see loading, empty and offline screens. Release builds do not include it.
+
+All data is made up and lives in memory. Each install starts with the same fake semester. Google sign-in, CSV export
+and the QR codes are simulated.
+
+### 7. Connecting the backend
+
+Start with **[docs/09_BACKEND_INTEGRATION.md](docs/09_BACKEND_INTEGRATION.md)**. It lists which screens already use the
+repository interfaces, which still read the mock data, the values that are fixed in the code, and the rules the server
+has to keep. In short:
+
+1. Implement the interfaces in `lib/data/repositories/contracts.dart` with real API calls.
+2. Override the matching providers from `lib/data/repositories/providers.dart` in `lib/main.dart`.
+3. Move the screens listed as "not wired yet" onto those providers.
+4. Delete the long-press admin shortcut when the sign-in result carries the real role.
+
+Do not change colours, type, spacing or the Nimbus logo. The Figma file is the source of truth for those.
+
+### 8. Problems and fixes
+
+| Problem | Fix |
+|---|---|
+| `Your project's Gradle version is lower than Flutter's minimum` | use Flutter 3.50.x, then `flutter clean` |
+| Gradle fails with a Java error | `java -version` must say 21. Set `JAVA_HOME` or `flutter config --jdk-dir`. |
+| `Android license status unknown` | `flutter doctor --android-licenses` and accept all |
+| Golden tests fail with small pixel diffs | wrong Flutter version. `flutter --version` must say 3.50.x. |
+| `INSTALL_FAILED_USER_RESTRICTED` on a Xiaomi phone | turn on **Install via USB** in Developer options |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | `adb uninstall in.ac.nith.nimbus`, then install again |
+| `no devices/emulators found` | reconnect the cable, accept the USB prompt, run `adb devices` |
+| iOS build cannot find Pods | in `ios/`, run `pod repo update` and `pod install`, then build again |
+
 ## Source of truth
 
 | What | Where |
@@ -35,6 +188,7 @@ on a visual detail, **Figma wins**.
 | `docs/06_TASKS.md` | The full ordered task list, with commit suggestions |
 | `docs/07_GIT_RULES.md` | Commit and author rules (strict) |
 | `docs/08_QA_CHECKLIST.md` | Final acceptance checklist against Figma |
+| `docs/09_BACKEND_INTEGRATION.md` | What is ready for the backend, what is still mock, what the server must supply |
 | `docs/PROMPT_FOR_GPT.md` | Ready-to-paste kickoff prompt for the coding agent |
 | `AGENTS.md` | Short standing instructions for any coding agent |
 
@@ -45,27 +199,7 @@ Design canvas is 390 x 844 logical pixels.
 
 ## Run
 
-```bash
-flutter pub get
-flutter run
-flutter analyze
-flutter test
-```
-
-## Preview the flows
-
-Long-press a blank area in a debug build to open the state gallery. It lists
-88 screen states by Figma node number. Switch CARBON on or off, choose a network
-condition or scan result, then select a state. To start on the admin Desk,
-enable **Club admin** and tap **Open app**. The Profile theme selector saves
-your preference across launches.
-
-For a camera-free check-in, open **QR scanner** from the gallery and tap its
-viewfinder. The normal **MARK ATTENDANCE** flow uses the phone camera.
-To try that flow with two phones, show the same live event's QR on the
-admin phone and scan it on the student phone with both clocks in sync.
-Each installation keeps its own mock data. Google sign-in and CSV export
-simulate the UI only.
+See **FOR APPTEAM MEMBERS** above for the full setup. The short version is `flutter pub get`, `flutter run`, `flutter analyze` and `flutter test`.
 
 ## Screen captures
 

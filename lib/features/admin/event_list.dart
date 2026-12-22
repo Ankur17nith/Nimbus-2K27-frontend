@@ -1,3 +1,4 @@
+import 'package:nimbus/data/app_data.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
@@ -5,7 +6,6 @@ import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nimbus/data/mock/campus.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/admin/shell.dart';
@@ -55,7 +55,7 @@ class _AdminEvents extends ConsumerState<AdminEvents> {
   Widget build(BuildContext context) {
     final n = context.n;
     final items = ref
-        .watch(campusProvider)
+        .watch(appDataProvider)
         .managed
         .where(
           (e) => switch (filter) {

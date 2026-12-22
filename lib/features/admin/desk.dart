@@ -1,3 +1,4 @@
+import 'package:nimbus/data/app_data.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
@@ -5,7 +6,6 @@ import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nimbus/data/mock/campus.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/admin/shell.dart';
@@ -14,11 +14,9 @@ class Desk extends ConsumerWidget {
   const Desk({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final data = ref.watch(campusProvider);
-    final active = data.managed
-        .where((e) => e.status == Status.live)
-        .firstOrNull;
-    final upcoming = data.managed
+    final managed = ref.watch(appDataProvider).managed;
+    final active = managed.where((e) => e.status == Status.live).firstOrNull;
+    final upcoming = managed
         .where((e) => [Status.upcoming, Status.draft].contains(e.status))
         .take(3);
     return Slip(
