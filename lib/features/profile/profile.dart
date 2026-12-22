@@ -1,3 +1,4 @@
+import 'package:nimbus/data/app_data.dart';
 import 'package:nimbus/core/widgets/confirm.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
@@ -51,7 +52,7 @@ class _Profile extends ConsumerState<Profile> {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
-    final data = ref.watch(campusProvider);
+    final data = ref.watch(appDataProvider);
     final user = data.student;
     return Slip(
       square: true,
@@ -80,7 +81,7 @@ class _Profile extends ConsumerState<Profile> {
         const DashedDivider(solid: true),
         gap(8),
         const Caption('RECENT ATTENDANCE', bold: true, tracking: 1),
-        for (final a in data.receipts.take(3)) ...[
+        for (final a in data.history.take(3)) ...[
           gap(9),
           LeaderLine(a.name.replaceAll('Session 3/8', 'S3'), '+10', n.accent),
           gap(6),

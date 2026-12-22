@@ -1,5 +1,5 @@
+import 'package:nimbus/data/app_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nimbus/data/mock/campus.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
@@ -32,7 +32,7 @@ class _Print extends ConsumerState<Pass> {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
-    final user = ref.watch(campusProvider).student;
+    final user = ref.watch(appDataProvider).student;
     final event = widget.event;
     return Scaffold(
       body: Slip(
