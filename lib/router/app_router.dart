@@ -25,7 +25,12 @@ import 'package:nimbus/core/theme/theme_mode.dart';
 import 'package:nimbus/core/motion/motion.dart';
 import 'package:nimbus/core/motion/transitions.dart';
 import 'package:nimbus/core/widgets/tabs.dart';
+import 'package:nimbus/data/app_data.dart';
 import 'package:nimbus/data/mock/campus.dart';
+
+/// The event a route names, from the loaded app data.
+Event eventOf(Ref ref, String id) =>
+    ref.read(appDataProvider).find(id) ?? Event(id, '', '', '');
 
 final routerProvider = Provider<GoRouter>((ref) {
   final prefs = ref.watch(preferences);
@@ -58,7 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       screen(
         '/checkin/:id',
         (s) => Pass(
-          campus.event(s.pathParameters['id']!),
+          eventOf(ref, s.pathParameters['id']!),
           freeze: variant(s) == 'enter',
         ),
         duration: const Duration(milliseconds: 120),
@@ -85,22 +90,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       screen(
         '/admin/events/:id/published',
-        (s) => EventReceipt(campus.event(s.pathParameters['id']!)),
+        (s) => EventReceipt(eventOf(ref, s.pathParameters['id']!)),
         duration: Motion.action,
       ),
       screen(
         '/admin/events/:id',
-        (s) => Manage(campus.event(s.pathParameters['id']!), variant(s)),
+        (s) => Manage(eventOf(ref, s.pathParameters['id']!), variant(s)),
         from: const Offset(1, 0),
       ),
       screen(
         '/admin/events/:id/ended',
-        (s) => EventReceipt(campus.event(s.pathParameters['id']!), ended: true),
+        (s) => EventReceipt(eventOf(ref, s.pathParameters['id']!), ended: true),
         duration: Motion.action,
       ),
       screen(
         '/admin/events/:id/qr',
-        (s) => CodeScreen(campus.event(s.pathParameters['id']!), variant(s)),
+        (s) => CodeScreen(eventOf(ref, s.pathParameters['id']!), variant(s)),
         duration: Motion.action,
       ),
       screen(
@@ -108,11 +113,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         (s) => s.uri.queryParameters.containsKey('reports')
             ? AdminShell(
                 1,
-                Attendees(campus.event(s.pathParameters['id']!), variant(s)),
+                Attendees(eventOf(ref, s.pathParameters['id']!), variant(s)),
               )
             : Scaffold(
                 body: Attendees(
-                  campus.event(s.pathParameters['id']!),
+                  eventOf(ref, s.pathParameters['id']!),
                   variant(s),
                 ),
               ),
@@ -123,7 +128,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       screen(
         '/events/:id',
         (s) => EventPage(
-          s.extra as Event? ?? campus.event(s.pathParameters['id']!),
+          s.extra as Event? ?? eventOf(ref, s.pathParameters['id']!),
           variant(s),
         ),
         from: const Offset(1, 0),
