@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nimbus/data/mock/campus.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
@@ -7,15 +9,15 @@ import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:go_router/go_router.dart';
 
-class Pass extends StatefulWidget {
+class Pass extends ConsumerStatefulWidget {
   const Pass(this.event, {super.key, this.freeze = false});
   final Event event;
   final bool freeze;
   @override
-  State<Pass> createState() => _Print();
+  ConsumerState<Pass> createState() => _Print();
 }
 
-class _Print extends State<Pass> {
+class _Print extends ConsumerState<Pass> {
   bool ready = false;
   @override
   void initState() {
@@ -30,6 +32,7 @@ class _Print extends State<Pass> {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
+    final user = ref.watch(campusProvider).student;
     final event = widget.event;
     return Scaffold(
       body: Slip(
@@ -39,10 +42,7 @@ class _Print extends State<Pass> {
           gap(24),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 21),
-            child: PrimaryButton(
-              'DONE',
-              () => context.go('/events?state=after'),
-            ),
+            child: PrimaryButton('DONE', () => context.go('/events')),
           ),
           gap(6),
           TextLinkButton('View attendance', () => context.push('/history')),
@@ -145,7 +145,12 @@ class _Print extends State<Pass> {
           gap(21),
           const DashedDivider(solid: true),
           gap(12),
-          const InkText('NEXT RANK #11 NEEDS 5 MORE POINTS', size: 12),
+          InkText(
+            user.rank == 1
+                ? 'TOP RANK'
+                : 'NEXT RANK #${user.rank - 1} NEEDS 5 MORE POINTS',
+            size: 12,
+          ),
           gap(12),
           const DashedDivider(),
           gap(18),
