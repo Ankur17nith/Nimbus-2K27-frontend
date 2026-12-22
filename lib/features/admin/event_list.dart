@@ -145,12 +145,7 @@ class _AdminEvents extends ConsumerState<AdminEvents> {
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
                       if (filter == 0) {
-                        context.push(
-                          e.status == Status.draft
-                              ? '/admin/events/new'
-                              : '${manage(e)}?state=cancel',
-                          extra: e,
-                        );
+                        context.push(editor(e));
                       } else {
                         context.push(
                           filter == 1 ? manage(e) : '${manage(e)}/attendees',
