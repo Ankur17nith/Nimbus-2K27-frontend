@@ -60,7 +60,7 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
       setState(() => loading = false);
     }
     await Future<void>.delayed(Motion.hold);
-    if (mounted && generation == token) {
+    if (mounted && generation == token && widget.variant != 'enter') {
       await animation.forward();
     }
   }
@@ -186,7 +186,14 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
               children: [
                 const Skeleton(width: 8, height: 12, alt: true),
                 space(18),
-                const ClipOval(child: Skeleton(width: 24, height: 24)),
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(width: 2, color: context.n.skeleton),
+                  ),
+                ),
                 space(12),
                 Expanded(
                   child: Align(
@@ -251,7 +258,7 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
           gap(22),
           if (more)
             SecondaryButton(
-              fetching ? 'LOADING …' : 'SHOW NEXT 10',
+              fetching ? 'LOADING NEXT 10 ...' : 'SHOW NEXT 10',
               fetching ? null : next,
               height: 44,
             )
