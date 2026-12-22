@@ -6,7 +6,7 @@ import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/data/repositories/providers.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/admin/shell.dart';
@@ -48,11 +48,8 @@ class _Manage extends ConsumerState<Manage> {
     );
     if (!mounted) return;
     if (ok) {
-      final events = ref.read(campusProvider).managed;
-      final index = events.indexWhere((item) => item.id == e.id);
-      if (index >= 0) {
-        events[index] = e.update(cancel ? Status.cancelled : Status.ended);
-      }
+      await ref.read(adminRepositoryProvider).closeEvent(e.id, cancel: cancel);
+      if (!mounted) return;
       context.go(cancel ? '/admin/events?state=past' : '${manage(e)}/ended');
     } else if (cancel) {
       context.go('/admin/desk');

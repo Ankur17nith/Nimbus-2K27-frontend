@@ -5,7 +5,7 @@ import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/data/repositories/providers.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/admin/shell.dart';
@@ -37,7 +37,7 @@ class _Attendees extends ConsumerState<Attendees> {
 
   Future<void> load() async {
     try {
-      records = await ref.read(campusProvider).guests();
+      records = await ref.read(adminRepositoryProvider).guests(widget.event.id);
     } on StateError {
       records = guestList;
     }
