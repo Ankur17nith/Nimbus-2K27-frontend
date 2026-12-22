@@ -1,0 +1,206 @@
+import 'package:go_router/go_router.dart';
+import 'package:flutter/material.dart';
+import 'package:nimbus/core/theme/nimbus_theme.dart';
+import 'package:nimbus/core/theme/type.dart';
+import 'package:nimbus/core/theme/spacing.dart';
+import 'package:nimbus/core/widgets/ui.dart';
+import 'package:nimbus/data/models/models.dart';
+
+class EventRow extends StatelessWidget {
+  const EventRow(
+    this.event,
+    this.index, {
+    super.key,
+    required this.open,
+    required this.scan,
+    required this.last,
+    this.checked = false,
+    this.pending = false,
+    this.dual = false,
+  });
+  final Event event;
+  final int index;
+  final bool last, checked, pending, dual;
+  final VoidCallback open, scan;
+  @override
+  Widget build(BuildContext context) {
+    final n = context.n;
+    final live = event.status == Status.live;
+    final attended = event.status == Status.attended;
+    final second = dual && index == 2;
+    final color = Palette.stops[dual && index >= 2 ? index - 1 : index % 5];
+    final venue = [
+      event.venue,
+      if (event.club.isNotEmpty) event.club,
+      if (attended) 'ATTENDED',
+    ].join(' · ');
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: open,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 70,
+            top: index == 0 ? 8 : 0,
+            bottom: last ? null : 0,
+            height: last ? (live ? 40 : 8) : null,
+            child: Container(color: n.accent, width: 4),
+          ),
+          Positioned(
+            left: 61,
+            top: second
+                ? 2
+                : live
+                ? 30
+                : -1,
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: color,
+                border: Border.all(
+                  color: live ? color : n.paper,
+                  width: live ? 4 : 3,
+                ),
+              ),
+              child: live
+                  ? Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: n.paper, width: 3),
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: dual && live
+                  ? 12
+                  : live
+                  ? 44
+                  : attended
+                  ? dual
+                        ? 37
+                        : 29
+                  : 13,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 88,
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      top: second
+                          ? 4
+                          : live
+                          ? 32
+                          : 0,
+                    ),
+                    child: Caption(event.time, bold: true),
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (live) ...[
+                        if (!second) ...[
+                          Row(
+                            children: [
+                              const Caption(
+                                'HAPPENING NOW',
+                                tracking: 1,
+                                bold: true,
+                              ),
+                              space(8),
+                              const Expanded(child: DashedDivider(dots: true)),
+                            ],
+                          ),
+                          gap(10),
+                        ],
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: dual ? 6 : 10,
+                              ),
+                              decoration: BoxDecoration(
+                                border: Border.all(width: 2, color: n.ink),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  InkText(event.title, size: 16),
+                                  gap(3),
+                                  Caption(venue),
+                                  gap(2),
+                                  Caption(
+                                    checked
+                                        ? 'CHECKED IN 10:44 AM · +10 PTS'
+                                        : pending
+                                        ? 'CHECK-IN SAVED 10:44 AM'
+                                        : 'Open until ${event.end}',
+                                    color: n.ink,
+                                    bold: true,
+                                  ),
+                                  gap(10),
+                                  PrimaryButton(
+                                    checked
+                                        ? 'VIEW PASS'
+                                        : pending
+                                        ? 'WAITING FOR NETWORK'
+                                        : 'MARK ATTENDANCE',
+                                    checked
+                                        ? () => context.push(
+                                            '/checkin/${event.id}',
+                                          )
+                                        : pending
+                                        ? null
+                                        : scan,
+                                    height: 48,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Positioned(
+                              right: 6,
+                              top: -2,
+                              child: Sticker(
+                                'LIVE',
+                                angle: -.07,
+                                color: n.danger,
+                                solid: true,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ] else ...[
+                        Row(
+                          children: [
+                            Expanded(child: InkText(event.title)),
+                            if (!attended) InkText('+10', color: n.accent),
+                          ],
+                        ),
+                        gap(4),
+                        Caption(venue),
+                        if (!attended) ...[
+                          gap(15),
+                          if (!last) const DashedDivider(),
+                        ],
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
