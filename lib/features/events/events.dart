@@ -7,6 +7,8 @@ import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/data/app_data.dart';
+import 'package:nimbus/data/models/app_data.dart';
 import 'package:nimbus/data/repositories/providers.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
@@ -58,6 +60,7 @@ class _Events extends ConsumerState<Events> {
     final campus = ref.read(campusProvider);
     try {
       final result = await ref.read(eventsRepositoryProvider).events(value);
+      await ref.read(appDataProvider.notifier).refresh();
       if (!mounted || value != day) return;
       setState(() {
         items = result;
@@ -102,6 +105,7 @@ class _Events extends ConsumerState<Events> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(campusProvider);
+    final app = ref.watch(appDataProvider);
     final shown = !loading && variant != 'empty' && variant != 'offline';
     if (shown) followLive();
     return Slip(
@@ -118,7 +122,7 @@ class _Events extends ConsumerState<Events> {
         gap(9),
         const DashedDivider(),
       ],
-      bottom: [if (shown) ...summary(data)],
+      bottom: [if (shown) ...summary(app)],
       children: [
         AnimatedSwitcher(
           duration: Motion.beat,
@@ -131,7 +135,7 @@ class _Events extends ConsumerState<Events> {
               ? empty()
               : variant == 'offline'
               ? saved()
-              : timeline(data),
+              : timeline(data, app),
         ),
       ],
     );
@@ -232,7 +236,7 @@ class _Events extends ConsumerState<Events> {
       const LeaderLine('0 EVENTS', '+0 PTS'),
     ],
   );
-  Widget timeline(Campus data) => Column(
+  Widget timeline(Campus data, AppData app) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       gap(6),
@@ -251,17 +255,17 @@ class _Events extends ConsumerState<Events> {
           dual: variant == 'two',
           last: event == items.last,
           checked:
-              data.confirmed.contains(event.id) ||
+              app.confirmed.contains(event.id) ||
               variant == 'after' && event.id == live.id,
           pending:
-              data.pending.contains(event.id) ||
+              app.pending.contains(event.id) ||
               variant == 'pending' && event.id == live.id,
           open: () {
             data.simulation = variant == 'two' ? event : null;
             context.push(
               '/events/${Uri.encodeComponent(event.id)}',
               extra:
-                  data.confirmed.contains(event.id) ||
+                  app.confirmed.contains(event.id) ||
                       variant == 'after' && event.id == live.id
                   ? event.update(Status.attended)
                   : event,
@@ -276,7 +280,7 @@ class _Events extends ConsumerState<Events> {
     ],
   );
 
-  List<Widget> summary(Campus data) => [
+  List<Widget> summary(AppData data) => [
     gap(8),
     const DashedDivider(solid: true),
     gap(10),
