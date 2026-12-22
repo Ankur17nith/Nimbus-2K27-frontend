@@ -109,10 +109,7 @@ void main() {
     );
     final start = probe.calls;
     expect(start, greaterThan(0));
-    await tester.drag(
-      find.byType(SingleChildScrollView),
-      const Offset(0, -250),
-    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -250));
     await tester.pumpAndSettle();
     final list = tester.state<ScrollableState>(find.byType(Scrollable));
     expect(list.position.pixels, greaterThan(0));

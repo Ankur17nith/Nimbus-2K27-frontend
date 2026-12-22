@@ -98,12 +98,16 @@ class Slip extends StatelessWidget {
     this.header = const [],
     this.bottom = const [],
     this.tail = const [],
+    this.onEnd,
   });
 
   /// [header] and [bottom] stay pinned inside the fixed receipt. [children]
   /// scroll between them, and [tail] (the closing line, barcode and thanks)
-  /// scrolls along after the last child.
+  /// scrolls along after the last child. When the content is short, the tail
+  /// sits at the foot of the receipt instead of right after the last child.
+  /// [onEnd] fires while the scroll is near its end, for endless lists.
   final List<Widget> children, footer, header, bottom, tail;
+  final VoidCallback? onEnd;
   final bool? printed;
   final double minHeight, backInset;
   final bool square;
@@ -180,7 +184,9 @@ class Slip extends StatelessWidget {
                       child: _Scroller(
                         top: header.isEmpty ? 18 - backInset : 0,
                         bottom: bottom.isEmpty ? 12 : 0,
-                        children: [...children, ...tail],
+                        onEnd: onEnd,
+                        tail: tail,
+                        children: children,
                       ),
                     ),
                     if (bottom.isNotEmpty)
@@ -209,9 +215,12 @@ class _Scroller extends StatefulWidget {
     required this.top,
     required this.bottom,
     required this.children,
+    this.tail = const [],
+    this.onEnd,
   });
   final double top, bottom;
-  final List<Widget> children;
+  final List<Widget> children, tail;
+  final VoidCallback? onEnd;
   @override
   State<_Scroller> createState() => _ScrollerState();
 }
@@ -226,6 +235,11 @@ class _ScrollerState extends State<_Scroller> {
 
   bool update(ScrollMetrics m) {
     metrics.value = m;
+    if (widget.onEnd != null && m.extentAfter < 240) {
+      Future.microtask(() {
+        if (mounted) widget.onEnd?.call();
+      });
+    }
     return false;
   }
 
@@ -236,14 +250,34 @@ class _ScrollerState extends State<_Scroller> {
         onNotification: (n) => update(n.metrics),
         child: NotificationListener<ScrollNotification>(
           onNotification: (n) => n.depth == 0 ? update(n.metrics) : false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(21, widget.top, 21, widget.bottom),
-            child: RepaintBoundary(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: widget.children,
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(21, widget.top, 21, 0),
+                sliver: SliverToBoxAdapter(
+                  child: RepaintBoundary(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: widget.children,
+                    ),
+                  ),
+                ),
               ),
-            ),
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(21, 0, 21, widget.bottom),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: widget.tail,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
