@@ -23,7 +23,10 @@ class Attendees extends ConsumerStatefulWidget {
 
 class _Attendees extends ConsumerState<Attendees> {
   final search = TextEditingController();
-  int count = 7;
+
+  /// Rows revealed so far. Scrolling near the end reveals the next page.
+  static const pageSize = 20;
+  int count = pageSize;
   late bool loading =
       widget.variant.isEmpty || widget.variant.startsWith('loading');
   late bool fetching = widget.variant == 'fetch';
@@ -71,13 +74,21 @@ class _Attendees extends ConsumerState<Attendees> {
     stamp: 'SENT',
   );
 
+  List<Attendee> get results {
+    final query = search.text.trim().toLowerCase();
+    return records
+        .where((p) => '${p.name} ${p.roll}'.toLowerCase().contains(query))
+        .toList();
+  }
+
   Future<void> more() async {
+    if (loading || fetching || count >= results.length) return;
     setState(() => fetching = true);
     await Future<void>.delayed(const Duration(milliseconds: 1200));
     if (mounted) {
       setState(() {
         fetching = false;
-        count += 20;
+        count += pageSize;
       });
     }
   }
@@ -86,10 +97,7 @@ class _Attendees extends ConsumerState<Attendees> {
   Widget build(BuildContext context) {
     final n = context.n;
     final e = widget.event;
-    final query = search.text.trim().toLowerCase();
-    final results = records
-        .where((p) => '${p.name} ${p.roll}'.toLowerCase().contains(query))
-        .toList();
+    final results = this.results;
     final page = results.take(count);
     return Slip(
       backInset: 10,
@@ -104,7 +112,7 @@ class _Attendees extends ConsumerState<Attendees> {
           '',
           search,
           hint: 'Search name or roll no.',
-          onChanged: (_) => setState(() => count = 7),
+          onChanged: (_) => setState(() => count = pageSize),
         ),
         gap(6),
       ],
@@ -114,14 +122,6 @@ class _Attendees extends ConsumerState<Attendees> {
           gap(10),
           Caption('Showing ${page.length} of ${results.length}'),
           gap(8),
-          if (page.length < results.length) ...[
-            SecondaryButton(
-              fetching ? 'LOADING NEXT 20 ...' : 'LOAD NEXT 20',
-              fetching ? null : more,
-              height: 44,
-            ),
-            gap(10),
-          ],
           PrimaryButton('ASK FOR FEEDBACK', () => askFeedback(e), height: 44),
           gap(10),
           SecondaryButton(
@@ -133,6 +133,7 @@ class _Attendees extends ConsumerState<Attendees> {
           gap(6),
         ],
       ],
+      onEnd: more,
       children: [
         gap(6),
         if (loading)
@@ -204,6 +205,11 @@ class _Attendees extends ConsumerState<Attendees> {
               ),
             ),
             const DashedDivider(),
+          ],
+          if (fetching) ...[
+            gap(12),
+            const Caption('LOADING MORE ...', center: true, bold: true),
+            gap(12),
           ],
         ],
       ],
