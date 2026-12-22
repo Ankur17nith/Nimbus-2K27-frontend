@@ -153,8 +153,6 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
       ],
       bottom: [
         if (!loading && !showClubs) ...[gap(8), ..._actions(entries)],
-      ],
-      tail: [
         gap(8),
         const DashedDivider(solid: true),
         gap(10),
