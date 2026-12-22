@@ -1,0 +1,126 @@
+import 'package:nimbus/features/scanner/capture.dart';
+import 'package:nimbus/features/checkin/pass.dart';
+import 'package:nimbus/features/events/events.dart';
+import 'package:nimbus/features/events/details.dart';
+import 'package:nimbus/data/models/models.dart';
+import 'package:nimbus/features/auth/login.dart';
+import 'package:nimbus/features/launch/launch.dart';
+import 'package:nimbus/dev/state_gallery.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nimbus/core/theme/theme_mode.dart';
+import 'package:nimbus/core/motion/motion.dart';
+import 'package:nimbus/core/motion/transitions.dart';
+import 'package:nimbus/core/widgets/tabs.dart';
+import 'package:nimbus/data/mock/campus.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final prefs = ref.watch(preferences);
+  final campus = ref.watch(campusProvider);
+  final router = GoRouter(
+    initialLocation: '/launch',
+    redirect: (context, state) {
+      final path = state.uri.path;
+      if (path == '/launch' ||
+          path == '/sign-in' ||
+          kDebugMode && path == '/dev/states') {
+        return null;
+      }
+      if (!(prefs.getBool('signed') ?? false)) return '/sign-in';
+      if (path.startsWith('/admin') && !campus.admin) return '/events';
+      return null;
+    },
+    routes: [
+      screen('/launch', (_) => const Launch()),
+      screen(
+        '/sign-in',
+        (s) => Login(s.uri.queryParameters['state'] ?? ''),
+        duration: const Duration(milliseconds: 400),
+      ),
+      screen(
+        '/scan',
+        (s) => Capture(s.uri.queryParameters['id'] ?? 'showcase', variant(s)),
+        from: const Offset(0, 1),
+      ),
+      screen(
+        '/checkin/:id',
+        (s) => Printing(campus.event(s.pathParameters['id']!)),
+        duration: const Duration(milliseconds: 120),
+      ),
+      // Features
+      if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
+      screen('/events', (s) => TabShell(0, Events(variant(s)))),
+      screen(
+        '/events/:id',
+        (s) => EventPage(
+          s.extra as Event? ?? campus.event(s.pathParameters['id']!),
+          variant(s),
+        ),
+        from: const Offset(1, 0),
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+GoRoute screen(
+  String path,
+  Widget Function(GoRouterState) build, {
+  Offset? from,
+  Duration duration = Motion.tab,
+}) => GoRoute(
+  path: path,
+  pageBuilder: (_, state) =>
+      page(state, build(state), from: from, duration: duration),
+);
+
+class TabShell extends StatelessWidget {
+  const TabShell(this.index, this.child, {super.key});
+  final int index;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: child,
+    bottomNavigationBar: ReceiptTabs(
+      index,
+      (i) => context.go(['/events', '/leaderboard', '/profile'][i]),
+    ),
+  );
+}
+
+String variant(GoRouterState state) => state.uri.queryParameters['state'] ?? '';
+
+class EventPage extends StatefulWidget {
+  const EventPage(this.event, this.state, {super.key});
+  final Event event;
+  final String state;
+  @override
+  State<EventPage> createState() => _Details();
+}
+
+class _Details extends State<EventPage> {
+  late bool loading = widget.state.isEmpty;
+  @override
+  void initState() {
+    super.initState();
+    if (loading) {
+      Future<void>.delayed(Motion.beat * 2, () {
+        if (mounted) setState(() => loading = false);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: Motion.beat,
+    child: Details(
+      widget.event,
+      () => context.canPop() ? context.pop() : context.go('/events'),
+      () => context.push('/scan?id=${widget.event.id}'),
+      variant: loading ? 'loading' : widget.state,
+      key: ValueKey(loading),
+    ),
+  );
+}

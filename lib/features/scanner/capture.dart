@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+
+import 'package:nimbus/core/widgets/ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nimbus/data/mock/campus.dart';
+
+import 'package:nimbus/data/models/models.dart';
+import 'package:nimbus/features/scanner/primer.dart';
+import 'package:nimbus/features/scanner/camera.dart';
+import 'package:nimbus/features/scanner/result.dart';
+import 'package:nimbus/features/scanner/scanner.dart';
+import 'package:nimbus/router/app_router.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
+
+class Capture extends ConsumerStatefulWidget {
+  const Capture(this.id, this.variant, {super.key});
+  final String id, variant;
+  @override
+  ConsumerState<Capture> createState() => _Capture();
+}
+
+class _Capture extends ConsumerState<Capture> {
+  MobileScannerController? controller;
+  late bool primer, blocked, torch, locked;
+  bool reading = false;
+  Checkin? result;
+  @override
+  void initState() {
+    super.initState();
+    final state = widget.variant;
+    final campus = ref.read(campusProvider);
+    blocked = state == 'blocked';
+    primer = blocked || state == 'primer' || state.isEmpty && !campus.allowed;
+    torch = state == 'torch';
+    locked = state == 'locked';
+    result = Checkin.values.where((v) => v.name == state).firstOrNull;
+    if (!primer && state.isEmpty) controller = MobileScannerController();
+  }
+
+  @override
+  void dispose() {
+    controller?.dispose();
+    super.dispose();
+  }
+
+  void close() => context.go(
+    result == Checkin.queued
+        ? '/events?state=pending'
+        : result == Checkin.network
+        ? '/events?state=offline'
+        : '/events',
+  );
+  void allow() {
+    ref.read(campusProvider).allowed = true;
+    setState(() {
+      primer = blocked = false;
+      controller = MobileScannerController();
+    });
+  }
+
+  Future<void> read([String payload = '']) async {
+    if (reading || result != null) return;
+    reading = true;
+    final outcome = await ref.read(campusProvider).scan(widget.id, payload);
+    if (!mounted) return;
+    if (outcome == Checkin.success) {
+      setState(() => locked = true);
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+      if (mounted) {
+        context.go('/checkin/${widget.id}');
+      }
+    } else {
+      setState(() => result = outcome);
+      reading = false;
+    }
+  }
+
+  void retry() {
+    if (result == Checkin.already) {
+      context.push('/history');
+      return;
+    }
+    if (result == Checkin.queued) {
+      close();
+      return;
+    }
+    ref.read(campusProvider).outcome = Checkin.success;
+    setState(() => result = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (primer) return TabShell(0, Primer(allow, close, blocked: blocked));
+    return Material(
+      child: Stack(
+        children: [
+          Scanner(
+            ref.watch(campusProvider).event(widget.id),
+            close,
+            read,
+            locked: locked,
+            torch: torch,
+            toggle: () async {
+              if (controller?.value.isRunning ?? false) {
+                await controller?.toggleTorch();
+              }
+              if (mounted) setState(() => torch = !torch);
+            },
+            camera: controller == null
+                ? null
+                : CameraFeed(controller!, read, () {
+                    if (mounted && !blocked) {
+                      setState(() => blocked = primer = true);
+                    }
+                  }),
+          ),
+          if (result != null)
+            TweenAnimationBuilder<double>(
+              duration: Motion.sheet,
+              tween: Tween(begin: 1, end: 0),
+              curve: Curves.easeOut,
+              builder: (_, value, child) => FractionalTranslation(
+                translation: Offset(0, value),
+                child: child,
+              ),
+              child: ScanResult(result!, retry, close),
+            ),
+        ],
+      ),
+    );
+  }
+}

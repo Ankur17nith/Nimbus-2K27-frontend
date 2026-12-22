@@ -1,0 +1,64 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nimbus/core/theme/theme_mode.dart';
+import 'package:nimbus/core/motion/motion.dart';
+import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/data/mock/fixtures.dart';
+import 'package:nimbus/features/auth/sign_in.dart';
+
+class Login extends ConsumerStatefulWidget {
+  const Login(this.initial, {super.key});
+  final String initial;
+  @override
+  ConsumerState<Login> createState() => _Login();
+}
+
+class _Login extends ConsumerState<Login> {
+  late String state = widget.initial;
+  Future<void> login() async {
+    if (state == 'rejected') {
+      setState(() => state = '');
+      return;
+    }
+    if (state == 'success') {
+      await enter();
+      return;
+    }
+    setState(() => state = 'loading');
+    final data = ref.read(campusProvider);
+    try {
+      final ok = await Future.wait([
+        data.login(collegeEmail),
+        Future<bool>.delayed(Motion.beat, () {
+          if (mounted) setState(() => state = 'loading2');
+          return true;
+        }),
+      ]);
+      if (!mounted) return;
+      setState(
+        () => state = ok.first
+            ? 'success'
+            : data.network.offline
+            ? 'offline'
+            : 'rejected',
+      );
+      if (ok.first) {
+        await Future<void>.delayed(Motion.beat);
+        if (mounted) await enter();
+      }
+    } on StateError {
+      if (mounted) setState(() => state = 'offline');
+    }
+  }
+
+  Future<void> enter() async {
+    await ref.read(preferences).setBool('signed', true);
+    if (mounted) {
+      context.go(ref.read(campusProvider).admin ? '/admin/desk' : '/events');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SignIn(login: login, state: state);
+}

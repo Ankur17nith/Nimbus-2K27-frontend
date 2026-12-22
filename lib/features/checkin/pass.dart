@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:nimbus/core/theme/nimbus_theme.dart';
+import 'package:nimbus/core/theme/type.dart';
+import 'package:nimbus/core/theme/spacing.dart';
+import 'package:nimbus/core/widgets/ui.dart';
+import 'package:nimbus/data/mock/fixtures.dart';
+import 'package:nimbus/data/models/models.dart';
+import 'package:go_router/go_router.dart';
+
+class Pass extends StatelessWidget {
+  const Pass(this.event, {super.key});
+  final Event event;
+  @override
+  Widget build(BuildContext context) {
+    final n = context.n;
+    return Scaffold(
+      body: Slip(
+        minHeight: 596,
+        footer: [
+          gap(24),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 21),
+            child: PrimaryButton(
+              'DONE',
+              () => context.go('/events?state=after'),
+            ),
+          ),
+          gap(6),
+          TextLinkButton('View attendance', () => context.push('/history')),
+        ],
+        children: [
+          Row(
+            children: [
+              const NimbusLogo(24),
+              const Spacer(),
+              Caption(
+                'PAID IN ATTENDANCE',
+                color: n.accent,
+                bold: true,
+                tracking: 1,
+              ),
+            ],
+          ),
+          gap(14),
+          const DashedDivider(),
+          gap(14),
+          Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border.all(width: 2, color: n.ink),
+                ),
+                child: glyph(Mark.tick, n.ink),
+              ),
+              space(16),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const InkText('Checked in.', size: 16),
+                  gap(3),
+                  const Caption('$today · $clock'),
+                  Caption(event.venue),
+                ],
+              ),
+            ],
+          ),
+          gap(18),
+          Row(
+            children: [
+              Expanded(child: InkText(event.title.toUpperCase(), size: 36)),
+              Sticker('CHECKED IN.', angle: .14, stamp: true, color: n.accent),
+            ],
+          ),
+          gap(26),
+          const DashedDivider(),
+          gap(22),
+          Row(
+            children: [
+              Expanded(
+                child: StatBlock(
+                  'POINTS EARNED',
+                  '+10',
+                  size: 40,
+                  color: n.accent,
+                ),
+              ),
+              Expanded(
+                child: StatBlock('SEMESTER TOTAL', '${user.points}', size: 40),
+              ),
+            ],
+          ),
+          gap(16),
+          const DashedDivider(),
+          Row(
+            children: [
+              Expanded(child: StatBlock('RANK', '#${user.rank}', size: 40)),
+              Expanded(
+                child: StatBlock('ATTENDED', '${user.attended}', size: 40),
+              ),
+            ],
+          ),
+          gap(12),
+          const DashedDivider(solid: true),
+          gap(12),
+          const InkText('NEXT RANK #11 NEEDS 5 MORE POINTS', size: 12),
+          gap(12),
+          const DashedDivider(),
+          gap(18),
+          const Barcode(width: 326, height: 48),
+          gap(6),
+          const Caption('TXN 0038 · KEEP THIS SLIP'),
+        ],
+      ),
+    );
+  }
+}
+
+class Printing extends StatefulWidget {
+  const Printing(this.event, {super.key});
+  final Event event;
+  @override
+  State<Printing> createState() => _Print();
+}
+
+class _Print extends State<Printing> {
+  bool ready = false;
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(milliseconds: 50), () {
+      if (mounted) setState(() => ready = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: context.n.bg,
+    child: AnimatedSlide(
+      duration: Motion.print,
+      curve: const Cubic(.18, .82, .24, 1),
+      offset: ready ? Offset.zero : const Offset(0, -1),
+      child: Pass(widget.event),
+    ),
+  );
+}
