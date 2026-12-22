@@ -5,6 +5,7 @@ import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nimbus/data/app_data.dart';
 import 'package:nimbus/data/repositories/providers.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
@@ -70,6 +71,7 @@ class _EventForm extends ConsumerState<EventForm> {
       status: draft ? Status.draft : Status.live,
     );
     await ref.read(adminRepositoryProvider).saveEvent(event);
+    await ref.read(appDataProvider.notifier).refresh();
     if (!mounted) return;
     context.go(draft ? '/admin/events' : '${manage(event)}/published');
   }
