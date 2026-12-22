@@ -2,9 +2,9 @@
 
 This page answers one question: can the backend team connect to this app, and what is still missing?
 
-**Short answer.** The screens, states and models are ready for real data. The data layer is only partly ready.
-Seven repository interfaces exist and each has a provider, so a backend can replace them one at a time.
-Eight screens still read the mock `Campus` object directly, and the list below says which.
+**Short answer.** The screens, states and models are ready for real data, and every screen now gets its data through
+the repository providers. The mock `Campus` object answers them today. A backend replaces it by overriding the providers.
+A few demo switches still talk to the mock directly, and the list below says which.
 
 ## What is ready
 
@@ -14,29 +14,25 @@ Eight screens still read the mock `Campus` object directly, and the list below s
 | Providers | `lib/data/repositories/providers.dart` has one provider per interface. The mock `Campus` answers all of them today. |
 | Swapping | Override a provider in `main.dart` with a class that implements the same interface. `test/core/seam_test.dart` does this for events and passes. |
 | Models | `lib/data/models/models.dart` holds plain immutable types: `Event`, `User`, `Club`, `LeaderEntry`, `Attendance`, `Attendee`, `Session`, `Checkin`, `Status`. |
-| Wired through providers | Sign-in, events by day, check-in scan, attendee list, save event, end or cancel event, rotating QR code. |
+| Wired through providers | Sign-in, events by day, check-in scan, history, attendee list, save event, end or cancel event, rotating QR code. |
+| App data snapshot | `BootstrapRepository.bootstrap()` returns an `AppData` with the student, both boards, history, managed events, known events and the check-in flags. `appDataProvider` (`lib/data/app_data.dart`) loads it the first time a screen reads it. Call `ref.read(appDataProvider.notifier).refresh()` after any change. Every tab reads this snapshot. |
 | UI states | Loading, empty, offline and failure states exist for every list. A backend only has to throw `StateError` for a failed call, or return an empty list. |
 | Android network | The manifest declares `INTERNET`. Release builds had no network permission before. |
-| Role | The sign-in result (`Session.admin`) decides whether the app opens the student tabs or the club Desk. |
+| Role | The sign-in result (`Session.admin`) sets `isAdminProvider` (`lib/data/session.dart`). The router and the sign-in screen read it to choose the student tabs or the club Desk. |
 
-## What is not wired yet
+## What still talks to the mock directly
 
-These places still read `campusProvider` or the files in `lib/data/mock/fixtures.dart` directly. Each needs a repository call
-(usually an `AsyncNotifier`) before real data can appear there.
+These are demo switches. A real backend does not need them, and they can be deleted with the mock.
 
-| File | What it reads from the mock | Replace with |
+| File | What it reads | Why it exists |
 |---|---|---|
-| `features/leaderboard/board.dart` | `campus.ranking`, `campus.student`, `clubs`, `network.mode` | `LeaderboardRepository.leaders(clubs)` and `ProfileRepository.profile()` |
-| `features/profile/profile.dart` | `campus.student`, `campus.admin` | `ProfileRepository.profile()` and the session |
-| `features/profile/student_pass.dart` | `user`, `TXN 0038` | `ProfileRepository.profile()` |
-| `features/history/history.dart` | `campus.receipts`, `campus.student`, `olderHistory()` | `AttendanceRepository.history()` with paging |
-| `features/checkin/pass.dart` | `campus.student`, `today`, `clock` | the check-in result and the profile |
-| `features/events/events.dart` | `campus.confirmed`, `campus.pending`, `live`, `schedule`, `clock` | `EventsRepository.events(day)` plus the pending queue |
-| `features/events/details.dart` | the `Event` passed through the route | `EventsRepository` by id (add `event(id)`) |
-| `features/scanner/capture.dart` | `campus.event(id)`, `campus.outcome`, `campus.allowed` | event by id. `outcome` and `allowed` are demo switches. |
-| `features/admin/desk.dart`, `shell.dart`, `event_list.dart`, `manage.dart` | `campus.managed`, `headcounts` | `AdminRepository.events()` (add) and a checked-in count |
-| `features/admin/code_screen.dart` | `campus.network.mode` | the connectivity state of the app |
-| `router/app_router.dart` | `campus.admin`, `campus.event(id)` | the session role and an event lookup |
+| `events/events.dart`, `scanner/capture.dart` | `campus.simulation` | the gallery state with two live events |
+| `scanner/capture.dart` | `campus.outcome`, `campus.allowed` | the camera-free scan result and the camera permission switch |
+| `leaderboard/board.dart`, `history/history.dart`, `admin/code_screen.dart`, `auth/login.dart` | `campus.network` | the offline and failing states from the gallery |
+| `auth/login.dart` | `campus.admin` | the long-press admin shortcut |
+
+Two things are still a real gap. `events/details.dart` takes the `Event` from the route and does not reload it, and the
+profile and history tabs do not page. Paging for history (`olderHistory` in `fixtures.dart`) is a fixture.
 
 `lib/dev/` and `test/` may keep using the mock. They are demo and test tools.
 

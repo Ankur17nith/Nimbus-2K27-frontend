@@ -1,6 +1,17 @@
 import 'package:flutter/widgets.dart';
 
-enum Mark { calendar, chart, user, back, next, close, tick, torch, camera }
+enum Mark {
+  calendar,
+  chart,
+  user,
+  back,
+  next,
+  close,
+  tick,
+  torch,
+  camera,
+  clock,
+}
 
 class Glyph extends CustomPainter {
   const Glyph(this.mark, this.color);
@@ -23,6 +34,10 @@ class Glyph extends CustomPainter {
         line(4, 10, 20, 10);
         line(8, 2, 8, 8);
         line(16, 2, 16, 8);
+      case Mark.clock:
+        canvas.drawCircle(const Offset(12, 12), 9, pen);
+        line(12, 6, 12, 12);
+        line(12, 12, 16, 14);
       case Mark.chart:
         box(4, 12, 5, 8);
         box(9, 5, 6, 15);

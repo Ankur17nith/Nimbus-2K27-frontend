@@ -53,7 +53,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       screen('/launch', (s) => Launch(variant(s))),
       screen(
         '/sign-in',
-        (s) => Login(s.uri.queryParameters['state'] ?? ''),
+        (s) => Login(variant(s)),
         duration: const Duration(milliseconds: 400),
       ),
       screen(
@@ -178,7 +178,10 @@ class _TabShell extends State<TabShell> {
   );
 }
 
-String variant(GoRouterState state) => state.uri.queryParameters['state'] ?? '';
+/// The `?state=` switch shows Figma states for review. A release build
+/// ignores it so a link cannot open a fake state.
+String variant(GoRouterState state) =>
+    kReleaseMode ? '' : state.uri.queryParameters['state'] ?? '';
 
 class EventPage extends StatefulWidget {
   const EventPage(this.event, this.state, {super.key});

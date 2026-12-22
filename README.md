@@ -139,7 +139,7 @@ and the QR codes are simulated.
 
 ### 7. Connecting the backend
 
-Start with **[docs/09_BACKEND_INTEGRATION.md](docs/09_BACKEND_INTEGRATION.md)**. It lists which screens already use the
+Do the work in **[docs/10_BACKEND_TODO.md](docs/10_BACKEND_TODO.md)**, step by step. Start with **[docs/09_BACKEND_INTEGRATION.md](docs/09_BACKEND_INTEGRATION.md)** for the background. It lists which screens already use the
 repository interfaces, which still read the mock data, the values that are fixed in the code, and the rules the server
 has to keep. In short:
 
@@ -189,6 +189,7 @@ on a visual detail, **Figma wins**.
 | `docs/07_GIT_RULES.md` | Commit and author rules (strict) |
 | `docs/08_QA_CHECKLIST.md` | Final acceptance checklist against Figma |
 | `docs/09_BACKEND_INTEGRATION.md` | What is ready for the backend, what is still mock, what the server must supply |
+| `docs/10_BACKEND_TODO.md` | The step-by-step list of app-side work to connect the backend, including the admin role |
 | `docs/PROMPT_FOR_GPT.md` | Ready-to-paste kickoff prompt for the coding agent |
 | `AGENTS.md` | Short standing instructions for any coding agent |
 
