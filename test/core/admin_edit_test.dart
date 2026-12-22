@@ -123,14 +123,19 @@ void main() {
     tester,
   ) async {
     await open(tester, '/admin/events/showcase/attendees');
-    await tap(tester, 'LOAD NEXT 20');
     final spots = {
-      for (final label in ['LOAD NEXT 20', 'ASK FOR FEEDBACK', 'EXPORT CSV'])
+      for (final label in ['ASK FOR FEEDBACK', 'EXPORT CSV'])
         label: tester.getTopLeft(find.text(label)),
     };
     final title = tester.getTopLeft(find.text('ATTENDEES'));
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
-    await tester.pumpAndSettle();
+    expect(find.text('Showing 20 of 62'), findsOneWidget);
+    for (int i = 0; i < 6; i++) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Showing 62 of 62'), findsOneWidget);
+    expect(find.text('LOADING MORE ...'), findsNothing);
     for (final MapEntry(:key, :value) in spots.entries) {
       expect(tester.getTopLeft(find.text(key)), value);
     }

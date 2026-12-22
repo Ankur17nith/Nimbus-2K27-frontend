@@ -95,9 +95,7 @@ void main() {
     await tap('VIEW ALL 62 ATTENDEES  ›');
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    await tap('LOAD NEXT 20');
-    await tester.pump(const Duration(seconds: 2));
-    expect(find.text('Showing 27 of 62'), findsOneWidget);
+    expect(find.text('Showing 20 of 62'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '22BCS045');
     await tester.pumpAndSettle();
     expect(find.text('Showing 1 of 1'), findsOneWidget);
