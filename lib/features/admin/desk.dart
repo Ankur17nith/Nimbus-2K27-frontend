@@ -55,11 +55,16 @@ class Desk extends ConsumerWidget {
           gap(10),
           LiveCard(active),
         ],
-        gap(18),
-        GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => context.go('/admin/events'),
-          child: const LeaderLine('UPCOMING', '', null, 12),
+        Semantics(
+          button: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => context.go('/admin/events'),
+            child: const Padding(
+              padding: EdgeInsets.only(top: 18, bottom: 13),
+              child: LeaderLine('UPCOMING', '', null, 12),
+            ),
+          ),
         ),
         for (final e in upcoming)
           GestureDetector(
@@ -67,7 +72,7 @@ class Desk extends ConsumerWidget {
             onTap: () => context.push('/admin/events/new', extra: e),
             child: Column(
               children: [
-                gap(14),
+                gap(e == upcoming.first ? 1 : 14),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

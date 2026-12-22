@@ -109,7 +109,7 @@ class _Attendees extends ConsumerState<Attendees> {
                     height: 53,
                     child: Row(
                       children: [
-                        const ClipOval(child: Skeleton(width: 24, height: 24)),
+                        const Skeleton.circle(24),
                         space(10),
                         Expanded(
                           child: Column(

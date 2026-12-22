@@ -100,40 +100,80 @@ class Slip extends StatelessWidget {
   final double minHeight, backInset;
   final bool square;
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(
-      11,
-      MediaQuery.paddingOf(context).top.clamp(44, 100),
-      11,
-      130,
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AnimatedSlide(
-          duration: Motion.print,
-          curve: const Cubic(.18, .82, .24, 1),
-          offset: printed == false ? const Offset(0, -1.2) : Offset.zero,
-          child: ReceiptPaper(
-            jaggedTop: !square,
-            jaggedBottom: !square,
-            child: Container(
-              constraints: BoxConstraints(minHeight: minHeight),
-              padding: EdgeInsets.fromLTRB(
-                21,
-                18 - backInset,
-                21,
-                minHeight == 722 || minHeight == 698 ? 8 : 16,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top.clamp(44, 100).toDouble();
+    final paper = AnimatedSlide(
+      duration: Motion.print,
+      curve: const Cubic(.18, .82, .24, 1),
+      offset: printed == false ? const Offset(0, -1.2) : Offset.zero,
+      child: ReceiptPaper(
+        scrollable: true,
+        jaggedTop: !square,
+        jaggedBottom: !square,
+        child: _Printed(minHeight, backInset, children),
+      ),
+    );
+    if (footer.isNotEmpty) {
+      // A receipt with buttons below it keeps its own height and scrolls
+      // together with those buttons.
+      return SingleChildScrollView(
+        child: RepaintBoundary(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(11, top, 11, 130),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [paper, ...footer],
+            ),
+          ),
+        ),
+      );
+    }
+    // The receipt stays fixed on screen. Only its printed content scrolls.
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        11,
+        top,
+        11,
+        14 + MediaQuery.paddingOf(context).bottom,
+      ),
+      child: AnimatedSlide(
+        duration: Motion.print,
+        curve: const Cubic(.18, .82, .24, 1),
+        offset: printed == false ? const Offset(0, -1.2) : Offset.zero,
+        child: ReceiptPaper(
+          scrollable: true,
+          jaggedTop: !square,
+          jaggedBottom: !square,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: square ? 0 : 5),
+            child: SingleChildScrollView(
+              child: RepaintBoundary(
+                child: _Printed(0, backInset, children),
               ),
             ),
           ),
         ),
-        ...footer,
-      ],
+      ),
+    );
+  }
+}
+
+class _Printed extends StatelessWidget {
+  const _Printed(this.minHeight, this.backInset, this.children);
+  final double minHeight, backInset;
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: BoxConstraints(minHeight: minHeight),
+    padding: EdgeInsets.fromLTRB(
+      21,
+      18 - backInset,
+      21,
+      minHeight == 722 || minHeight == 698 ? 8 : 16,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
     ),
   );
 }

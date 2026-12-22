@@ -51,12 +51,10 @@ class RankRow extends StatelessWidget {
                     if (!club)
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: AnimatedBuilder(
-                          animation: progress,
-                          builder: (_, _) => Container(
-                            width: 220 * entry.points / 560 * progress.value,
-                            height: 4,
-                            color: context.n.ink,
+                        child: RepaintBoundary(
+                          child: CustomPaint(
+                            size: Size(220 * entry.points / 560, 4),
+                            painter: _Points(progress, context.n.ink),
                           ),
                         ),
                       ),
@@ -70,4 +68,22 @@ class RankRow extends StatelessWidget {
       ],
     ),
   );
+}
+
+class _Points extends CustomPainter {
+  _Points(this.progress, this.ink) : super(repaint: progress);
+
+  final Animation<double> progress;
+  final Color ink;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width * progress.value, size.height),
+      Paint()..color = ink,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Points old) => ink != old.ink || progress != old.progress;
 }

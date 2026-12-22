@@ -26,3 +26,15 @@ Path receiptEdge(Size size, {bool top = true, bool bottom = true}) {
   }
   return path..close();
 }
+
+/// Each 5-pixel edge overlaps the solid body by one logical pixel to keep
+/// fractional scroll offsets from exposing the background at the join.
+Path receiptBands(Size size) {
+  final band = Size(size.width, 6);
+  return Path()
+    ..addPath(receiptEdge(band, bottom: false), Offset.zero)
+    ..addPath(
+      receiptEdge(band, top: false),
+      Offset(0, size.height - band.height),
+    );
+}
