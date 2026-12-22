@@ -272,9 +272,12 @@ class _Marker extends CustomPainter {
     final x = size.width - 7;
     canvas.drawRect(
       Rect.fromLTWH(x, inset, 2, track),
-      Paint()..color = ink.withValues(alpha: .15),
+      Paint()..color = ink.withValues(alpha: .08),
     );
-    canvas.drawRect(Rect.fromLTWH(x - 1, at, 4, thumb), Paint()..color = ink);
+    canvas.drawRect(
+      Rect.fromLTWH(x - 1, at, 4, thumb),
+      Paint()..color = ink.withValues(alpha: .3),
+    );
   }
 
   @override
