@@ -140,8 +140,12 @@ GoRoute screen(
   Duration duration = Motion.tab,
 }) => GoRoute(
   path: path,
-  pageBuilder: (_, state) =>
-      page(state, build(state), from: from, duration: duration),
+  pageBuilder: (_, state) => page(
+    state,
+    KeyedSubtree(key: ValueKey(state.uri), child: build(state)),
+    from: from,
+    duration: duration,
+  ),
 );
 
 class TabShell extends StatelessWidget {
