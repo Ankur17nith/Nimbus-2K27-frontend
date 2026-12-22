@@ -35,22 +35,52 @@ class Medal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = metals[rank - 1];
-    return Container(
-      height: height,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        border: Border.all(width: 3, color: m[0]),
-        gradient: LinearGradient(
-          begin: const Alignment(-1, -.8),
-          end: const Alignment(1, .8),
-          colors: [m[1], m[1], m[2], m[2], m[1], m[1], m[3], m[3], m[4], m[5]],
-          stops: const [0, .26, .26, .38, .38, .46, .46, .52, .52, 1],
-        ),
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: InkText('$rank', size: 28, color: const Color(0xff2a1a08)),
-      ),
+    return LayoutBuilder(
+      builder: (context, bounds) {
+        // Project the 0.8x + 0.6y gradient normal onto this bar's aspect ratio.
+        final ratio = bounds.maxWidth / height;
+        final length = 1.4 / (.64 + .36 * ratio * ratio);
+        final end = Alignment(.8 * length, .6 * ratio * ratio * length);
+        return Container(
+          height: height,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border.all(width: 3, color: m[0]),
+            gradient: LinearGradient(
+              begin: -end,
+              end: end,
+              colors: [
+                m[1],
+                m[1],
+                m[2],
+                m[2],
+                m[1],
+                m[1],
+                m[3],
+                m[3],
+                m[4],
+                m[5],
+              ],
+              stops: const [
+                .10714,
+                .29286,
+                .29286,
+                .37857,
+                .37857,
+                .43571,
+                .43571,
+                .47857,
+                .47857,
+                .82143,
+              ],
+            ),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: InkText('$rank', size: 28, color: const Color(0xff2a1a08)),
+          ),
+        );
+      },
     );
   }
 }

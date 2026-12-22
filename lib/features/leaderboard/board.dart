@@ -140,7 +140,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
                       content(Curves.easeOut.transform(animation.value)),
                 ),
         ),
-        gap(20),
+        gap(showClubs ? 27 : 20),
         const DashedDivider(solid: true),
         gap(14),
         const Row(
