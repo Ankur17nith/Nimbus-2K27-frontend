@@ -76,7 +76,23 @@ A Redmi 12 5G ran `test/profile.dart` in profile mode at revision `ac07796` befo
 | carbon/shimmer | 87 | 1.43 | 33.02 | 77.97 | 86 |
 | carbon/scroll | 122 | 0.49 | 17.70 | 22.34 | 121 |
 
-In 632 of 644 samples, at least one stage exceeded the 11.11 ms display budget. The longest interval excludes the initial leaderboard hold. Android presentation timestamps were unavailable, so the number of dropped frames is unknown. T10.4 remains open pending a repeat run with the rendering changes.
+In 632 of 644 samples, at least one stage exceeded the 11.11 ms display budget. The longest interval excludes the initial leaderboard hold. Android presentation timestamps were unavailable, so the number of dropped frames is unknown. 
+### Repeat run with Skia
+
+The same phone ran the same benchmark again after the receipt, shimmer and leaderboard changes, with Skia as the Android renderer. Impeller on this phone gave raster P95 of 30.8 ms on paper/students and 21.0 ms on paper/shimmer. Times below are in milliseconds.
+
+| Phase | Frames | Build P95 | Raster P95 | Longest vsync interval |
+| --- | ---: | ---: | ---: | ---: |
+| paper/students | 95 | 1.3 | 5.6 | 22.3 |
+| paper/clubs | 83 | 0.8 | 6.9 | 11.2 |
+| paper/shimmer | 127 | 1.0 | 6.4 | 11.2 |
+| paper/scroll | 180 | 0.7 | 4.5 | 11.2 |
+| carbon/students | 95 | 4.8 | 12.0 | 11.1 |
+| carbon/clubs | 83 | 0.6 | 8.1 | 11.2 |
+| carbon/shimmer | 126 | 1.1 | 9.8 | 22.3 |
+| carbon/scroll | 180 | 0.5 | 4.5 | 11.2 |
+
+Seven of eight phases are inside the 11.11 ms budget at 90 Hz. Carbon/students is 12.0 ms, which is inside the 16.7 ms budget at 60 Hz.
 
 ## Remaining device checks
 

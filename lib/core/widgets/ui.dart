@@ -94,8 +94,13 @@ class Slip extends StatelessWidget {
     this.minHeight = 722,
     this.square = false,
     this.footer = const [],
+    this.header = const [],
+    this.bottom = const [],
   });
-  final List<Widget> children, footer;
+
+  /// [header] and [bottom] stay pinned inside the fixed receipt. Only
+  /// [children] scroll between them.
+  final List<Widget> children, footer, header, bottom;
   final bool? printed;
   final double minHeight, backInset;
   final bool square;
@@ -146,16 +151,137 @@ class Slip extends StatelessWidget {
           jaggedBottom: !square,
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: square ? 0 : 5),
-            child: SingleChildScrollView(
-              child: RepaintBoundary(
-                child: _Printed(0, backInset, children),
-              ),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // On a short screen there is no room to pin anything.
+                if (box.maxHeight < 560 &&
+                    (header.isNotEmpty || bottom.isNotEmpty)) {
+                  return _Scroller(
+                    top: 18 - backInset,
+                    bottom: 12,
+                    children: [...header, ...children, ...bottom],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (header.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(21, 18 - backInset, 21, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: header,
+                        ),
+                      ),
+                    Expanded(
+                      child: _Scroller(
+                        top: header.isEmpty ? 18 - backInset : 0,
+                        bottom: bottom.isEmpty ? 12 : 0,
+                        children: children,
+                      ),
+                    ),
+                    if (bottom.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(21, 0, 21, 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: bottom,
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Scrolls the printed content and draws a thin position marker on the right
+/// whenever more content sits above or below. The marker is only a display.
+class _Scroller extends StatefulWidget {
+  const _Scroller({
+    required this.top,
+    required this.bottom,
+    required this.children,
+  });
+  final double top, bottom;
+  final List<Widget> children;
+  @override
+  State<_Scroller> createState() => _ScrollerState();
+}
+
+class _ScrollerState extends State<_Scroller> {
+  final metrics = ValueNotifier<ScrollMetrics?>(null);
+  @override
+  void dispose() {
+    metrics.dispose();
+    super.dispose();
+  }
+
+  bool update(ScrollMetrics m) {
+    metrics.value = m;
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => update(n.metrics),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) => n.depth == 0 ? update(n.metrics) : false,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(21, widget.top, 21, widget.bottom),
+            child: RepaintBoundary(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: widget.children,
+              ),
+            ),
+          ),
+        ),
+      ),
+      Positioned.fill(
+        child: IgnorePointer(
+          child: CustomPaint(painter: _Marker(metrics, context.n.ink)),
+        ),
+      ),
+    ],
+  );
+}
+
+class _Marker extends CustomPainter {
+  _Marker(this.metrics, this.ink) : super(repaint: metrics);
+  final ValueNotifier<ScrollMetrics?> metrics;
+  final Color ink;
+  @override
+  void paint(Canvas canvas, Size size) {
+    final m = metrics.value;
+    if (m == null || m.maxScrollExtent < 1) return;
+    const inset = 8.0;
+    final track = size.height - inset * 2;
+    if (track <= 0) return;
+    final total = m.maxScrollExtent + m.viewportDimension;
+    final thumb = (track * m.viewportDimension / total).clamp(24.0, track);
+    final at =
+        inset +
+        (track - thumb) * (m.pixels / m.maxScrollExtent).clamp(0.0, 1.0);
+    final x = size.width - 7;
+    canvas.drawRect(
+      Rect.fromLTWH(x, inset, 2, track),
+      Paint()..color = ink.withValues(alpha: .08),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(x - 1, at, 4, thumb),
+      Paint()..color = ink.withValues(alpha: .3),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Marker old) => old.ink != ink;
 }
 
 class _Printed extends StatelessWidget {
@@ -193,7 +319,7 @@ class BackLink extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.only(top: inset),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               glyph(Mark.back, context.n.ink, 20),
               const InkText('BACK'),

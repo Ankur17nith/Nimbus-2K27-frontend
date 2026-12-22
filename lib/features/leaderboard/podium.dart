@@ -82,7 +82,7 @@ class PodiumBar extends StatelessWidget {
         SizeTransition(
           sizeFactor: progress,
           axisAlignment: -1,
-          child: Medal(rank, height),
+          child: RepaintBoundary(child: Medal(rank, height)),
         ),
       ],
     );
