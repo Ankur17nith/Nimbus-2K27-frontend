@@ -78,7 +78,9 @@ class _History extends ConsumerState<History> {
           const InkText('ATTENDANCE', size: 36),
           gap(6),
           Caption(
-            empty
+            loading
+                ? 'Loading your attendance .'
+                : empty
                 ? '0 of 52 events · 0 points'
                 : offline
                 ? 'OFFLINE · SAVED COPY FROM $clock'
