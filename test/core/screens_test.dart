@@ -48,6 +48,8 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('MARK ATTENDANCE'), findsOneWidget);
+    await tester.ensureVisible(find.text('Drone Flight Demo'));
+    await tester.pump();
     await tester.tap(find.text('Drone Flight Demo'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
