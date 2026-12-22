@@ -212,3 +212,14 @@ final guestList = <Attendee>[
       time: "10:${(40 - i ~/ 6).toString().padLeft(2, '0')} AM",
     ),
 ];
+const nextStudents = [
+  (name: 'Aditi S.', points: 375),
+  (name: 'Aman D.', points: 365),
+  (name: 'Kritika R.', points: 350),
+  (name: 'Nitin A.', points: 340),
+  (name: 'Gaurav M.', points: 325),
+  (name: 'Riya S.', points: 320),
+  (name: 'Anuj K.', points: 300),
+  (name: 'Nisha C.', points: 290),
+  (name: 'Shruti B.', points: 285),
+];

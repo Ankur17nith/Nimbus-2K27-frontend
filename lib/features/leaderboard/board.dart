@@ -1,3 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/data/mock/network.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
@@ -8,15 +11,15 @@ import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/features/leaderboard/podium.dart';
 import 'package:nimbus/features/leaderboard/row.dart';
 
-class Board extends StatefulWidget {
+class Board extends ConsumerStatefulWidget {
   const Board(this.variant, {super.key, this.initialClubs = false});
   final String variant;
   final bool initialClubs;
   @override
-  State<Board> createState() => _Board();
+  ConsumerState<Board> createState() => _Board();
 }
 
-class _Board extends State<Board> with SingleTickerProviderStateMixin {
+class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
   late final animation = AnimationController(
     vsync: this,
     duration: Motion.rise,
@@ -60,7 +63,7 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
       setState(() => loading = false);
     }
     await Future<void>.delayed(Motion.hold);
-    if (mounted && generation == token && widget.variant != 'enter') {
+    if (mounted && generation == token) {
       await animation.forward();
     }
   }
@@ -73,6 +76,7 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
 
   late bool showClubs = widget.initialClubs;
   void select(bool value) {
+    if (value == showClubs) return;
     setState(() => showClubs = value);
     start();
   }
@@ -94,7 +98,8 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
         SizedBox(
           height: 38,
           child: Caption(
-            widget.variant == 'offline'
+            widget.variant == 'offline' ||
+                    ref.read(campusProvider).network.mode != NetworkMode.online
                 ? 'OFFLINE · SAVED COPY FROM $clock'
                 : showClubs
                 ? 'Updated $clock'
@@ -129,6 +134,7 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
           child: loading
               ? skeleton()
               : AnimatedBuilder(
+                  key: ValueKey(showClubs),
                   animation: animation,
                   builder: (_, _) =>
                       content(Curves.easeOut.transform(animation.value)),
@@ -242,7 +248,7 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
     }
     final entries = showClubs
         ? [for (final name in clubs) (name: name, points: 0)]
-        : students;
+        : ref.watch(campusProvider).ranking;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -253,7 +259,9 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
           i <
               (showClubs
                   ? entries.length
-                  : more || expanded
+                  : expanded
+                  ? entries.length
+                  : more
                   ? 11
                   : 8);
           i++
@@ -274,48 +282,53 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
     );
   }
 
-  Widget ownRow() => Stack(
-    clipBehavior: Clip.none,
-    children: [
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          border: Border.all(color: context.n.ink, width: 2),
+  Widget ownRow() {
+    final user = ref.watch(campusProvider).student;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            border: Border.all(color: context.n.ink, width: 2),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              InkText(user.name, size: 16),
+              gap(6),
+              InkText(
+                widget.variant == 'unranked'
+                    ? 'NOT RANKED YET'
+                    : '#${user.rank} · ${user.points} PTS${switch (widget.variant) {
+                        'club' => ' · DRONE CLUB',
+                        'solo' => ' · NO CLUB',
+                        _ => '',
+                      }}',
+                bold: false,
+              ),
+              gap(5),
+              Caption(
+                widget.variant == 'unranked'
+                    ? 'Attend your first event to join the board.'
+                    : widget.variant == 'solo'
+                    ? '5 pts to #11 · JOIN A CLUB ›'
+                    : user.rank == 1
+                    ? 'TOP RANK'
+                    : '5 pts to #${user.rank - 1}',
+                bold: true,
+                color: context.n.accent,
+              ),
+            ],
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            InkText(user.name, size: 16),
-            gap(6),
-            InkText(
-              widget.variant == 'unranked'
-                  ? 'NOT RANKED YET'
-                  : '#${user.rank} · ${user.points} PTS${switch (widget.variant) {
-                      'club' => ' · DRONE CLUB',
-                      'solo' => ' · NO CLUB',
-                      _ => '',
-                    }}',
-              bold: false,
-            ),
-            gap(5),
-            Caption(
-              widget.variant == 'unranked'
-                  ? 'Attend your first event to join the board.'
-                  : widget.variant == 'solo'
-                  ? '5 pts to #11 · JOIN A CLUB ›'
-                  : '5 pts to #11',
-              bold: true,
-              color: context.n.accent,
-            ),
-          ],
+        const Positioned(
+          right: 12,
+          top: -12,
+          child: Sticker('YOU', solid: true, angle: -.06),
         ),
-      ),
-      const Positioned(
-        right: 12,
-        top: -12,
-        child: Sticker('YOU', solid: true, angle: -.06),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

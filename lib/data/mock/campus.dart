@@ -45,6 +45,16 @@ class Campus
     );
   }
 
+  List<LeaderEntry> get ranking {
+    final me = student;
+    return [
+      for (final entry in students)
+        if (entry.name != me.name) entry,
+      (name: me.name, points: me.points),
+      ...nextStudents,
+    ]..sort((a, b) => b.points.compareTo(a.points));
+  }
+
   List<Event> get todayEvents {
     final upcoming = managed.where(
       (e) => e.day == today && e.status == Status.live,
@@ -142,7 +152,7 @@ class Campus
     await network.delay();
     return showClubs
         ? [for (final name in clubs) (name: name, points: 0)]
-        : students;
+        : ranking;
   }
 
   @override
