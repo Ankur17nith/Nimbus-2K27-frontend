@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
 import 'package:nimbus/core/motion/motion.dart';
 import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/data/models/models.dart';
+import 'package:nimbus/data/repositories/providers.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/features/auth/sign_in.dart';
 
@@ -31,8 +33,8 @@ class _Login extends ConsumerState<Login> {
     setState(() => state = 'loading');
     final data = ref.read(campusProvider);
     try {
-      final ok = await Future.wait([
-        data.login(collegeEmail),
+      final ok = await Future.wait<Object?>([
+        ref.read(authRepositoryProvider).login(collegeEmail),
         Future<bool>.delayed(Motion.beat, () {
           if (mounted) setState(() => state = 'loading2');
           return true;
@@ -40,13 +42,15 @@ class _Login extends ConsumerState<Login> {
       ]);
       if (!mounted) return;
       setState(
-        () => state = ok.first
+        () => state = ok.first != null
             ? 'success'
             : data.network.offline
             ? 'offline'
             : 'rejected',
       );
-      if (ok.first) {
+      if (ok.first case final Session session) {
+        // The role comes from the sign-in result, not from the screen.
+        data.admin = session.admin;
         await Future<void>.delayed(Motion.beat);
         if (mounted) await enter();
       }
