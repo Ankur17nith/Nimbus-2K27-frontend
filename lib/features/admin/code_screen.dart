@@ -1,5 +1,5 @@
 import 'package:nimbus/data/mock/network.dart';
-import 'package:nimbus/data/mock/display_codes.dart';
+import 'package:nimbus/data/repositories/providers.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
@@ -105,7 +105,7 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
   Widget build(BuildContext context) {
     final n = context.n;
     final e = widget.event;
-    const codes = DisplayCodes();
+    final codes = ref.read(qrRepositoryProvider);
     final state = widget.variant;
     final path = manage(e);
     final network = ref.read(campusProvider).network;

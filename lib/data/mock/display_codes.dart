@@ -3,6 +3,7 @@ import 'package:nimbus/data/repositories/contracts.dart';
 /// Time-based fixture shared by the display and scanner. No server required.
 class DisplayCodes implements QrRepository {
   const DisplayCodes();
+  @override
   String currentCode(String id, DateTime now) {
     final interval = now.millisecondsSinceEpoch ~/ 30000;
     final seed = id.codeUnits.fold(0, (v, c) => (v * 31 + c) % 65536);

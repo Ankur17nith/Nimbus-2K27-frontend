@@ -26,3 +26,6 @@ final attendanceRepositoryProvider = Provider<AttendanceRepository>(
 final adminRepositoryProvider = Provider<AdminRepository>(
   (ref) => ref.watch(campusProvider),
 );
+final qrRepositoryProvider = Provider<QrRepository>(
+  (ref) => ref.watch(campusProvider).codes,
+);

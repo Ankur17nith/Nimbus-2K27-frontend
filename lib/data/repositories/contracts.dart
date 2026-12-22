@@ -38,5 +38,9 @@ abstract interface class AdminRepository {
 }
 
 abstract interface class QrRepository {
+  /// The short code printed under the QR for [id] at [now].
+  String currentCode(String id, DateTime now);
+
+  /// The text encoded in the QR for [id] at [now].
   String payload(String id, DateTime now);
 }
