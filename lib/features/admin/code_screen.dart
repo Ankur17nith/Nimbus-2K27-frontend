@@ -29,6 +29,23 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
   Timer? timer;
   late DateTime now = ref.read(displayClock)();
   bool refreshing = false;
+  Timer? reveal;
+  String? rendered;
+  Widget? qr;
+  Widget display(String payload) {
+    if (rendered != payload) {
+      rendered = payload;
+      qr = RepaintBoundary(
+        child: QrImageView(
+          data: payload,
+          backgroundColor: Palette.white,
+          padding: const EdgeInsets.all(10),
+        ),
+      );
+    }
+    return qr!;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -37,17 +54,25 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
 
   void start() {
     timer?.cancel();
+    reveal?.cancel();
+    refreshing = false;
     if (!['', 'projector'].contains(widget.variant)) return;
     timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
       final next = ref.read(displayClock)();
       final change =
           next.millisecondsSinceEpoch ~/ 30000 !=
           now.millisecondsSinceEpoch ~/ 30000;
-      if (change || next.second != now.second || refreshing) {
-        setState(() {
-          now = next;
-          refreshing = change;
+      if (change) {
+        reveal?.cancel();
+        refreshing = true;
+        reveal = Timer(Motion.codeRefresh, () {
+          if (mounted) {
+            setState(() => refreshing = false);
+          }
         });
+      }
+      if (change || next.second != now.second) {
+        setState(() => now = next);
       }
     });
   }
@@ -64,6 +89,7 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
   @override
   void dispose() {
     timer?.cancel();
+    reveal?.cancel();
     super.dispose();
   }
 
@@ -97,7 +123,7 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
     final payload = codes.payload(e.id, now);
     void close() => context.go(path);
     return Scaffold(
-      backgroundColor: projector ? Palette.camera : n.bg,
+      backgroundColor: n.bg,
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           20,
@@ -120,11 +146,7 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
                       dimension: 44,
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: glyph(
-                          Mark.close,
-                          projector ? Palette.white : n.ink,
-                          20,
-                        ),
+                        child: glyph(Mark.close, n.ink, 20),
                       ),
                     ),
                   ),
@@ -132,13 +154,13 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
                 Expanded(
                   child: InkText(
                     '${e.title.toUpperCase()} · DYNAMIC QR',
-                    color: projector ? Palette.white : n.ink,
+                    color: n.ink,
                     size: 12,
                   ),
                 ),
               ],
             ),
-            gap(24),
+            gap(projector ? 34 : 24),
             Center(
               child: Semantics(
                 label: 'Check in to ${e.title}',
@@ -166,46 +188,39 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
                             ),
                           ],
                         )
-                      : wait
-                      ? ColoredBox(
-                          color: n.skeleton,
-                          child: const Center(
-                            child: Caption('NEW CODE IN A MOMENT', bold: true),
-                          ),
-                        )
-                      : QrImageView(
-                          data: payload,
-                          backgroundColor: Palette.white,
-                          padding: const EdgeInsets.all(10),
+                      : AnimatedSwitcher(
+                          duration: Motion.toggle,
+                          child: wait
+                              ? ColoredBox(
+                                  color: n.skeleton,
+                                  child: const Center(
+                                    child: Caption(
+                                      'NEW CODE IN A MOMENT',
+                                      bold: true,
+                                    ),
+                                  ),
+                                )
+                              : display(payload),
                         ),
                 ),
               ),
             ),
             gap(22),
             if (projector) ...[
-              const InkText(
-                'SCAN TO CHECK IN',
-                color: Palette.white,
-                center: true,
-                size: 20,
-              ),
+              const InkText('SCAN TO CHECK IN', center: true, size: 20),
               gap(10),
               Caption(
                 '${e.title} · ${e.venue}'.toUpperCase(),
                 center: true,
-                color: Palette.white,
+                color: n.muted,
               ),
               gap(14),
-              InkText(
-                'NEW CODE IN $clockText',
-                color: Palette.carbon[4],
-                center: true,
-              ),
+              InkText('NEW CODE IN $clockText', color: n.accent, center: true),
               gap(12),
               Center(
                 child: SizedBox(
                   width: 246,
-                  child: Meter(seconds / 30, color: Palette.carbon[4]),
+                  child: Meter(seconds / 30, color: n.accent),
                 ),
               ),
             ] else ...[

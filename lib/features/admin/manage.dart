@@ -102,10 +102,13 @@ class _Manage extends ConsumerState<Manage> {
               ),
               Flexible(
                 flex: 9,
-                child: Caption(
-                  'CLOSES ${e.end} · 1H 12M',
-                  bold: true,
-                  color: n.ink,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Caption(
+                    'CLOSES ${e.end} · 1H 12M',
+                    bold: true,
+                    color: n.ink,
+                  ),
                 ),
               ),
             ],
