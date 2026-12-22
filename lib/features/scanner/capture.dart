@@ -1,3 +1,4 @@
+import 'package:nimbus/data/app_data.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/widgets/ui.dart';
@@ -105,6 +106,10 @@ class _Capture extends ConsumerState<Capture> {
         .read(checkinRepositoryProvider)
         .scan(widget.id, payload);
     if (!mounted) return;
+    if (outcome == Checkin.success || outcome == Checkin.queued) {
+      await ref.read(appDataProvider.notifier).refresh();
+    }
+    if (!mounted) return;
     if (outcome == Checkin.success) {
       setState(() => locked = true);
       await Future<void>.delayed(const Duration(milliseconds: 120));
@@ -133,7 +138,11 @@ class _Capture extends ConsumerState<Capture> {
   @override
   Widget build(BuildContext context) {
     if (primer) return TabShell(0, Primer(allow, close, blocked: blocked));
-    final event = ref.watch(campusProvider).event(widget.id);
+    final campus = ref.watch(campusProvider);
+    final event = campus.simulation?.id == widget.id
+        ? campus.simulation!
+        : ref.watch(appDataProvider).find(widget.id) ??
+              Event(widget.id, '', '', '');
     return Material(
       child: Stack(
         children: [
