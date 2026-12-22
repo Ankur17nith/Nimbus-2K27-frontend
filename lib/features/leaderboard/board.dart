@@ -28,18 +28,25 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
   );
   late final progress = animation.drive(CurveTween(curve: Curves.easeOut));
   int generation = 0;
-  late bool more = widget.variant == 'more' || widget.variant == 'fetch';
+
+  /// Rows revealed so far. Scrolling near the end reveals the next page. One
+  /// page is taller than any phone, so the first load needs no second fetch.
+  static const page = 40;
+  int shown = page;
   late bool fetching = widget.variant == 'fetch';
-  bool expanded = false;
   Future<void> next() async {
+    final data = ref.read(appDataProvider);
+    final total = (showClubs ? data.clubs : data.ranking).length;
+    // Nothing loads while the podium rises: a rebuild would drop frames.
+    if (loading || fetching || shown >= total || !animation.isCompleted) return;
+    final token = generation;
     setState(() => fetching = true);
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
-    if (mounted) {
-      setState(() {
-        more = fetching = false;
-        expanded = true;
-      });
-    }
+    await Future<void>.delayed(Motion.beat);
+    if (!mounted || token != generation) return;
+    setState(() {
+      fetching = false;
+      shown += page;
+    });
   }
 
   bool loading = false;
@@ -52,10 +59,11 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
   Future<void> start() async {
     final token = ++generation;
     animation.reset();
-    setState(
-      () => loading =
-          widget.variant.isEmpty || widget.variant.startsWith('loading'),
-    );
+    setState(() {
+      shown = page;
+      fetching = widget.variant == 'fetch';
+      loading = widget.variant.isEmpty || widget.variant.startsWith('loading');
+    });
     if (loading) {
       await Future<void>.delayed(Motion.beat * 2);
       if (!mounted ||
@@ -151,22 +159,11 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
           gap(6),
         ],
       ],
+      // The student's own rank stays at the foot of the receipt.
       bottom: [
-        if (!loading && !showClubs) ...[gap(8), ..._actions(entries)],
-        gap(8),
-        const DashedDivider(solid: true),
-        gap(10),
-        const Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [Barcode(height: 24), Caption('TXN 0042')],
-        ),
-        gap(8),
-        const Caption(
-          '*** THANKS FOR SHOWING UP ***',
-          center: true,
-          bold: true,
-        ),
+        if (!loading && !showClubs) ...[gap(14), ownRow(), gap(6)],
       ],
+      onEnd: next,
       children: [
         AnimatedSwitcher(
           duration: Motion.toggle,
@@ -177,36 +174,6 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
       ],
     );
   }
-
-  int visibleCount(List<LeaderEntry> entries) =>
-      expanded ? entries.length : entries.length.clamp(0, more ? 11 : 10);
-
-  List<Widget> _actions(List<LeaderEntry> entries) {
-    final visible = visibleCount(entries);
-    if (more && entries.length > visible) {
-      return [_next()];
-    }
-    return [
-      ownRow(),
-      if (expanded) ...[
-        gap(8),
-        SecondaryButton(
-          'SHOW LESS',
-          () => setState(() => expanded = false),
-          height: 40,
-        ),
-      ] else if (entries.length > visible) ...[
-        gap(8),
-        _next(),
-      ],
-    ];
-  }
-
-  Widget _next() => SecondaryButton(
-    fetching ? 'LOADING NEXT 10 ...' : 'SHOW NEXT 10',
-    fetching ? null : next,
-    height: 40,
-  );
 
   Widget skeleton() => ShimmerController(
     reverse: widget.variant == 'loading2',
@@ -297,12 +264,17 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
         ],
       );
     }
-    final visible = showClubs ? entries.length : visibleCount(entries);
+    final visible = entries.length.clamp(0, shown);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (int i = 3; i < visible; i++)
           RankRow(entries[i], i + 1, progress, club: showClubs),
+        if (fetching) ...[
+          gap(12),
+          const Caption('LOADING MORE ...', center: true, bold: true),
+          gap(12),
+        ],
       ],
     );
   }
