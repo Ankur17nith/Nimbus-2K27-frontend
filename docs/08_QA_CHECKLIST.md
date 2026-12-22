@@ -61,8 +61,25 @@ Checked items record code review and Flutter widget checks. Phone checks are lis
 - Verified native icon sizes, splash assets and launch XML. The app uses the supplied logo paths. Native builds and OS dialogs need target-device checks.
 - The demo and rotating codes use rendered QR matrices, so module patterns differ from Figma. The logout sheet opens above the current profile. The OS supplies system bars. Login and CSV export are simulated, and each installation has its own mock semester.
 
+## Android frame timing baseline
+
+A Redmi 12 5G ran `test/profile.dart` in profile mode at revision `ac07796` before the receipt and shimmer changes. Flutter reported 90 Hz in all eight phases. Times below are in milliseconds.
+
+| Phase | Frames | Build P95 | Raster P95 | Longest vsync interval | Over budget |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| paper/students | 64 | 2.28 | 29.44 | 22.28 | 62 |
+| paper/clubs | 49 | 1.20 | 34.52 | 44.58 | 47 |
+| paper/shimmer | 91 | 1.51 | 32.17 | 44.56 | 90 |
+| paper/scroll | 123 | 0.61 | 17.93 | 22.28 | 122 |
+| carbon/students | 58 | 9.43 | 35.69 | 22.28 | 56 |
+| carbon/clubs | 50 | 1.11 | 28.14 | 33.42 | 48 |
+| carbon/shimmer | 87 | 1.43 | 33.02 | 77.97 | 86 |
+| carbon/scroll | 122 | 0.49 | 17.70 | 22.34 | 121 |
+
+In 632 of 644 samples, at least one stage exceeded the 11.11 ms display budget. The longest interval excludes the initial leaderboard hold. Android presentation timestamps were unavailable, so the number of dropped frames is unknown. T10.4 remains open pending a repeat run with the rendering changes.
+
 ## Remaining device checks
 
 - Run on Android and iOS. Verify permission denial, opening Settings, resume, camera focus, torch, scanning a second phone's QR and the native launch sequence.
-- On a mid-range Android phone, run `flutter run --profile`. Record frame times for both board entrances, long scrolling and skeleton transitions. Look for layout shifts when placeholders resolve. Recheck touch targets and screen-reader labels on hardware.
+- On a mid-range Android phone, run `flutter run --profile -t test/profile.dart`. Record frame times for both board entrances, long scrolling and skeleton transitions. Look for layout shifts when placeholders resolve. Recheck touch targets and screen-reader labels on hardware.
 - Compare the remaining intermediate animation frames and colour values on the target displays. The checks above sample colours and transitions.
