@@ -219,19 +219,24 @@ class _Board extends State<Board> with SingleTickerProviderStateMixin {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          gap(64),
-          const InkText('NO CHECK-INS\nYET.', size: 40),
-          gap(20),
-          const InkText(
+          gap(62),
+          const BlankReceipt(
+            'NO CHECK-INS\nYET.',
             'Clubs appear here after the first event of the semester is checked in.',
-            bold: false,
-            height: 1.4,
           ),
-          gap(60),
-          const Caption('THIS BOARD FILLS UP AS EVENTS HAPPEN'),
-          gap(20),
-          PrimaryButton('SEE THIS WEEK’S EVENTS', () => context.go('/events')),
-          gap(30),
+          gap(54),
+          const Caption(
+            'THIS BOARD FILLS UP AS EVENTS HAPPEN',
+            center: true,
+            bold: true,
+          ),
+          gap(12),
+          PrimaryButton(
+            'SEE THIS WEEK’S EVENTS',
+            () => context.go('/events'),
+            height: 48,
+          ),
+          gap(7),
         ],
       );
     }

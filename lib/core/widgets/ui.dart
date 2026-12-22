@@ -1,3 +1,5 @@
+import 'package:nimbus/core/theme/spacing.dart';
+import 'package:nimbus/core/motion/motion.dart';
 import 'package:nimbus/core/widgets/receipt.dart';
 import 'package:nimbus/core/paint/icons.dart';
 import 'package:flutter/material.dart';
@@ -87,11 +89,13 @@ class Slip extends StatelessWidget {
   const Slip({
     super.key,
     required this.children,
+    this.printed,
     this.minHeight = 722,
     this.square = false,
     this.footer = const [],
   });
   final List<Widget> children, footer;
+  final bool? printed;
   final double minHeight;
   final bool square;
   @override
@@ -105,15 +109,20 @@ class Slip extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ReceiptPaper(
-          jaggedTop: !square,
-          jaggedBottom: !square,
-          child: Container(
-            constraints: BoxConstraints(minHeight: minHeight),
-            padding: const EdgeInsets.fromLTRB(21, 18, 21, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: children,
+        AnimatedSlide(
+          duration: Motion.print,
+          curve: const Cubic(.18, .82, .24, 1),
+          offset: printed == false ? const Offset(0, -1.2) : Offset.zero,
+          child: ReceiptPaper(
+            jaggedTop: !square,
+            jaggedBottom: !square,
+            child: Container(
+              constraints: BoxConstraints(minHeight: minHeight),
+              padding: const EdgeInsets.fromLTRB(21, 18, 21, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: children,
+              ),
             ),
           ),
         ),
@@ -137,5 +146,38 @@ class BackLink extends StatelessWidget {
         children: [glyph(Mark.back, context.n.ink, 20), const InkText('BACK')],
       ),
     ),
+  );
+}
+
+class BlankReceipt extends StatelessWidget {
+  const BlankReceipt(this.title, this.message, {super.key});
+  final String title, message;
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Container(
+        width: 68,
+        height: 68,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(width: 2, color: context.n.ink),
+        ),
+        child: Container(height: 2, width: 48, color: context.n.ink),
+      ),
+      gap(32),
+      InkText(title, size: 28, center: true),
+      gap(24),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: InkText(
+          message,
+          bold: false,
+          center: true,
+          color: context.n.muted,
+          height: 1.15,
+        ),
+      ),
+    ],
   );
 }
