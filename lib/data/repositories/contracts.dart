@@ -1,3 +1,4 @@
+import 'package:nimbus/data/models/app_data.dart';
 import 'package:nimbus/data/models/models.dart';
 
 abstract interface class AuthRepository {
@@ -43,4 +44,11 @@ abstract interface class QrRepository {
 
   /// The text encoded in the QR for [id] at [now].
   String payload(String id, DateTime now);
+}
+
+abstract interface class BootstrapRepository {
+  /// One call that returns everything the tabs show. The app calls it at
+  /// launch, after sign-in and after every change. Build it from several
+  /// endpoints or from one.
+  Future<AppData> bootstrap();
 }

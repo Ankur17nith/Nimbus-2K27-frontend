@@ -1,6 +1,7 @@
 import 'package:nimbus/data/mock/display_codes.dart';
 import 'package:nimbus/data/mock/decode.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nimbus/data/models/app_data.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/data/repositories/contracts.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
@@ -17,7 +18,8 @@ class Campus
         LeaderboardRepository,
         ProfileRepository,
         AttendanceRepository,
-        AdminRepository {
+        AdminRepository,
+        BootstrapRepository {
   final codes = const DisplayCodes();
 
   // The supplied profile snapshot already includes the showcase receipt.
@@ -167,6 +169,18 @@ class Campus
     await network.delay();
     return receipts;
   }
+
+  @override
+  Future<AppData> bootstrap() async => AppData(
+    student: student,
+    ranking: ranking,
+    clubs: [for (final name in clubs) (name: name, points: 0)],
+    history: receipts,
+    managed: List.of(managed),
+    today: todayEvents,
+    confirmed: {...confirmed},
+    pending: {...pending},
+  );
 
   @override
   Future<List<Attendee>> guests(String eventId) async {
