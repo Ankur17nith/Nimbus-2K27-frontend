@@ -69,17 +69,25 @@ class ScanResult extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: Caption(code, color: n.muted)),
-                  if (!network && !duplicate)
+                  if (!network)
                     Sticker(
-                      saved ? 'PENDING.' : 'REJECTED.',
+                      duplicate
+                          ? 'ATTENDED'
+                          : saved
+                          ? 'PENDING.'
+                          : 'REJECTED.',
                       stamp: true,
-                      color: n.danger,
-                      angle: -.07,
+                      color: duplicate
+                          ? n.accent
+                          : saved
+                          ? n.warning
+                          : n.danger,
+                      angle: duplicate ? 0.08 : -.07,
                     ),
                 ],
               ),
               gap(16),
-              InkText(title, size: 28),
+              InkText(title, size: duplicate ? 32 : 28),
               gap(12),
               InkText(body, bold: false, height: 1.4, color: n.muted),
               gap(14),
