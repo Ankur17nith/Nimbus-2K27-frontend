@@ -121,7 +121,7 @@ Done when: a student account cannot reach `/admin/desk`, a club account opens th
 | Desk (`admin/desk.dart`) | stats `148`, `3`, `62` come from the API. The "this week" count uses the real list. |
 | Events list (`admin/event_list.dart`) | real `managed` list. Replace `62 checked in` and `headcounts` with the count per event. Remove the fixed 1.4 s loading delay at line 34 and 45 by loading from the API. |
 | New or edit event (`admin/event_form.dart`) | `saveEvent` already goes through the repository. Show the server's error text if it refuses. Send the date as a real date, not the label `Sat 20 Dec`. Points per check-in is fixed at `+10`; make it a field if the backend allows other values. |
-| Live event (`admin/manage.dart`) | real checked-in count, expected count, close time and `1H 12M`. The two confirm dialogs already call `closeEvent`. Replace `The 62 students...` with the real count. Wire **EXTEND WINDOW**, which does nothing today. |
+| Live event (`admin/manage.dart`) | real checked-in count, expected count, close time and `1H 12M`. The two confirm dialogs already call `closeEvent`. Replace `The 62 students...` with the real count. Wire **EXTEND WINDOW**. It only opens the events list today. |
 | Dynamic QR (`admin/code_screen.dart`) | see step 8 |
 | Attendees (`admin/attendees.dart`) | real list and search. Replace the fake paging at lines 58 and 68. **EXPORT CSV** is simulated: ask the backend for a CSV link or build the file from the list and share it. |
 | Receipts after publish and end (`admin/receipt.dart`) | replace `TXN 0107`, `TXN 0108`, `640 points`, `240 codes shown` and the duration with server values |
