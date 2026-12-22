@@ -101,14 +101,14 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 
 ## Phase 7 — Profile and history (MVP-1)
 
-- [ ] T7.1 Student pass card (name, roll no., logo scaled inside, barcode white in dark). `feat(profile): add student pass`
-- [ ] T7.2 Stats, next rank, clubs list, recent attendance. `feat(profile): add profile sections`
-- [ ] T7.3 Theme row (PAPER/CARBON) + switch animation + cross-fade. `feat(profile): add theme switch`
-- [ ] T7.4 Log out row + confirmation sheet + sign-out. `feat(profile): add log out flow`
-- [ ] T7.5 Profile scrolling with fixed tab bar and bottom spacer. `fix(profile): scroll full page above tab bar`
-- [ ] T7.6 Attendance history screen (grouped by month/date, header counts). `feat(history): add attendance history`
-- [ ] T7.7 History states: empty, loading, offline, load more, loading more. `feat(history): add history states`
-- [ ] T7.8 Wire profile/history navigation. `feat(history): wire navigation`
+- [x] T7.1 Student pass card (name, roll no., logo scaled inside, barcode white in dark). `feat(profile): add student pass`
+- [x] T7.2 Stats, next rank, clubs list, recent attendance. `feat(profile): add profile sections`
+- [x] T7.3 Theme row (PAPER/CARBON) + switch animation + cross-fade. `feat(profile): add theme switch`
+- [x] T7.4 Log out row + confirmation sheet + sign-out. `feat(profile): add log out flow`
+- [x] T7.5 Profile scrolling with fixed tab bar and bottom spacer. `fix(profile): scroll full page above tab bar`
+- [x] T7.6 Attendance history screen (grouped by month/date, header counts). `feat(history): add attendance history`
+- [x] T7.7 History states: empty, loading, offline, load more, loading more. `feat(history): add history states`
+- [x] T7.8 Wire profile/history navigation. `feat(history): wire navigation`
 
 ## Phase 8 — MVP-1 review
 

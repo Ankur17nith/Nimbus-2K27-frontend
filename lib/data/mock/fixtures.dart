@@ -129,3 +129,15 @@ const checkedIn = [
   (name: 'Ananya R.', roll: '22BCS118', time: '10:41 AM'),
   (name: 'Dev P.', roll: '22BEC064', time: '10:40 AM'),
 ];
+List<Attendance> olderHistory(int offset) {
+  final month = const ['DEC', 'NOV', 'OCT', 'SEP'][offset];
+  return [
+    for (int j = 0; j < schedule.length; j++)
+      (
+        day: '${24 - j} $month',
+        name: schedule[j].title,
+        time: schedule[j].time,
+        venue: schedule[j].venue,
+      ),
+  ];
+}
