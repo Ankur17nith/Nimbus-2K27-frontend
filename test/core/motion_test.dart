@@ -74,6 +74,25 @@ void main() {
     checkFill(stock.skeleton);
   });
 
+  testWidgets('Round placeholders pulse without clipping a rectangle', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NimbusTheme.build(false),
+        home: const Center(
+          child: ShimmerController(child: Skeleton.circle(16)),
+        ),
+      ),
+    );
+    final dot = find.byType(Skeleton);
+    final stock = tester.element(dot).n;
+    expect(tester.getSize(dot), const Size.square(16));
+    expect(dot, paints..circle(x: 8, y: 8, radius: 8, color: stock.skeleton));
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(dot, paints..circle(x: 8, y: 8, radius: 8, color: stock.alt));
+  });
+
   testWidgets('Scrolling retains the printed receipt', (tester) async {
     final probe = _PaintProbe();
     await tester.pumpWidget(

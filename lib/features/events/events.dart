@@ -296,7 +296,7 @@ class EventSkeleton extends StatelessWidget {
                 children: [
                   const Skeleton(width: 52, height: 12),
                   space(12),
-                  const ClipOval(child: Skeleton(width: 16, height: 16)),
+                  const Skeleton.circle(16),
                   space(24),
                   Expanded(
                     child: Column(
