@@ -44,7 +44,7 @@ class Event {
   final String id, title, time, venue, club, day, description, end;
   final Status status;
   final List<String> sessions;
-  Event update(Status status) => Event(
+  Event update(Status status, {String? end}) => Event(
     id,
     title,
     time,
@@ -54,6 +54,6 @@ class Event {
     day: day,
     description: description,
     sessions: sessions,
-    end: end,
+    end: end ?? this.end,
   );
 }
