@@ -1,10 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
 import 'package:nimbus/core/paint/icons.dart';
 import 'package:nimbus/core/theme/spacing.dart';
 
-class ReceiptTabs extends StatelessWidget {
+class ReceiptTabs extends StatefulWidget {
   const ReceiptTabs(
     this.selected,
     this.select, {
@@ -15,16 +17,46 @@ class ReceiptTabs extends StatelessWidget {
   final ValueChanged<int> select;
   final List<String> labels;
 
-  /// A bottom inset taller than this is a row of navigation buttons.
+  /// Without a platform answer, a bottom inset taller than this is taken to be
+  /// a row of navigation buttons. A gesture bar is up to about 24 px.
   static const buttonsMin = 32.0;
+
+  @override
+  State<ReceiptTabs> createState() => _ReceiptTabsState();
+}
+
+class _ReceiptTabsState extends State<ReceiptTabs> {
+  static const _channel = MethodChannel('nimbus/settings');
+  double? _buttons;
+  double _seen = -1;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final system = MediaQuery.viewPaddingOf(context).bottom;
+    if (system == _seen) return;
+    _seen = system;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    final ratio = View.of(context).devicePixelRatio;
+    _channel.invokeMethod<int>('buttonsInset').then((px) {
+      if (!mounted || px == null || px < 0) return;
+      setState(() => _buttons = px / ratio);
+    }, onError: (Object _) {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final n = context.n;
-    // Only phones with on-screen back, home and menu buttons need room: the
-    // strip grows by that inset. A gesture bar (up to about 24 px) or none at
-    // all leaves the strip at its normal size.
+    final selected = widget.selected;
+    final labels = widget.labels;
     final system = MediaQuery.viewPaddingOf(context).bottom;
-    final inset = system > buttonsMin ? system : 0.0;
+    // Only phones with on-screen back, home and menu buttons need room. A
+    // gesture bar, or nothing at all, leaves the strip at its normal size.
+    final buttons = _buttons;
+    final hasButtons = buttons != null
+        ? buttons > 0
+        : system > ReceiptTabs.buttonsMin;
+    final inset = hasButtons ? system : 0.0;
     return Container(
       height: Spacing.tabs + inset,
       padding: EdgeInsets.only(bottom: inset),
@@ -40,7 +72,7 @@ class ReceiptTabs extends StatelessWidget {
               button: true,
               selected: selected == i,
               child: GestureDetector(
-                onTap: () => select(i),
+                onTap: () => widget.select(i),
                 behavior: HitTestBehavior.opaque,
                 child: Column(
                   children: [
