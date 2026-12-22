@@ -118,6 +118,36 @@ void main() {
     expect(list.position.pixels, greaterThan(0));
     expect(probe.calls, start);
   });
+
+  testWidgets('A position marker shows only when the receipt can scroll', (
+    tester,
+  ) async {
+    Future<void> show(double height) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: NimbusTheme.build(false),
+          home: Scaffold(
+            body: Slip(children: [SizedBox(height: height)]),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    final marker = find.byWidgetPredicate(
+      (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_Marker',
+    );
+    await show(2000);
+    expect(
+      tester.renderObject(marker),
+      paints
+        ..rect()
+        ..rect(),
+    );
+    await show(100);
+    expect(tester.renderObject(marker), isNot(paints..rect()));
+  });
 }
 
 class _PaintProbe extends CustomPainter {
