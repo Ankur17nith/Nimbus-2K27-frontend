@@ -130,11 +130,12 @@ class _Capture extends ConsumerState<Capture> {
   @override
   Widget build(BuildContext context) {
     if (primer) return TabShell(0, Primer(allow, close, blocked: blocked));
+    final event = ref.watch(campusProvider).event(widget.id);
     return Material(
       child: Stack(
         children: [
           Scanner(
-            ref.watch(campusProvider).event(widget.id),
+            event,
             close,
             read,
             locked: locked,
@@ -163,7 +164,7 @@ class _Capture extends ConsumerState<Capture> {
                 translation: Offset(0, value),
                 child: child,
               ),
-              child: ScanResult(result!, retry, close),
+              child: ScanResult(result!, retry, close, event),
             ),
         ],
       ),
