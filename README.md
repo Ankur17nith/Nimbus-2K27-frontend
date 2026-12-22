@@ -1,4 +1,4 @@
-# Nimbus — Student Attendance App (Frontend)
+# Nimbus App (Frontend)
 
 **Be there. Get counted.** Nimbus is a campus events and attendance app for NIT Hamirpur students.
 Students sign in with their college Google account, scan an event QR to mark attendance, earn points,
