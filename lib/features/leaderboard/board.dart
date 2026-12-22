@@ -8,6 +8,7 @@ import 'package:nimbus/core/theme/type.dart';
 import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
+import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/leaderboard/podium.dart';
 import 'package:nimbus/features/leaderboard/row.dart';
 
@@ -85,9 +86,12 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
+    final entries = showClubs
+        ? [for (final name in clubs) (name: name, points: 0)]
+        : ref.watch(campusProvider).ranking;
+    final pinned = !loading && !(showClubs && widget.variant == 'empty');
     return Slip(
-      minHeight: showClubs ? 698 : 722,
-      children: [
+      header: [
         const Caption('ITEMISED BILL · SEM 5', tracking: 1),
         gap(2),
         const FittedBox(
@@ -136,28 +140,72 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
             ],
           ),
         ),
-        AnimatedSwitcher(
-          duration: Motion.toggle,
-          child: loading
-              ? skeleton()
-              : KeyedSubtree(key: ValueKey(showClubs), child: content()),
-        ),
-        gap(showClubs ? 27 : 20),
+        // The podium never scrolls. Ranks from 4 downwards do.
+        if (pinned && entries.isNotEmpty) ...[
+          gap(4),
+          RepaintBoundary(
+            key: ValueKey(showClubs),
+            child: Podium(entries, clubs: showClubs, progress: progress),
+          ),
+          gap(6),
+        ],
+      ],
+      bottom: [
+        if (!loading && !showClubs) ...[gap(8), ..._actions(entries)],
+        gap(8),
         const DashedDivider(solid: true),
-        gap(14),
+        gap(10),
         const Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [Barcode(height: 28), Caption('TXN 0042')],
+          children: [Barcode(height: 24), Caption('TXN 0042')],
         ),
-        gap(14),
+        gap(8),
         const Caption(
           '*** THANKS FOR SHOWING UP ***',
           center: true,
           bold: true,
         ),
       ],
+      children: [
+        AnimatedSwitcher(
+          duration: Motion.toggle,
+          child: loading
+              ? skeleton()
+              : KeyedSubtree(key: ValueKey(showClubs), child: content(entries)),
+        ),
+      ],
     );
   }
+
+  int visibleCount(List<LeaderEntry> entries) =>
+      expanded ? entries.length : entries.length.clamp(0, more ? 11 : 8);
+
+  List<Widget> _actions(List<LeaderEntry> entries) {
+    final visible = visibleCount(entries);
+    if (more && entries.length > visible) {
+      return [_next()];
+    }
+    return [
+      ownRow(),
+      if (expanded) ...[
+        gap(8),
+        SecondaryButton(
+          'SHOW LESS',
+          () => setState(() => expanded = false),
+          height: 40,
+        ),
+      ] else if (entries.length > visible) ...[
+        gap(8),
+        _next(),
+      ],
+    ];
+  }
+
+  Widget _next() => SecondaryButton(
+    fetching ? 'LOADING NEXT 10 ...' : 'SHOW NEXT 10',
+    fetching ? null : next,
+    height: 40,
+  );
 
   Widget skeleton() => ShimmerController(
     reverse: widget.variant == 'loading2',
@@ -222,7 +270,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
       ],
     ),
   );
-  Widget content() {
+  Widget content(List<LeaderEntry> entries) {
     if (showClubs && widget.variant == 'empty') {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -248,42 +296,12 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
         ],
       );
     }
-    final entries = showClubs
-        ? [for (final name in clubs) (name: name, points: 0)]
-        : ref.watch(campusProvider).ranking;
-    final visible = showClubs || expanded
-        ? entries.length
-        : entries.length.clamp(0, more ? 11 : 8);
+    final visible = showClubs ? entries.length : visibleCount(entries);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (entries.isNotEmpty)
-          RepaintBoundary(
-            child: Podium(entries, clubs: showClubs, progress: progress),
-          ),
-        gap(14),
         for (int i = 3; i < visible; i++)
           RankRow(entries[i], i + 1, progress, club: showClubs),
-        if (!showClubs) ...[
-          gap(22),
-          if (more && entries.length > visible)
-            SecondaryButton(
-              fetching ? 'LOADING NEXT 10 ...' : 'SHOW NEXT 10',
-              fetching ? null : next,
-              height: 44,
-            )
-          else ...[
-            ownRow(),
-            if (widget.variant.isEmpty && entries.length > visible) ...[
-              gap(16),
-              SecondaryButton(
-                fetching ? 'LOADING NEXT 10 ...' : 'SHOW NEXT 10',
-                fetching ? null : next,
-                height: 44,
-              ),
-            ],
-          ],
-        ],
       ],
     );
   }
@@ -295,36 +313,50 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
       children: [
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
           decoration: BoxDecoration(
             border: Border.all(color: context.n.ink, width: 2),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InkText(user.name, size: 16),
-              gap(6),
-              InkText(
-                widget.variant == 'unranked' || user.rank <= 0
-                    ? 'NOT RANKED YET'
-                    : '#${user.rank} · ${user.points} PTS${switch (widget.variant) {
-                        'club' => ' · DRONE CLUB',
-                        'solo' => ' · NO CLUB',
-                        _ => '',
-                      }}',
-                bold: false,
-              ),
-              gap(5),
-              Caption(
-                widget.variant == 'unranked' || user.rank <= 0
-                    ? 'Attend your first event to join the board.'
-                    : widget.variant == 'solo'
-                    ? '5 pts to #11 · JOIN A CLUB ›'
-                    : user.rank == 1
-                    ? 'TOP RANK'
-                    : '5 pts to #${user.rank - 1}',
-                bold: true,
-                color: context.n.accent,
+              InkText(user.name, size: 14),
+              gap(3),
+              Row(
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: InkText(
+                        widget.variant == 'unranked' || user.rank <= 0
+                            ? 'NOT RANKED YET'
+                            : '#${user.rank} · ${user.points} PTS${switch (widget.variant) {
+                                'club' => ' · DRONE CLUB',
+                                'solo' => ' · NO CLUB',
+                                _ => '',
+                              }}',
+                        bold: false,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Caption(
+                        widget.variant == 'unranked' || user.rank <= 0
+                            ? 'Attend an event to join.'
+                            : widget.variant == 'solo'
+                            ? '5 pts to #11 · JOIN A CLUB ›'
+                            : user.rank == 1
+                            ? 'TOP RANK'
+                            : '5 pts to #${user.rank - 1}',
+                        bold: true,
+                        color: context.n.accent,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
