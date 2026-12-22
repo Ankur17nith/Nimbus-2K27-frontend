@@ -34,8 +34,9 @@ class EventReceipt extends StatelessWidget {
           ];
     return Scaffold(
       body: Slip(
+        backInset: 10,
         children: [
-          SizedBox(height: 34, child: BackLink(() => back(context))),
+          BackLink(() => back(context), inset: 10),
           InkText(ended ? 'EVENT\nENDED.' : 'EVENT\nPUBLISHED.', size: 36),
           gap(22),
           const DashedDivider(solid: true),

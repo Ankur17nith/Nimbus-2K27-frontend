@@ -48,7 +48,9 @@ class _Selector extends ConsumerState<ThemeSelector> {
         Container(
           width: 188,
           height: 44,
-          decoration: BoxDecoration(border: Border.all(width: 2, color: n.ink)),
+          foregroundDecoration: BoxDecoration(
+            border: Border.all(width: 2, color: n.ink),
+          ),
           child: Stack(
             children: [
               AnimatedAlign(
@@ -60,14 +62,18 @@ class _Selector extends ConsumerState<ThemeSelector> {
                 children: [
                   for (final carbon in [false, true])
                     Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => select(carbon),
-                        child: Center(
-                          child: InkText(
-                            carbon ? 'CARBON' : 'PAPER',
-                            size: 12,
-                            color: dark == carbon ? n.paper : n.ink,
+                      child: Semantics(
+                        selected: carbon == dark,
+                        button: true,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => select(carbon),
+                          child: Center(
+                            child: InkText(
+                              carbon ? 'CARBON' : 'PAPER',
+                              size: 12,
+                              color: dark == carbon ? n.paper : n.ink,
+                            ),
                           ),
                         ),
                       ),

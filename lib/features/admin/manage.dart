@@ -66,9 +66,10 @@ class _Manage extends ConsumerState<Manage> {
     final path = manage(e);
     return Scaffold(
       body: Slip(
+        backInset: 14,
         minHeight: 756,
         children: [
-          SizedBox(height: 30, child: BackLink(() => back(context))),
+          BackLink(() => back(context), inset: 14),
           const Caption('ROBOTICS CLUB · LIVE'),
           gap(4),
           Row(

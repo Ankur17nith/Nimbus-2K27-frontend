@@ -16,7 +16,7 @@ class RankRow extends StatelessWidget {
   });
   final LeaderEntry entry;
   final int rank;
-  final double progress;
+  final Animation<double> progress;
   final bool club;
   @override
   Widget build(BuildContext context) => Semantics(
@@ -45,10 +45,13 @@ class RankRow extends StatelessWidget {
                     if (!club)
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: Container(
-                          width: 220 * entry.points / 560 * progress,
-                          height: 4,
-                          color: context.n.ink,
+                        child: AnimatedBuilder(
+                          animation: progress,
+                          builder: (_, _) => Container(
+                            width: 220 * entry.points / 560 * progress.value,
+                            height: 4,
+                            color: context.n.ink,
+                          ),
                         ),
                       ),
                   ],

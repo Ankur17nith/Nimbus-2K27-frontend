@@ -35,12 +35,17 @@ class Scanner extends StatelessWidget {
           Row(
             children: [
               space(12),
-              GestureDetector(
-                onTap: close,
-                child: Center(
-                  child: SizedBox.square(
-                    dimension: 44,
-                    child: Center(child: glyph(Mark.close, Palette.white)),
+              Semantics(
+                button: true,
+                label: 'Close scanner',
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: close,
+                  child: Center(
+                    child: SizedBox.square(
+                      dimension: 44,
+                      child: Center(child: glyph(Mark.close, Palette.white)),
+                    ),
                   ),
                 ),
               ),
@@ -118,20 +123,26 @@ class Scanner extends StatelessWidget {
                       height: 1.43,
                     ),
                     gap(26),
-                    GestureDetector(
-                      onTap: toggle,
-                      child: Container(
-                        width: 56,
-                        height: 56,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: torch ? Palette.white : null,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Palette.white, width: 2),
-                        ),
-                        child: glyph(
-                          Mark.torch,
-                          torch ? Palette.black : Palette.white,
+                    Semantics(
+                      button: true,
+                      label: 'Torch',
+                      toggled: torch,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: toggle,
+                        child: Container(
+                          width: 56,
+                          height: 56,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: torch ? Palette.white : null,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Palette.white, width: 2),
+                          ),
+                          child: glyph(
+                            Mark.torch,
+                            torch ? Palette.black : Palette.white,
+                          ),
                         ),
                       ),
                     ),

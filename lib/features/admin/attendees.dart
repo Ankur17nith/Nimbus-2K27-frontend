@@ -84,9 +84,10 @@ class _Attendees extends ConsumerState<Attendees> {
         .toList();
     final page = results.take(count);
     return Slip(
+      backInset: 10,
       minHeight: 756,
       children: [
-        SizedBox(height: 34, child: BackLink(() => back(context, manage(e)))),
+        BackLink(() => back(context, manage(e)), inset: 10),
         const InkText('ATTENDEES', size: 36),
         gap(4),
         Caption('${e.title} · ${records.length} checked in'),

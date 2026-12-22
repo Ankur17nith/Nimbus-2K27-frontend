@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:nimbus/core/motion/motion.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 
 class ShimmerController extends StatefulWidget {
@@ -17,7 +18,7 @@ class _Shimmer extends State<ShimmerController>
     with SingleTickerProviderStateMixin {
   late final controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 700),
+    duration: Motion.beat,
     value: widget.reverse ? 1 : 0,
   )..repeat(reverse: true);
   @override
@@ -27,7 +28,8 @@ class _Shimmer extends State<ShimmerController>
   }
 
   @override
-  Widget build(BuildContext context) => _Beat(controller, child: widget.child);
+  Widget build(BuildContext context) =>
+      RepaintBoundary(child: _Beat(controller, child: widget.child));
 }
 
 class _Beat extends InheritedNotifier<AnimationController> {

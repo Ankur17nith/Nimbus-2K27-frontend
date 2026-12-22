@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nimbus/app.dart';
+import 'package:nimbus/features/admin/code_screen.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
 import 'package:nimbus/router/app_router.dart';
 import 'package:nimbus/data/mock/campus.dart';
@@ -14,12 +15,17 @@ void main() {
   testWidgets('Desk, publishing, reports, search and ending an event', (
     tester,
   ) async {
+    addTearDown(tester.view.reset);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     SharedPreferences.setMockInitialValues({'signed': true});
     final prefs = await SharedPreferences.getInstance();
+    var now = DateTime.fromMillisecondsSinceEpoch(329000);
     final container = ProviderContainer(
-      overrides: [preferences.overrideWithValue(prefs)],
+      overrides: [
+        preferences.overrideWithValue(prefs),
+        displayClock.overrideWithValue(() => now),
+      ],
     );
     addTearDown(container.dispose);
     final router = container.read(routerProvider);
@@ -54,6 +60,15 @@ void main() {
     expect(find.text('Sample Workshop'), findsOneWidget);
     await tap('SHOW DYNAMIC QR');
     expect(find.text('REFRESHES IN'), findsOneWidget);
+    expect(find.text('0:01'), findsOneWidget);
+    now = now.add(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('NEW CODE IN A MOMENT'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('NEW CODE IN A MOMENT'), findsNothing);
+    expect(find.text('0:30'), findsOneWidget);
     await tap('SHOW ON PROJECTOR');
     expect(find.text('SCAN TO CHECK IN'), findsOneWidget);
     router.go('/admin/desk');

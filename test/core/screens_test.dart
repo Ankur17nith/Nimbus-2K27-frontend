@@ -12,6 +12,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadFonts);
   testWidgets('Student pages, errors and navigation', (tester) async {
+    addTearDown(tester.view.reset);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     SharedPreferences.setMockInitialValues({'signed': true});
