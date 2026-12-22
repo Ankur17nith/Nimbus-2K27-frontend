@@ -242,7 +242,11 @@ class _Events extends ConsumerState<Events> {
           InkText(
             variant == 'after' || data.confirmed.isNotEmpty
                 ? 'EARNED TODAY ....... +20 PTS'
-                : 'SUBTOTAL ....... +${items.length > 5 ? 70 : 30} PTS',
+                : 'SUBTOTAL ....... +${variant == 'pending'
+                      ? 10
+                      : items.length > 5
+                      ? 70
+                      : 30} PTS',
             size: 12,
           ),
         ],
@@ -254,42 +258,52 @@ class _Events extends ConsumerState<Events> {
 class EventSkeleton extends StatelessWidget {
   const EventSkeleton({super.key});
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => Stack(
     children: [
-      gap(38),
-      for (int i = 0; i < 5; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Skeleton(width: 52, height: 12),
-              space(12),
-              const ClipOval(child: Skeleton(width: 16, height: 16)),
-              space(24),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Skeleton(width: i.isEven ? 190 : 150),
-                    gap(6),
-                    const Skeleton(width: 140, height: 11, alt: true),
-                    if (i == 1) ...[
-                      gap(12),
-                      const Skeleton(height: 40, alt: true),
-                    ],
-                    gap(24),
-                    const DashedDivider(),
-                  ],
-                ),
+      const Positioned(
+        left: 70,
+        top: 46,
+        height: 336,
+        child: Skeleton(width: 4, height: 336),
+      ),
+      Column(
+        children: [
+          gap(38),
+          for (int i = 0; i < 5; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Skeleton(width: 52, height: 12),
+                  space(12),
+                  const ClipOval(child: Skeleton(width: 16, height: 16)),
+                  space(24),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Skeleton(width: i.isEven ? 190 : 150),
+                        gap(6),
+                        const Skeleton(width: 140, height: 11, alt: true),
+                        if (i == 1) ...[
+                          gap(12),
+                          const Skeleton(height: 40, alt: true),
+                        ],
+                        gap(24),
+                        const DashedDivider(),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
+          gap(72),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Caption('LOADING EVENTS .', bold: true),
           ),
-        ),
-      gap(72),
-      const Align(
-        alignment: Alignment.centerLeft,
-        child: Caption('LOADING EVENTS .', bold: true),
+        ],
       ),
     ],
   );
