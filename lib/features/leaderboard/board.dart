@@ -1,3 +1,4 @@
+import 'package:nimbus/data/app_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nimbus/data/mock/campus.dart';
 import 'package:nimbus/data/mock/network.dart';
@@ -87,8 +88,8 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final n = context.n;
     final entries = showClubs
-        ? [for (final name in clubs) (name: name, points: 0)]
-        : ref.watch(campusProvider).ranking;
+        ? ref.watch(appDataProvider).clubs
+        : ref.watch(appDataProvider).ranking;
     final pinned = !loading && !(showClubs && widget.variant == 'empty');
     return Slip(
       header: [
@@ -307,7 +308,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
   }
 
   Widget ownRow() {
-    final user = ref.watch(campusProvider).student;
+    final user = ref.watch(appDataProvider).student;
     return Stack(
       clipBehavior: Clip.none,
       children: [
