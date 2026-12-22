@@ -316,7 +316,7 @@ class BackLink extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.only(top: inset),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               glyph(Mark.back, context.n.ink, 20),
               const InkText('BACK'),
