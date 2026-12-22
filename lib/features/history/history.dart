@@ -1,3 +1,5 @@
+import 'package:nimbus/data/repositories/providers.dart';
+import 'package:nimbus/data/app_data.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nimbus/data/mock/campus.dart';
 import 'package:nimbus/data/models/models.dart';
@@ -32,7 +34,7 @@ class _History extends ConsumerState<History> {
   Future<void> load() async {
     final data = ref.read(campusProvider);
     try {
-      items = await data.history();
+      items = await ref.read(attendanceRepositoryProvider).history();
       offline = data.network.offline;
     } on StateError {
       offline = true;
@@ -54,7 +56,7 @@ class _History extends ConsumerState<History> {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
-    final user = ref.watch(campusProvider).student;
+    final user = ref.watch(appDataProvider).student;
     final name = const ['DECEMBER', 'NOVEMBER', 'OCTOBER', 'SEPTEMBER'][month];
     final empty = widget.variant == 'empty';
     final rows = month == 0 ? items : olderHistory(month);
