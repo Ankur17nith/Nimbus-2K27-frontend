@@ -14,7 +14,7 @@ import 'components_test.dart' show loadFonts;
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadFonts);
-  testWidgets('Desk, publishing, reports, search and ending an event', (
+  testWidgets('Desk, publishing, attendees, search and ending an event', (
     tester,
   ) async {
     addTearDown(tester.view.reset);
@@ -44,7 +44,7 @@ void main() {
     container.read(isAdminProvider.notifier).set(true);
     router.go('/admin/desk');
     await tester.pumpAndSettle();
-    expect(find.text('DESK'), findsOneWidget);
+    expect(find.text('DESK'), findsNWidgets(2));
     Future<void> tap(String label) async {
       final text = find.text(label).last;
       await tester.ensureVisible(text);
@@ -89,7 +89,10 @@ void main() {
     expect(find.text('SCAN TO CHECK IN'), findsOneWidget);
     router.go('/admin/desk');
     await tester.pumpAndSettle();
-    await tap('REPORTS');
+    expect(find.text('REPORTS'), findsNothing);
+    router.go('/admin/events/showcase');
+    await tester.pumpAndSettle();
+    await tap('VIEW ALL 62 ATTENDEES  ›');
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     await tap('LOAD NEXT 20');
@@ -118,7 +121,7 @@ void main() {
     await tester.pumpAndSettle();
     await tap('KEEP EVENT');
     await tester.pumpAndSettle();
-    expect(find.text('DESK'), findsOneWidget);
+    expect(find.text('DESK'), findsNWidgets(2));
     router.go('/admin/events/hack?state=cancel');
     await tester.pumpAndSettle();
     await tap('CANCEL EVENT');
