@@ -275,8 +275,17 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
               fetching ? null : next,
               height: 44,
             )
-          else
+          else ...[
             ownRow(),
+            if (widget.variant.isEmpty && !expanded) ...[
+              gap(16),
+              SecondaryButton(
+                fetching ? 'LOADING NEXT 10 ...' : 'SHOW NEXT 10',
+                fetching ? null : next,
+                height: 44,
+              ),
+            ],
+          ],
         ],
       ],
     );

@@ -207,7 +207,10 @@ class _History extends ConsumerState<History> {
               gap(8),
             ],
             gap(16),
-            if ((widget.variant == 'more' || fetching) && month < 3)
+            if ((widget.variant.isEmpty ||
+                    widget.variant == 'more' ||
+                    fetching) &&
+                month < 3)
               SecondaryButton(
                 fetching ? 'LOADING …' : 'LOAD OLDER EVENTS',
                 fetching ? null : older,
