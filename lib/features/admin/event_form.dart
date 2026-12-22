@@ -141,7 +141,7 @@ class _EventForm extends ConsumerState<EventForm> {
     pickerIcon: i == 2
         ? glyph(Mark.calendar, context.n.ink, 17)
         : i == 3
-        ? Icon(Icons.schedule_outlined, size: 18, color: context.n.ink)
+        ? glyph(Mark.clock, context.n.ink, 17)
         : null,
     options: {for (final e in schedule) e.venue}.toList(),
   );
@@ -160,16 +160,12 @@ class _EventForm extends ConsumerState<EventForm> {
         gap(8),
         field(1),
         gap(8),
-        Row(
-          children: [
-            Expanded(child: field(2)),
-            space(10),
-            Expanded(child: field(3)),
-          ],
-        ),
+        field(2),
+        gap(8),
+        field(3),
         gap(8),
         LeaderLine('POINTS PER CHECK-IN', '+10 FIXED', context.n.accent, 12),
-        gap(56),
+        gap(36),
         PrimaryButton('PUBLISH EVENT', () => save(false), height: 48),
         gap(10),
         SecondaryButton('SAVE DRAFT', () => save(true), height: 48),
