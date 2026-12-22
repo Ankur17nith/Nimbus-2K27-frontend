@@ -252,33 +252,26 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
     final entries = showClubs
         ? [for (final name in clubs) (name: name, points: 0)]
         : ref.watch(campusProvider).ranking;
+    final visible = showClubs || expanded
+        ? entries.length
+        : entries.length.clamp(0, more ? 11 : 8);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        RepaintBoundary(
-          child: AnimatedBuilder(
-            animation: progress,
-            builder: (_, _) =>
-                Podium(entries, clubs: isClub, progress: progress.value),
+        if (entries.isNotEmpty)
+          RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: progress,
+              builder: (_, _) =>
+                  Podium(entries, clubs: isClub, progress: progress.value),
+            ),
           ),
-        ),
         gap(14),
-        for (
-          int i = 3;
-          i <
-              (showClubs
-                  ? entries.length
-                  : expanded
-                  ? entries.length
-                  : more
-                  ? 11
-                  : 8);
-          i++
-        )
+        for (int i = 3; i < visible; i++)
           RankRow(entries[i], i + 1, progress, club: showClubs),
         if (!showClubs) ...[
           gap(22),
-          if (more)
+          if (more && entries.length > visible)
             SecondaryButton(
               fetching ? 'LOADING NEXT 10 ...' : 'SHOW NEXT 10',
               fetching ? null : next,
@@ -286,7 +279,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
             )
           else ...[
             ownRow(),
-            if (widget.variant.isEmpty && !expanded) ...[
+            if (widget.variant.isEmpty && entries.length > visible) ...[
               gap(16),
               SecondaryButton(
                 fetching ? 'LOADING NEXT 10 ...' : 'SHOW NEXT 10',
@@ -317,7 +310,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
               InkText(user.name, size: 16),
               gap(6),
               InkText(
-                widget.variant == 'unranked'
+                widget.variant == 'unranked' || user.rank <= 0
                     ? 'NOT RANKED YET'
                     : '#${user.rank} · ${user.points} PTS${switch (widget.variant) {
                         'club' => ' · DRONE CLUB',
@@ -328,7 +321,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
               ),
               gap(5),
               Caption(
-                widget.variant == 'unranked'
+                widget.variant == 'unranked' || user.rank <= 0
                     ? 'Attend your first event to join the board.'
                     : widget.variant == 'solo'
                     ? '5 pts to #11 · JOIN A CLUB ›'

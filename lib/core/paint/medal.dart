@@ -34,6 +34,9 @@ class Medal extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
+    if (height <= 0) {
+      return const SizedBox.shrink();
+    }
     final m = metals[rank - 1];
     return LayoutBuilder(
       builder: (context, bounds) {

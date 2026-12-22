@@ -24,7 +24,11 @@ class Podium extends StatelessWidget {
       children: [
         for (final rank in [2, 1, 3]) ...[
           if (rank != 2) space(7),
-          Expanded(child: PodiumBar(entries[rank - 1], rank, progress, clubs)),
+          Expanded(
+            child: rank <= entries.length
+                ? PodiumBar(entries[rank - 1], rank, progress, clubs)
+                : const SizedBox.shrink(),
+          ),
         ],
       ],
     ),
@@ -47,7 +51,7 @@ class PodiumBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final height = clubs
         ? const [104.0, 80.0, 58.0][rank - 1]
-        : (entry.points * 96 / 560).roundToDouble();
+        : (entry.points * 96 / 560).clamp(1, 96).roundToDouble();
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

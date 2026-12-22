@@ -14,7 +14,7 @@ The look is a **thermal-receipt / paper-slip** aesthetic, set entirely in **Cour
 
 | What | Where |
 |---|---|
-| Visual design, every screen, every state | Figma file `KsmQBVrtsRocn7JnLFsaLg` ("final design"), page "Page 1" |
+| Visual design, every screen, every state | [final design · Page 1](https://www.figma.com/design/KsmQBVrtsRocn7JnLFsaLg/final-design?node-id=0-1) |
 | What to build, in what order, how | `docs/BUILD_GUIDE.md` (start here) |
 | Task list with checkboxes | `docs/06_TASKS.md` |
 
@@ -51,3 +51,31 @@ flutter run
 flutter analyze
 flutter test
 ```
+
+## Preview the flows
+
+Long-press a blank area in a debug build to open the state gallery. It lists
+88 screen states by Figma node number. Switch CARBON on or off, choose a network
+condition or scan result, then select a state. To start on the admin Desk,
+enable **Club admin** and tap **Open app**. The Profile theme selector saves
+your preference across launches.
+
+For a camera-free check-in, open **QR scanner** from the gallery and tap its
+viewfinder. The normal **MARK ATTENDANCE** flow uses the phone camera.
+To try that flow with two phones, show the same live event's QR on the
+admin phone and scan it on the student phone with both clocks in sync.
+Each installation keeps its own mock data. Google sign-in and CSV export
+simulate the UI only.
+
+## Screen captures
+
+The Flutter widget tests capture these views at 390 × 844 using Courier Prime.
+See [all Paper captures](test/goldens/paper) and [all Carbon captures](test/goldens/carbon).
+
+| Events | Students | Profile |
+| --- | --- | --- |
+| ![Events in Paper](test/goldens/paper/events.png) | ![Students in Carbon](test/goldens/carbon/students.png) | ![Profile in Paper](test/goldens/paper/profile.png) |
+
+| Club Desk | Live event | Attendees |
+| --- | --- | --- |
+| ![Desk in Carbon](test/goldens/carbon/desk.png) | ![Live event in Paper](test/goldens/paper/manage.png) | ![Attendees in Carbon](test/goldens/carbon/attendees.png) |
