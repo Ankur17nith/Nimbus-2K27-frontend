@@ -62,7 +62,7 @@ class Barcode extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size(width, height),
-    painter: _Barcode(color ?? context.n.ink.withValues(alpha: .45)),
+    painter: _Barcode(color ?? context.n.ink.withValues(alpha: .6)),
   );
 }
 
