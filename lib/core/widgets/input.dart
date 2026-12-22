@@ -13,6 +13,8 @@ class InputField extends StatefulWidget {
     this.focus = false,
     this.onChanged,
     this.hint,
+    this.picker,
+    this.pickerIcon,
   });
   final List<String> options;
   final String label;
@@ -20,6 +22,11 @@ class InputField extends StatefulWidget {
   final bool dropdown, focus;
   final ValueChanged<String>? onChanged;
   final String? hint;
+
+  /// When set, the field is read only. A tap or the trailing icon runs it, and
+  /// a non-null result replaces the text.
+  final Future<String?> Function()? picker;
+  final Widget? pickerIcon;
   @override
   State<InputField> createState() => _Input();
 }
@@ -50,6 +57,13 @@ class _Input extends State<InputField> {
     focus.unfocus();
   }
 
+  Future<void> pick() async {
+    final choice = await widget.picker!();
+    if (!mounted || choice == null) return;
+    widget.controller.text = choice;
+    widget.onChanged?.call(choice);
+  }
+
   @override
   void dispose() {
     focus.dispose();
@@ -77,7 +91,13 @@ class _Input extends State<InputField> {
             label: widget.label,
             child: TextField(
               onTapAlwaysCalled: true,
+              readOnly: widget.picker != null,
+              showCursor: widget.picker == null,
               onTap: () {
+                if (widget.picker != null) {
+                  pick();
+                  return;
+                }
                 if (focus.hasFocus) {
                   focus.unfocus();
                 }
@@ -103,6 +123,12 @@ class _Input extends State<InputField> {
                           quarterTurns: 1,
                           child: glyph(Mark.next, n.ink, 17),
                         ),
+                      )
+                    : widget.picker != null
+                    ? IconButton(
+                        tooltip: 'Choose ${widget.label.toLowerCase()}',
+                        onPressed: pick,
+                        icon: widget.pickerIcon ?? const SizedBox.shrink(),
                       )
                     : null,
               ),
