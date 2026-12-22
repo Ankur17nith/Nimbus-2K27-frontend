@@ -16,7 +16,10 @@ class Login extends ConsumerStatefulWidget {
 
 class _Login extends ConsumerState<Login> {
   late String state = widget.initial;
-  Future<void> login() async {
+  Future<void> login({bool admin = false}) async {
+    if (state.isEmpty || state == 'offline') {
+      ref.read(campusProvider).admin = admin;
+    }
     if (state == 'rejected') {
       setState(() => state = '');
       return;
@@ -60,5 +63,9 @@ class _Login extends ConsumerState<Login> {
   }
 
   @override
-  Widget build(BuildContext context) => SignIn(login: login, state: state);
+  Widget build(BuildContext context) => SignIn(
+    login: login,
+    state: state,
+    loginAsAdmin: () => login(admin: true),
+  );
 }
