@@ -14,12 +14,17 @@ class ReceiptTabs extends StatelessWidget {
   final int selected;
   final ValueChanged<int> select;
   final List<String> labels;
+
+  /// A bottom inset taller than this is a row of navigation buttons.
+  static const buttonsMin = 32.0;
   @override
   Widget build(BuildContext context) {
     final n = context.n;
-    // Phones with on-screen buttons or a gesture bar draw over the bottom of
-    // the app, so the strip grows by that inset and keeps its labels clear.
-    final inset = MediaQuery.viewPaddingOf(context).bottom;
+    // Only phones with on-screen back, home and menu buttons need room: the
+    // strip grows by that inset. A gesture bar (up to about 24 px) or none at
+    // all leaves the strip at its normal size.
+    final system = MediaQuery.viewPaddingOf(context).bottom;
+    final inset = system > buttonsMin ? system : 0.0;
     return Container(
       height: Spacing.tabs + inset,
       padding: EdgeInsets.only(bottom: inset),

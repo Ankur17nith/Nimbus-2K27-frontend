@@ -19,13 +19,20 @@ Future<Size> sizeWith(WidgetTester tester, EdgeInsets inset) async {
 }
 
 void main() {
-  testWidgets('The tab strip grows by the system navigation inset', (
+  testWidgets('Navigation buttons make the tab strip taller', (tester) async {
+    expect(
+      (await sizeWith(tester, const EdgeInsets.only(bottom: 48))).height,
+      Spacing.tabs + 48,
+    );
+  });
+
+  testWidgets('A gesture bar or no inset leaves the strip unchanged', (
     tester,
   ) async {
     expect((await sizeWith(tester, EdgeInsets.zero)).height, Spacing.tabs);
     expect(
-      (await sizeWith(tester, const EdgeInsets.only(bottom: 48))).height,
-      Spacing.tabs + 48,
+      (await sizeWith(tester, const EdgeInsets.only(bottom: 24))).height,
+      Spacing.tabs,
     );
   });
 }
