@@ -9,9 +9,11 @@ import 'package:nimbus/data/app_data.dart';
 import 'package:nimbus/data/repositories/providers.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
+import 'package:nimbus/features/admin/desk.dart';
 import 'package:nimbus/features/admin/event_time.dart';
 import 'package:nimbus/features/admin/shell.dart';
 import 'package:nimbus/core/paint/icons.dart';
+import 'package:nimbus/core/widgets/confirm.dart';
 import 'package:nimbus/core/widgets/input.dart';
 
 class EventForm extends ConsumerStatefulWidget {
@@ -40,7 +42,10 @@ class _EventForm extends ConsumerState<EventForm> {
     super.dispose();
   }
 
-  Future<void> save(bool draft) async {
+  /// The event being edited, or null for a new one.
+  Event? get edit => widget.edit;
+
+  Future<void> save(Status status) async {
     final strings = values.map((v) => v.text.trim()).toList();
     for (int i = 0; i < strings.length; i++) {
       if (strings[i].isEmpty) {
@@ -74,12 +79,62 @@ class _EventForm extends ConsumerState<EventForm> {
       day: strings[2],
       club: club,
       end: end,
-      status: draft ? Status.draft : Status.live,
+      description: edit?.description ?? '',
+      sessions: edit?.sessions ?? const [],
+      status: status,
     );
     await ref.read(adminRepositoryProvider).saveEvent(event);
     await ref.read(appDataProvider.notifier).refresh();
     if (!mounted) return;
-    context.go(draft ? '/admin/events' : '${manage(event)}/published');
+    if (status == Status.live) {
+      context.go('${manage(event)}/published');
+      return;
+    }
+    if (edit != null) snack('Changes saved.');
+    context.go('/admin/events');
+  }
+
+  Future<void> cancel(Event e) async {
+    final ok = await confirm(
+      context,
+      'CANCEL THIS\nEVENT?',
+      'It has not started. Students who saved it will see it as cancelled. This cannot be undone.',
+      'CANCEL EVENT',
+      'KEEP EVENT',
+      caption: 'CONFIRM · ${e.title.toUpperCase()}',
+    );
+    if (!ok || !mounted) return;
+    await ref.read(adminRepositoryProvider).closeEvent(e.id, cancel: true);
+    await ref.read(appDataProvider.notifier).refresh();
+    if (mounted) context.go('/admin/events?state=past');
+  }
+
+  List<Widget> actions() {
+    final e = edit;
+    if (e == null) {
+      return [
+        PrimaryButton('PUBLISH EVENT', () => save(Status.live), height: 48),
+        gap(10),
+        SecondaryButton('SAVE DRAFT', () => save(Status.draft), height: 48),
+      ];
+    }
+    if (e.status == Status.draft) {
+      return [
+        PrimaryButton('PUBLISH EVENT', () => save(Status.live), height: 48),
+        gap(10),
+        SecondaryButton('SAVE CHANGES', () => save(Status.draft), height: 48),
+      ];
+    }
+    return [
+      PrimaryButton('SAVE CHANGES', () => save(e.status), height: 48),
+      gap(10),
+      SecondaryButton(
+        'CANCEL EVENT',
+        () => cancel(e),
+        height: 48,
+        color: context.n.danger,
+      ),
+    ];
   }
 
   void snack(String text) =>
@@ -152,9 +207,22 @@ class _EventForm extends ConsumerState<EventForm> {
       minHeight: 560,
       children: [
         BackLink(() => back(context), inset: 10),
-        const InkText('NEW EVENT', size: 36),
+        InkText(edit == null ? 'NEW EVENT' : 'EDIT EVENT', size: 36),
         gap(4),
-        const Caption('$club · it goes live when you publish'),
+        Row(
+          children: [
+            Expanded(
+              child: Caption(
+                edit == null
+                    ? '$club · it goes live when you publish'
+                    : edit!.status == Status.draft
+                    ? '$club · not published yet'
+                    : '$club · students can see it',
+              ),
+            ),
+            if (edit != null) EventStatus(edit!),
+          ],
+        ),
         gap(12),
         field(0),
         gap(8),
@@ -166,9 +234,7 @@ class _EventForm extends ConsumerState<EventForm> {
         gap(8),
         LeaderLine('POINTS PER CHECK-IN', '+10 FIXED', context.n.accent, 12),
         gap(36),
-        PrimaryButton('PUBLISH EVENT', () => save(false), height: 48),
-        gap(10),
-        SecondaryButton('SAVE DRAFT', () => save(true), height: 48),
+        ...actions(),
       ],
     ),
   );

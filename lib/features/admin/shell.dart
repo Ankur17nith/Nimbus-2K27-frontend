@@ -1,40 +1,28 @@
-import 'package:nimbus/data/app_data.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
 import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/core/widgets/tabs.dart';
 
-class AdminShell extends ConsumerWidget {
-  const AdminShell(this.index, this.child, {super.key});
+class AdminShell extends StatelessWidget {
+  const AdminShell(this.index, this.child, {super.key, this.resize = true});
   final int index;
   final Widget child;
+  final bool resize;
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+  Widget build(BuildContext context) => Scaffold(
+    resizeToAvoidBottomInset: resize,
     body: child,
-    bottomNavigationBar: ReceiptTabs(index, (tab) {
-      final current =
-          ref
-              .read(appDataProvider)
-              .managed
-              .where((e) => e.status == Status.live)
-              .firstOrNull ??
-          live;
-      context.go(
-        [
-          GoRouterState.of(context).uri.path == '/admin/desk'
-              ? '/admin/events'
-              : '/admin/desk',
-          '${manage(current)}/attendees?reports=1',
-          '/admin/profile',
-        ][tab],
-      );
-    }, labels: const ['EVENTS', 'REPORTS', 'PROFILE']),
+    bottomNavigationBar: ReceiptTabs(
+      index,
+      (tab) => context.go(
+        const ['/admin/events', '/admin/desk', '/admin/profile'][tab],
+      ),
+      labels: const ['EVENTS', 'DESK', 'PROFILE'],
+    ),
   );
 }
 
@@ -70,6 +58,7 @@ void back(BuildContext context, [String fallback = '/admin/desk']) {
 }
 
 String manage(Event e) => '/admin/events/${e.id}';
+String editor(Event e) => '${manage(e)}/edit';
 
 class Meter extends StatelessWidget {
   const Meter(this.progress, {super.key, this.height = 10, this.color});

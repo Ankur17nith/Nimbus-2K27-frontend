@@ -116,7 +116,7 @@ Admin app:
 | Desk / Events (all) | `+ NEW EVENT` | New event |
 | Desk | `SHOW QR` | Dynamic QR |
 | Desk | `END EVENT` | End event · confirm |
-| Admin tab bar | middle (REPORTS) | Attendees (loading → list) |
+| Admin tab bar | EVENTS / DESK / PROFILE | Admin events / Desk / Profile |
 | Admin tab bar | PROFILE | student Profile |
 | Events (past) | `LOAD MORE` | Events loading |
 | New event | each input | focus state of that input (typing frames), tapping the focused field returns to idle |

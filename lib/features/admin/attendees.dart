@@ -11,6 +11,7 @@ import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/admin/shell.dart';
 import 'package:nimbus/core/widgets/input.dart';
 import 'package:nimbus/core/widgets/avatar.dart';
+import 'package:nimbus/core/widgets/notice.dart';
 
 class Attendees extends ConsumerStatefulWidget {
   const Attendees(this.event, this.variant, {super.key});
@@ -63,6 +64,13 @@ class _Attendees extends ConsumerState<Attendees> {
     ).showSnackBar(const SnackBar(content: Text('CSV preview ready')));
   }
 
+  void askFeedback(Event e) => notice(
+    context,
+    'FEEDBACK\nFORM SENT.',
+    'Everyone who checked in to ${e.title} gets the feedback form.',
+    stamp: 'SENT',
+  );
+
   Future<void> more() async {
     setState(() => fetching = true);
     await Future<void>.delayed(const Duration(milliseconds: 1200));
@@ -86,7 +94,7 @@ class _Attendees extends ConsumerState<Attendees> {
     return Slip(
       backInset: 10,
       minHeight: 756,
-      children: [
+      header: [
         BackLink(() => back(context, manage(e)), inset: 10),
         const InkText('ATTENDEES', size: 36),
         gap(4),
@@ -98,7 +106,35 @@ class _Attendees extends ConsumerState<Attendees> {
           hint: 'Search name or roll no.',
           onChanged: (_) => setState(() => count = 7),
         ),
-        gap(12),
+        gap(6),
+      ],
+      // Only the list scrolls. The buttons keep their place.
+      bottom: [
+        if (!loading && records.isNotEmpty) ...[
+          gap(10),
+          Caption('Showing ${page.length} of ${results.length}'),
+          gap(8),
+          if (page.length < results.length) ...[
+            SecondaryButton(
+              fetching ? 'LOADING NEXT 20 ...' : 'LOAD NEXT 20',
+              fetching ? null : more,
+              height: 44,
+            ),
+            gap(10),
+          ],
+          PrimaryButton('ASK FOR FEEDBACK', () => askFeedback(e), height: 44),
+          gap(10),
+          SecondaryButton(
+            exporting ? 'EXPORTING ...' : 'EXPORT CSV',
+            exporting ? null : export,
+            height: 44,
+            color: n.ink,
+          ),
+          gap(6),
+        ],
+      ],
+      children: [
+        gap(6),
         if (loading)
           ShimmerController(
             reverse: widget.variant == 'loading2',
@@ -169,22 +205,6 @@ class _Attendees extends ConsumerState<Attendees> {
             ),
             const DashedDivider(),
           ],
-          gap(12),
-          Caption('Showing ${page.length} of ${results.length}'),
-          gap(8),
-          if (page.length < results.length)
-            SecondaryButton(
-              fetching ? 'LOADING NEXT 20 ...' : 'LOAD NEXT 20',
-              fetching ? null : more,
-              height: 44,
-            ),
-          gap(58),
-          SecondaryButton(
-            exporting ? 'EXPORTING ...' : 'EXPORT CSV',
-            exporting ? null : export,
-            height: 44,
-            color: n.ink,
-          ),
         ],
       ],
     );

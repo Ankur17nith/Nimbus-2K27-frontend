@@ -34,6 +34,10 @@ abstract interface class AdminRepository {
   /// status publishes it.
   Future<Event> saveEvent(Event event);
 
+  /// Moves the time check-in closes for a live event to [end], such as
+  /// `1:00 PM`.
+  Future<Event> extendEvent(String id, String end);
+
   /// Ends a live event or cancels one that has not started.
   Future<Event> closeEvent(String id, {required bool cancel});
 }

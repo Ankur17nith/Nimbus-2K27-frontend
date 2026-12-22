@@ -50,7 +50,13 @@ const schedule = [
         'Take the quad up solo for the first time. Bring goggles; batteries on us.',
     end: '3:30 PM',
   ),
-  Event('circuit', 'Circuit Design Contest', '4:30 PM', 'EC Block Hall 1'),
+  Event(
+    'circuit',
+    'Circuit Design Contest',
+    '4:30 PM',
+    'EC Block Hall 1',
+    end: '6:00 PM',
+  ),
   Event('walk', 'Photography Walk', '5:15 PM', 'Main Gate'),
   Event('mic', 'Open Mic Night', '6:00 PM', 'Student Activity Centre'),
   Event('quiz', 'Quiz Finals', '7:00 PM', 'Seminar Hall'),
@@ -143,13 +149,21 @@ List<Attendance> olderHistory(int offset) {
 }
 
 const planned = [
-  Event('solder', 'Soldering Night', '7:00 PM', 'EC Lab 3', day: 'Mon 22 Dec'),
+  Event(
+    'solder',
+    'Soldering Night',
+    '7:00 PM',
+    'EC Lab 3',
+    day: 'Mon 22 Dec',
+    end: '9:00 PM',
+  ),
   Event(
     'alumni',
     'Alumni Robotics Talk',
     '4:00 PM',
     'Seminar Hall',
     day: 'Wed 24 Dec',
+    end: '5:30 PM',
     status: Status.draft,
   ),
 ];

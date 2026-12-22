@@ -82,11 +82,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       screen('/history', (s) => History(variant(s)), from: const Offset(1, 0)),
       screen('/profile', (s) => TabShell(2, Profile(variant: variant(s)))),
       screen('/admin/profile', (_) => const AdminShell(2, Profile())),
-      screen('/admin/desk', (_) => const AdminShell(0, Desk())),
+      screen('/admin/desk', (_) => const AdminShell(1, Desk())),
       screen('/admin/events', (s) => AdminShell(0, AdminEvents(variant(s)))),
       screen(
         '/admin/events/new',
-        (s) => EventForm(variant(s), edit: s.extra as Event?),
+        (s) => EventForm(variant(s)),
+        from: const Offset(1, 0),
+      ),
+      screen(
+        '/admin/events/:id/edit',
+        (s) =>
+            EventForm(variant(s), edit: eventOf(ref, s.pathParameters['id']!)),
         from: const Offset(1, 0),
       ),
       screen(
@@ -111,17 +117,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       screen(
         '/admin/events/:id/attendees',
-        (s) => s.uri.queryParameters.containsKey('reports')
-            ? AdminShell(
-                1,
-                Attendees(eventOf(ref, s.pathParameters['id']!), variant(s)),
-              )
-            : Scaffold(
-                body: Attendees(
-                  eventOf(ref, s.pathParameters['id']!),
-                  variant(s),
-                ),
-              ),
+        (s) => AdminShell(
+          0,
+          Attendees(eventOf(ref, s.pathParameters['id']!), variant(s)),
+          // The keyboard covers the buttons instead of squeezing the list.
+          resize: false,
+        ),
       ),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),
@@ -178,10 +179,16 @@ class _TabShell extends State<TabShell> {
   );
 }
 
-/// The `?state=` switch shows Figma states for review. A release build
-/// ignores it so a link cannot open a fake state.
+/// The `?state=` values the app itself navigates with.
+const appStates = {'end', 'past', 'projector', 'pending', 'offline'};
+
+/// The `?state=` switch also shows Figma states for review. A release build
+/// keeps only [appStates], so a link cannot open a review state.
 String variant(GoRouterState state) =>
-    kReleaseMode ? '' : state.uri.queryParameters['state'] ?? '';
+    stateFor(state.uri.queryParameters['state'], release: kReleaseMode);
+
+String stateFor(String? value, {required bool release}) =>
+    value == null || release && !appStates.contains(value) ? '' : value;
 
 class EventPage extends StatefulWidget {
   const EventPage(this.event, this.state, {super.key});
