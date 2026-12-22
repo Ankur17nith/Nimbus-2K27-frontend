@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nimbus/core/motion/shimmer.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
+import 'package:nimbus/core/widgets/ui.dart' show Slip;
 import 'package:nimbus/features/leaderboard/board.dart';
 import 'package:nimbus/features/leaderboard/podium.dart';
 import 'components_test.dart' show loadFonts;
@@ -24,7 +25,8 @@ void main() {
         ),
       ),
     );
-    double progress() => tester.widget<Podium>(find.byType(Podium)).progress;
+    double progress() =>
+        tester.widget<Podium>(find.byType(Podium)).progress.value;
     for (final clubs in [false, true]) {
       if (clubs) {
         await tester.tap(find.text('CLUBS'));
@@ -32,11 +34,13 @@ void main() {
       }
       await tester.pump(const Duration(milliseconds: 249));
       expect(progress(), 0);
+      final podium = tester.widget<Podium>(find.byType(Podium));
       await tester.pump(const Duration(milliseconds: 1));
       await tester.pump(const Duration(milliseconds: 450));
       expect(progress(), closeTo(Curves.easeOut.transform(.5), .001));
       await tester.pump(const Duration(milliseconds: 450));
       expect(progress(), 1);
+      expect(tester.widget<Podium>(find.byType(Podium)), same(podium));
       expect(tester.widget<Podium>(find.byType(Podium)).clubs, clubs);
     }
   });
@@ -49,21 +53,61 @@ void main() {
         home: const Scaffold(body: ShimmerController(child: Skeleton())),
       ),
     );
-    Color? fill() => tester
-        .widget<Container>(
-          find.descendant(
-            of: find.byType(Skeleton),
-            matching: find.byType(Container),
-          ),
-        )
-        .color;
+    final skeleton = find.byType(Skeleton);
+    final box = find.descendant(
+      of: skeleton,
+      matching: find.byType(CustomPaint),
+    );
+    final initial = tester.widget<CustomPaint>(box);
+    void checkFill(Color color) {
+      expect(tester.widget<CustomPaint>(box), same(initial));
+      expect(box, paints..rect(color: color));
+    }
+
     final stock = tester.element(find.byType(Skeleton)).n;
-    expect(fill(), stock.skeleton);
+    checkFill(stock.skeleton);
     await tester.pump(const Duration(milliseconds: 350));
-    expect(fill(), Color.lerp(stock.skeleton, stock.alt, .5));
+    checkFill(Color.lerp(stock.skeleton, stock.alt, .5)!);
     await tester.pump(const Duration(milliseconds: 350));
-    expect(fill(), stock.alt);
+    checkFill(stock.alt);
     await tester.pump(const Duration(milliseconds: 700));
-    expect(fill(), stock.skeleton);
+    checkFill(stock.skeleton);
   });
+
+  testWidgets('Scrolling retains the printed receipt', (tester) async {
+    final probe = _PaintProbe();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NimbusTheme.build(false),
+        home: Scaffold(
+          body: Slip(
+            children: [
+              CustomPaint(painter: probe, size: const Size(300, 1500)),
+            ],
+          ),
+        ),
+      ),
+    );
+    final start = probe.calls;
+    expect(start, greaterThan(0));
+    await tester.drag(
+      find.byType(SingleChildScrollView),
+      const Offset(0, -250),
+    );
+    await tester.pumpAndSettle();
+    final list = tester.state<ScrollableState>(find.byType(Scrollable));
+    expect(list.position.pixels, greaterThan(0));
+    expect(probe.calls, start);
+  });
+}
+
+class _PaintProbe extends CustomPainter {
+  int calls = 0;
+  @override
+  void paint(Canvas canvas, Size size) {
+    calls++;
+  }
+
+  @override
+  bool shouldRepaint(_PaintProbe old) => false;
 }

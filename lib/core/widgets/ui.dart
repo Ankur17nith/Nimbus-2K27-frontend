@@ -101,39 +101,44 @@ class Slip extends StatelessWidget {
   final bool square;
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsets.fromLTRB(
-      11,
-      MediaQuery.paddingOf(context).top.clamp(44, 100),
-      11,
-      130,
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AnimatedSlide(
-          duration: Motion.print,
-          curve: const Cubic(.18, .82, .24, 1),
-          offset: printed == false ? const Offset(0, -1.2) : Offset.zero,
-          child: ReceiptPaper(
-            jaggedTop: !square,
-            jaggedBottom: !square,
-            child: Container(
-              constraints: BoxConstraints(minHeight: minHeight),
-              padding: EdgeInsets.fromLTRB(
-                21,
-                18 - backInset,
-                21,
-                minHeight == 722 || minHeight == 698 ? 8 : 16,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
+    // Scroll the printed content as one layer, including its paper margins.
+    child: RepaintBoundary(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          11,
+          MediaQuery.paddingOf(context).top.clamp(44, 100),
+          11,
+          130,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AnimatedSlide(
+              duration: Motion.print,
+              curve: const Cubic(.18, .82, .24, 1),
+              offset: printed == false ? const Offset(0, -1.2) : Offset.zero,
+              child: ReceiptPaper(
+                jaggedTop: !square,
+                jaggedBottom: !square,
+                child: Container(
+                  constraints: BoxConstraints(minHeight: minHeight),
+                  padding: EdgeInsets.fromLTRB(
+                    21,
+                    18 - backInset,
+                    21,
+                    minHeight == 722 || minHeight == 698 ? 8 : 16,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: children,
+                  ),
+                ),
               ),
             ),
-          ),
+            ...footer,
+          ],
         ),
-        ...footer,
-      ],
+      ),
     ),
   );
 }

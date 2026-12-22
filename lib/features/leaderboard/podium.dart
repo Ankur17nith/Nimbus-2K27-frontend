@@ -10,12 +10,12 @@ class Podium extends StatelessWidget {
   const Podium(
     this.entries, {
     super.key,
-    this.progress = 1,
+    required this.progress,
     this.clubs = false,
   });
   final List<LeaderEntry> entries;
   final bool clubs;
-  final double progress;
+  final Animation<double> progress;
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 150,
@@ -45,7 +45,7 @@ class PodiumBar extends StatelessWidget {
   });
   final LeaderEntry entry;
   final int rank;
-  final double progress;
+  final Animation<double> progress;
   final bool clubs;
   @override
   Widget build(BuildContext context) {
@@ -55,7 +55,7 @@ class PodiumBar extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Opacity(
+        FadeTransition(
           opacity: progress,
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -79,12 +79,10 @@ class PodiumBar extends StatelessWidget {
             ),
           ),
         ),
-        ClipRect(
-          child: Align(
-            heightFactor: progress,
-            alignment: Alignment.topCenter,
-            child: Medal(rank, height),
-          ),
+        SizeTransition(
+          sizeFactor: progress,
+          axisAlignment: -1,
+          child: Medal(rank, height),
         ),
       ],
     );

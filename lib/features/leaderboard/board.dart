@@ -248,7 +248,6 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
         ],
       );
     }
-    final isClub = showClubs;
     final entries = showClubs
         ? [for (final name in clubs) (name: name, points: 0)]
         : ref.watch(campusProvider).ranking;
@@ -260,11 +259,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
       children: [
         if (entries.isNotEmpty)
           RepaintBoundary(
-            child: AnimatedBuilder(
-              animation: progress,
-              builder: (_, _) =>
-                  Podium(entries, clubs: isClub, progress: progress.value),
-            ),
+            child: Podium(entries, clubs: showClubs, progress: progress),
           ),
         gap(14),
         for (int i = 3; i < visible; i++)
