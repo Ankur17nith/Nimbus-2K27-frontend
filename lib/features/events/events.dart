@@ -220,13 +220,20 @@ class _Events extends ConsumerState<Events> {
           items.indexOf(event),
           dual: variant == 'two',
           last: event == items.last,
-          checked: data.confirmed.contains(event.id) || variant == 'after',
-          pending: data.pending.contains(event.id) || variant == 'pending',
+          checked:
+              data.confirmed.contains(event.id) ||
+              variant == 'after' && event.id == live.id,
+          pending:
+              data.pending.contains(event.id) ||
+              variant == 'pending' && event.id == live.id,
           open: () => context.push(
             '/events/${Uri.encodeComponent(event.id)}',
             extra: event,
           ),
-          scan: () => context.push('/scan?id=${event.id}'),
+          scan: () {
+            data.simulation = variant == 'two' ? event : null;
+            context.push('/scan?id=${event.id}');
+          },
         ),
       const DashedDivider(solid: true),
       gap(14),

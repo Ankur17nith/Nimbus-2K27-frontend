@@ -1,3 +1,4 @@
+import 'package:nimbus/core/paint/icons.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
@@ -104,7 +105,10 @@ class _Input extends State<InputField> {
                   ? IconButton(
                       tooltip: 'Select ${widget.label.toLowerCase()}',
                       onPressed: widget.options.isEmpty ? null : choose,
-                      icon: const Icon(Icons.keyboard_arrow_down, size: 18),
+                      icon: RotatedBox(
+                        quarterTurns: 1,
+                        child: glyph(Mark.next, n.ink, 17),
+                      ),
                     )
                   : null,
             ),

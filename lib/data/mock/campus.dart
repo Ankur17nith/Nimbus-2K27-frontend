@@ -19,12 +19,58 @@ class Campus
         AttendanceRepository,
         AdminRepository {
   final codes = const DisplayCodes();
+
+  // The supplied profile snapshot already includes the showcase receipt.
+  Iterable<Event> get additions =>
+      confirmed.where((id) => id != live.id).map(event);
+  List<Attendance> get receipts => [
+    for (final e in additions.toList().reversed)
+      (name: e.title, day: e.day.toUpperCase(), time: clock, venue: e.venue),
+    ...historyItems,
+  ];
+  User get student {
+    final attended = user.attended + additions.length;
+    final points = attended * 10;
+    final rank =
+        1 +
+        students.where((s) => s.name != user.name && s.points > points).length;
+    return (
+      name: user.name,
+      roll: user.roll,
+      course: user.course,
+      points: points,
+      rank: rank,
+      attended: attended,
+      clubs: user.clubs,
+    );
+  }
+
+  List<Event> get todayEvents {
+    final upcoming = managed.where(
+      (e) => e.day == today && e.status == Status.live,
+    );
+    return [
+      schedule.first,
+      ...upcoming,
+      for (final e in schedule.skip(2).take(3))
+        if (!upcoming.any((item) => item.id == e.id) &&
+            event(e.id).status != Status.cancelled)
+          e,
+    ];
+  }
+
+  Event? simulation;
+
   @override
   Future<Checkin> scan(String id, String payload) async {
     final now = DateTime.now();
     if (network.mode == NetworkMode.failing) return Checkin.network;
     if (confirmed.contains(id) || pending.contains(id)) {
       return Checkin.already;
+    }
+    if (outcome == Checkin.queued) {
+      pending.add(id);
+      return outcome;
     }
     if (outcome != Checkin.success) return outcome;
     if (payload.isNotEmpty) {
@@ -61,9 +107,11 @@ class Campus
     ...planned,
     ...past,
   ];
-  Event event(String id) => managed
-      .followedBy(schedule)
-      .firstWhere((e) => e.id == id, orElse: () => live);
+  Event event(String id) => simulation?.id == id
+      ? simulation!
+      : managed
+            .followedBy(schedule)
+            .firstWhere((e) => e.id == id, orElse: () => live);
   @override
   Future<bool> login(String email) async {
     await network.delay();
@@ -74,7 +122,7 @@ class Campus
   Future<List<Event>> events(int day) async {
     await network.delay();
     sync();
-    if (day == 20) return schedule.take(5).toList();
+    if (day == 20) return todayEvents;
     return [
       for (final a in historyItems)
         if (a.day.contains(' $day '))
@@ -100,13 +148,13 @@ class Campus
   @override
   Future<User> profile() async {
     await network.delay(first: false);
-    return user;
+    return student;
   }
 
   @override
   Future<List<Attendance>> history() async {
     await network.delay();
-    return historyItems;
+    return receipts;
   }
 
   @override

@@ -95,8 +95,13 @@ class _Manage extends ConsumerState<Manage> {
           gap(6),
           Row(
             children: [
-              const Expanded(child: Caption('62 OF 80 EXPECTED')),
+              const Flexible(
+                flex: 8,
+                fit: FlexFit.tight,
+                child: Caption('62 OF 80 EXPECTED'),
+              ),
               Flexible(
+                flex: 9,
                 child: Caption(
                   'CLOSES ${e.end} · 1H 12M',
                   bold: true,
