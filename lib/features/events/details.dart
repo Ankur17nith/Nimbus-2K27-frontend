@@ -98,6 +98,21 @@ class Details extends StatelessWidget {
     return Scaffold(
       body: Slip(
         minHeight: 756,
+        bottom: [
+          gap(10),
+          const DashedDivider(solid: true),
+          gap(10),
+          if (event.sessions.isNotEmpty) ...[
+            InkText(
+              attended ? 'ATTENDED 5 OF 5 · +50 PTS' : 'ATTENDED 4 OF 4 SO FAR',
+            ),
+            gap(10),
+          ],
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [Barcode(width: 120, height: 22), Caption('TXN 0038')],
+          ),
+        ],
         children: [
           BackLink(back),
           gap(4),
@@ -149,9 +164,9 @@ class Details extends StatelessWidget {
               color: n.skeleton,
               child: const InkText('OPENS IN 2H 15M'),
             ),
-          gap(18),
-          const DashedDivider(solid: true),
           if (event.sessions.isNotEmpty) ...[
+            gap(18),
+            const DashedDivider(solid: true),
             gap(10),
             const LeaderLine('SERIES SCHEDULE', '6 SESSIONS', null, 12),
             gap(4),
@@ -203,18 +218,7 @@ class Details extends StatelessWidget {
               ),
               if (i < 5) const DashedDivider(),
             ],
-            gap(12),
-            const DashedDivider(solid: true),
-            gap(10),
-            InkText(
-              attended ? 'ATTENDED 5 OF 5 · +50 PTS' : 'ATTENDED 4 OF 4 SO FAR',
-            ),
-            gap(10),
           ],
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [Barcode(width: 120, height: 22), Caption('TXN 0038')],
-          ),
         ],
       ),
     );
