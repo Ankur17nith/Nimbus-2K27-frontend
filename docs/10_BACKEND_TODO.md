@@ -59,6 +59,7 @@ Write one class per interface in `lib/data/repositories/contracts.dart`. Put the
 | `AttendanceRepository.history()` | `features/history/history.dart` | attendance records, newest first |
 | `AdminRepository.guests(eventId)` | `features/admin/attendees.dart` | everyone who checked in |
 | `AdminRepository.saveEvent(event)` | `features/admin/event_form.dart` | the saved event with its server id |
+| `AdminRepository.extendEvent(id, end)` | `features/admin/manage.dart` | the event with its new closing time |
 | `AdminRepository.closeEvent(id, cancel:)` | `features/admin/manage.dart` | the event with its new status |
 | `QrRepository.currentCode`, `payload` | `features/admin/code_screen.dart` | see step 8 |
 | `BootstrapRepository.bootstrap()` | `lib/data/app_data.dart` | an `AppData` (step 4) |
@@ -71,7 +72,7 @@ Missing methods to add to the contracts, because the UI already needs them:
 | `EventsRepository.event(id)` | `features/events/details.dart` takes the event from the route and never reloads it |
 | `AdminRepository.checkedInCount(eventId)` | replaces `62` in `manage.dart`, `event_list.dart` and `desk.dart` |
 | `AttendanceRepository.history(page)` | History pages today with a fake delay |
-| `LeaderboardRepository.leaders(clubs, page)` | "Show next 10" pages with a fake delay |
+| `LeaderboardRepository.leaders(clubs, page)` | the board loads more ranks while scrolling, with a fake delay |
 | `AdminRepository.guests(eventId, page)` | "Load next 20" pages with a fake delay |
 
 Done when: each class has a unit test with a fake HTTP client, and each returns the models unchanged.
@@ -121,9 +122,9 @@ Done when: a student account cannot reach `/admin/desk`, a club account opens th
 | Desk (`admin/desk.dart`) | stats `148`, `3`, `62` come from the API. The "this week" count uses the real list. |
 | Events list (`admin/event_list.dart`) | real `managed` list. Replace `62 checked in` and `headcounts` with the count per event. Remove the fixed 1.4 s loading delay at line 34 and 45 by loading from the API. |
 | New or edit event (`admin/event_form.dart`) | `saveEvent` already goes through the repository. Show the server's error text if it refuses. Send the date as a real date, not the label `Sat 20 Dec`. Points per check-in is fixed at `+10`; make it a field if the backend allows other values. |
-| Live event (`admin/manage.dart`) | real checked-in count, expected count, close time and `1H 12M`. The two confirm dialogs already call `closeEvent`. Replace `The 62 students...` with the real count. Wire **EXTEND WINDOW**. It only opens the events list today. |
+| Live event (`admin/manage.dart`) | real checked-in count, expected count, close time and `1H 12M`. The two confirm dialogs already call `closeEvent`. Replace `The 62 students...` with the real count. **EXTEND WINDOW** calls `extendEvent`; the server must check the new time too. |
 | Dynamic QR (`admin/code_screen.dart`) | see step 8 |
-| Attendees (`admin/attendees.dart`) | real list and search. Replace the fake paging at lines 58 and 68. **EXPORT CSV** is simulated: ask the backend for a CSV link or build the file from the list and share it. |
+| Attendees (`admin/attendees.dart`) | real list and search. Replace the fake paging at lines 58 and 68. **ASK FOR FEEDBACK** only shows a confirmation: add an endpoint that sends the form, and show the popup after it succeeds. **EXPORT CSV** is simulated: ask the backend for a CSV link or build the file from the list and share it. |
 | Receipts after publish and end (`admin/receipt.dart`) | replace `TXN 0107`, `TXN 0108`, `640 points`, `240 codes shown` and the duration with server values |
 
 ## Step 7 — Student screens
@@ -136,7 +137,7 @@ Done when: a student account cannot reach `/admin/desk`, a club account opens th
 | Event details (`events/details.dart`) | `OPENS IN 2H 15M` is a fixed string: compute it from the start time. `ATTENDED 2:04 PM` becomes the check-in time. `6 SESSIONS`, `SESSION 5` and the series list come from `Event.sessions`. Load the event by id. |
 | Scanner (`scanner/capture.dart`, `scanner/camera.dart`) | send the scanned text to `CheckinRepository.scan` and map the answer. Delete the camera-free shortcut and the `outcome` and `allowed` switches on `Campus`. |
 | Pass (`checkin/pass.dart`) | `TXN 0038` and the time come from the check-in response |
-| Leaderboard (`leaderboard/board.dart`) | `SEM 5`, `Semester 5` and `Updated 10:42 AM` come from the API. `DRONE CLUB` and `5 pts to #11` come from the profile and the gap to the next rank. Replace the fake paging in `next()` (line 36). |
+| Leaderboard (`leaderboard/board.dart`) | `SEM 5`, `Semester 5` and `Updated 10:42 AM` come from the API. `DRONE CLUB` and `5 pts to #11` come from the profile and the gap to the next rank. Replace the fake paging in `next()`. |
 | History (`history/history.dart`) | replace the fake paging at line 47 and the `olderHistory()` fixture. The months list is fixed to Dec to Sep. |
 | Profile (`profile/profile.dart`, `student_pass.dart`) | name, roll, course, `38` attended, clubs and next rank come from `User`. `TXN 0038` comes from the server. |
 | Sign-in header (`auth/sign_in.dart`) | `NO. 0000`, `CSE · SEM 5` and the date come from the session |
@@ -176,7 +177,7 @@ That is a demo only. Anyone could build a valid code.
 | Server down or slow | the offline designs already exist. Add a retry button where a list can fail. |
 | Pull to refresh | not designed. Ask the designer before adding it. |
 | Time zone | send and show times in IST, and do not trust the phone clock for check-in windows |
-| Long lists | use paging and keep the "Show next 10" and "Load next 20" buttons |
+| Long lists | use paging and keep loading ranks on scroll and the "Load next 20" button |
 | App returns from the background | call `refresh()` so the live event, points and rank are current |
 | Push messages | not designed. Needed if an event going live should wake the Events tab. |
 | Analytics and crash reports | not set up. Add one SDK and list what it collects in the privacy text. |
