@@ -178,7 +178,7 @@ class _Board extends ConsumerState<Board> with SingleTickerProviderStateMixin {
   }
 
   int visibleCount(List<LeaderEntry> entries) =>
-      expanded ? entries.length : entries.length.clamp(0, more ? 11 : 8);
+      expanded ? entries.length : entries.length.clamp(0, more ? 11 : 10);
 
   List<Widget> _actions(List<LeaderEntry> entries) {
     final visible = visibleCount(entries);
