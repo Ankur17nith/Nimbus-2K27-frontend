@@ -1,3 +1,4 @@
+import 'package:nimbus/features/leaderboard/board.dart';
 import 'package:nimbus/features/scanner/capture.dart';
 import 'package:nimbus/features/checkin/pass.dart';
 import 'package:nimbus/features/events/events.dart';
@@ -48,6 +49,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         '/checkin/:id',
         (s) => Printing(campus.event(s.pathParameters['id']!)),
         duration: const Duration(milliseconds: 120),
+      ),
+      screen(
+        '/leaderboard',
+        (s) => TabShell(
+          1,
+          Board(
+            variant(s),
+            initialClubs: s.uri.queryParameters['tab'] == 'clubs',
+          ),
+        ),
       ),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),

@@ -87,17 +87,17 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 
 ## Phase 6 — Leaderboard (MVP-1)
 
-- [ ] T6.1 Medal gradient painter (hard-stop gold/silver/bronze) + golden. `feat(leaderboard): add medal bar painter`
-- [ ] T6.2 `PodiumBar` + student podium with points-based heights. `feat(leaderboard): add student podium`
-- [ ] T6.3 Student list rows with progress bars. `feat(leaderboard): add student rows`
-- [ ] T6.4 Leaderboard header, `CLUBS | STUDENTS` toggle, own-row summary. `feat(leaderboard): add header and toggle`
-- [ ] T6.5 Club podium (fixed heights 104/80/58, no points) and rows 4–10. `feat(leaderboard): add club board`
-- [ ] T6.6 Entrance animation (hold 0.25 s, 0.9 s ease-out, bars/names/points rise). `feat(motion): animate podium entrance`
-- [ ] T6.7 Loading skeleton for both boards. `feat(leaderboard): add loading states`
-- [ ] T6.8 Student states: in a club, no club, not ranked yet, offline. `feat(leaderboard): add student variants`
-- [ ] T6.9 Load more / loading more. `feat(leaderboard): add pagination`
-- [ ] T6.10 Club empty state. `feat(leaderboard): add club empty state`
-- [ ] T6.11 Wire tab switching (always enters Students with animation). `feat(leaderboard): wire navigation`
+- [x] T6.1 Medal gradient painter (hard-stop gold/silver/bronze) + golden. `feat(leaderboard): add medal bar painter`
+- [x] T6.2 `PodiumBar` + student podium with points-based heights. `feat(leaderboard): add student podium`
+- [x] T6.3 Student list rows with progress bars. `feat(leaderboard): add student rows`
+- [x] T6.4 Leaderboard header, `CLUBS | STUDENTS` toggle, own-row summary. `feat(leaderboard): add header and toggle`
+- [x] T6.5 Club podium (fixed heights 104/80/58, no points) and rows 4–10. `feat(leaderboard): add club board`
+- [x] T6.6 Entrance animation (hold 0.25 s, 0.9 s ease-out, bars/names/points rise). `feat(motion): animate podium entrance`
+- [x] T6.7 Loading skeleton for both boards. `feat(leaderboard): add loading states`
+- [x] T6.8 Student states: in a club, no club, not ranked yet, offline. `feat(leaderboard): add student variants`
+- [x] T6.9 Load more / loading more. `feat(leaderboard): add pagination`
+- [x] T6.10 Club empty state. `feat(leaderboard): add club empty state`
+- [x] T6.11 Wire tab switching (always enters Students with animation). `feat(leaderboard): wire navigation`
 
 ## Phase 7 — Profile and history (MVP-1)
 
