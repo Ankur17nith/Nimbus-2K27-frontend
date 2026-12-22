@@ -96,11 +96,13 @@ class Slip extends StatelessWidget {
     this.footer = const [],
     this.header = const [],
     this.bottom = const [],
+    this.tail = const [],
   });
 
-  /// [header] and [bottom] stay pinned inside the fixed receipt. Only
-  /// [children] scroll between them.
-  final List<Widget> children, footer, header, bottom;
+  /// [header] and [bottom] stay pinned inside the fixed receipt. [children]
+  /// scroll between them, and [tail] (the closing line, barcode and thanks)
+  /// scrolls along after the last child.
+  final List<Widget> children, footer, header, bottom, tail;
   final bool? printed;
   final double minHeight, backInset;
   final bool square;
@@ -115,7 +117,7 @@ class Slip extends StatelessWidget {
         scrollable: true,
         jaggedTop: !square,
         jaggedBottom: !square,
-        child: _Printed(minHeight, backInset, children),
+        child: _Printed(minHeight, backInset, [...children, ...tail]),
       ),
     );
     if (footer.isNotEmpty) {
@@ -159,7 +161,7 @@ class Slip extends StatelessWidget {
                   return _Scroller(
                     top: 18 - backInset,
                     bottom: 12,
-                    children: [...header, ...children, ...bottom],
+                    children: [...header, ...children, ...tail, ...bottom],
                   );
                 }
                 return Column(
@@ -177,7 +179,7 @@ class Slip extends StatelessWidget {
                       child: _Scroller(
                         top: header.isEmpty ? 18 - backInset : 0,
                         bottom: bottom.isEmpty ? 12 : 0,
-                        children: children,
+                        children: [...children, ...tail],
                       ),
                     ),
                     if (bottom.isNotEmpty)

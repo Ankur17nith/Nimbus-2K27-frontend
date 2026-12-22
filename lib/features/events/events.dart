@@ -122,7 +122,7 @@ class _Events extends ConsumerState<Events> {
         gap(9),
         const DashedDivider(),
       ],
-      bottom: [if (shown) ...summary(app)],
+      tail: [if (shown) ...summary(app)],
       children: [
         AnimatedSwitcher(
           duration: Motion.beat,

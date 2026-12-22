@@ -98,7 +98,7 @@ class Details extends StatelessWidget {
     return Scaffold(
       body: Slip(
         minHeight: 756,
-        bottom: [
+        tail: [
           gap(10),
           const DashedDivider(solid: true),
           gap(10),
