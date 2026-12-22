@@ -177,7 +177,7 @@ class Campus
     clubs: [for (final name in clubs) (name: name, points: 0)],
     history: receipts,
     managed: List.of(managed),
-    today: todayEvents,
+    events: [...todayEvents, ...schedule],
     confirmed: {...confirmed},
     pending: {...pending},
   );

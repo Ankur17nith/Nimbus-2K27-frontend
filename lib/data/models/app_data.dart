@@ -9,7 +9,7 @@ class AppData {
     this.clubs = const [],
     this.history = const [],
     this.managed = const [],
-    this.today = const [],
+    this.events = const [],
     this.confirmed = const {},
     this.pending = const {},
   });
@@ -38,8 +38,8 @@ class AppData {
   /// Events the signed-in club admin manages.
   final List<Event> managed;
 
-  /// Events shown on today's timeline.
-  final List<Event> today;
+  /// Events the student side can open or scan, today's and upcoming.
+  final List<Event> events;
 
   /// Ids of events with a confirmed check-in, and of check-ins still waiting
   /// to sync.
@@ -47,7 +47,7 @@ class AppData {
 
   /// Looks an event up by id in everything this snapshot holds.
   Event? find(String id) {
-    for (final e in [...managed, ...today]) {
+    for (final e in [...managed, ...events]) {
       if (e.id == id) return e;
     }
     return null;
