@@ -118,6 +118,7 @@ class Slip extends StatelessWidget {
               curve: const Cubic(.18, .82, .24, 1),
               offset: printed == false ? const Offset(0, -1.2) : Offset.zero,
               child: ReceiptPaper(
+                scrollable: true,
                 jaggedTop: !square,
                 jaggedBottom: !square,
                 child: Container(

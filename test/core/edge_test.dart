@@ -12,4 +12,19 @@ void main() {
       isTrue,
     );
   });
+  test('scrolling receipts keep both serrated ends outside the solid body', () {
+    for (final height in [722.0, 1990.25]) {
+      final size = Size(368, height);
+      final edges = receiptBands(size);
+      final full = receiptEdge(size);
+      expect(edges.contains(Offset(80, height / 2)), isFalse);
+      for (final x in [1.0, 5.5, 95.75, 180.0, 330.5, 367.0]) {
+        for (final y in [1.0, 3.5, 4.75, 5.25, 5.75]) {
+          for (final point in [Offset(x, y), Offset(x, height - y)]) {
+            expect(edges.contains(point), full.contains(point));
+          }
+        }
+      }
+    }
+  });
 }
