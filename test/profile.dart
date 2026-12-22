@@ -13,6 +13,7 @@ import 'package:nimbus/core/motion/motion.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
 import 'package:nimbus/router/app_router.dart';
 
+import 'frame_report.dart';
 import 'profile_view.dart';
 
 Future<void> main() async {
@@ -36,18 +37,18 @@ Future<void> main() async {
 
   final samples = <FrameTiming>[];
   final labels = <int, String>{};
+  final rates = <int, double>{};
   String? phase;
   // The engine may deliver timings in batches after a route has changed.
   binding.addPersistentFrameCallback((_) {
     if (phase != null) {
-      labels[binding.platformDispatcher.frameData.frameNumber] = phase;
+      final dispatcher = binding.platformDispatcher;
+      final id = dispatcher.frameData.frameNumber;
+      labels[id] = phase;
+      rates[id] = dispatcher.views.first.display.refreshRate;
     }
   });
   binding.addTimingsCallback(samples.addAll);
-  final display = binding.platformDispatcher.views.first.display;
-  final hz = display.refreshRate;
-  if (hz <= 0) throw StateError('Unknown display refresh rate');
-
   for (final dark in [false, true]) {
     await scope.read(carbonProvider.notifier).set(dark);
     await Future<void>.delayed(Motion.theme + Motion.tab);
@@ -89,41 +90,28 @@ Future<void> main() async {
   // Allow the raster thread to deliver its last batch.
   await Future<void>.delayed(const Duration(seconds: 2));
   binding.removeTimingsCallback(samples.addAll);
-  final budget = Duration.microsecondsPerSecond / hz;
-  final lines = <String>['${defaultTargetPlatform.name} / $hz Hz'];
+  final lines = <String>[
+    '${defaultTargetPlatform.name} / Flutter frame timings',
+  ];
   for (final label in labels.values.toSet()) {
     final frames = samples
         .where((f) => labels[f.frameNumber] == label)
         .toList();
-    if (frames.length < 2) {
-      throw StateError('Insufficient frame data for $label');
-    }
-    final build = [for (final f in frames) f.buildDuration.inMicroseconds]
-      ..sort();
-    final raster = [for (final f in frames) f.rasterDuration.inMicroseconds]
-      ..sort();
-    final p95 = (frames.length * .95).ceil() - 1;
-    final report = {
-      'phase': label,
-      'hz': hz,
-      'frames': frames.length,
-      'buildP95Us': build[p95],
-      'rasterP95Us': raster[p95],
-      'buildMaxUs': build.last,
-      'rasterMaxUs': raster.last,
-      'overBudget': frames
-          .where(
-            (f) =>
-                f.buildDuration.inMicroseconds > budget ||
-                f.rasterDuration.inMicroseconds > budget,
-          )
-          .length,
-    };
-    debugPrintSynchronously('Nimbus profile ${jsonEncode(report)}');
+    final report = frameReport(
+      frames,
+      rates,
+      leaderboard: label.endsWith('/students') || label.endsWith('/clubs'),
+    );
+    final data = {'phase': label, ...report};
+    debugPrintSynchronously('Nimbus profile ${jsonEncode(data)}');
+    String ms(String key) => (report[key]! / 1000).toStringAsFixed(1);
+    final low = report['hzMin']!.round();
+    final high = report['hzMax']!.round();
+    final hz = low == high ? '$low' : '$low-$high';
     lines.add(
-      '$label / ${frames.length} frames\n'
-      'P95 build ${(build[p95] / 1000).toStringAsFixed(1)} ms / '
-      'raster ${(raster[p95] / 1000).toStringAsFixed(1)} ms',
+      '$label / ${frames.length} frames / $hz Hz\n'
+      'P95 build ${ms('buildP95Us')} ms / raster ${ms('rasterP95Us')} ms\n'
+      'Gap median ${ms('medianGapUs')} ms / max ${ms('maxGapUs')} ms',
     );
   }
   if (lines.length != 9) throw StateError('Missing frame samples');
