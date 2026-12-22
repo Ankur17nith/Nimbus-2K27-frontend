@@ -1,7 +1,8 @@
 import 'package:nimbus/data/models/models.dart';
 
 abstract interface class AuthRepository {
-  Future<bool> login(String email);
+  /// Returns null when the account is not allowed to sign in.
+  Future<Session?> login(String email);
 }
 
 abstract interface class EventsRepository {
@@ -25,7 +26,15 @@ abstract interface class AttendanceRepository {
 }
 
 abstract interface class AdminRepository {
-  Future<List<Attendee>> guests();
+  /// Everyone who checked in to [eventId].
+  Future<List<Attendee>> guests(String eventId);
+
+  /// Creates or edits an event. A draft stays hidden from students. Any other
+  /// status publishes it.
+  Future<Event> saveEvent(Event event);
+
+  /// Ends a live event or cancels one that has not started.
+  Future<Event> closeEvent(String id, {required bool cancel});
 }
 
 abstract interface class QrRepository {
