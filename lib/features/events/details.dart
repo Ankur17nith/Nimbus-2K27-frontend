@@ -177,10 +177,20 @@ class Details extends StatelessWidget {
                       ),
                     ),
                     space(10),
-                    InkText('SESSION ${i + 1}', bold: i == 4),
-                    space(14),
-                    Caption(event.sessions[i]),
-                    const Spacer(),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          children: [
+                            InkText('SESSION ${i + 1}', bold: i == 4),
+                            space(14),
+                            Caption(event.sessions[i]),
+                          ],
+                        ),
+                      ),
+                    ),
+                    space(4),
                     if (i == 4 && !attended)
                       const Sticker('TODAY', angle: .05)
                     else if (i < (attended ? 5 : 4)) ...[

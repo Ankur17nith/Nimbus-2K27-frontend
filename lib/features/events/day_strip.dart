@@ -19,7 +19,7 @@ class DayStrip extends StatelessWidget {
           onTap: () => select(i + 15),
           child: AnimatedContainer(
             duration: Motion.toggle,
-            height: 54,
+            height: MediaQuery.textScalerOf(context).scale(12) > 14 ? 60 : 54,
             margin: const EdgeInsets.symmetric(horizontal: 1),
             color: selected ? context.n.accent : Palette.clear,
             child: Column(
