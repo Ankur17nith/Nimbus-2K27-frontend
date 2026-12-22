@@ -73,7 +73,7 @@ Missing methods to add to the contracts, because the UI already needs them:
 | `AdminRepository.checkedInCount(eventId)` | replaces `62` in `manage.dart`, `event_list.dart` and `desk.dart` |
 | `AttendanceRepository.history(page)` | History pages today with a fake delay |
 | `LeaderboardRepository.leaders(clubs, page)` | the board loads more ranks while scrolling, with a fake delay |
-| `AdminRepository.guests(eventId, page)` | "Load next 20" pages with a fake delay |
+| `AdminRepository.guests(eventId, page)` | the list loads more while scrolling, with a fake delay |
 
 Done when: each class has a unit test with a fake HTTP client, and each returns the models unchanged.
 
@@ -177,7 +177,7 @@ That is a demo only. Anyone could build a valid code.
 | Server down or slow | the offline designs already exist. Add a retry button where a list can fail. |
 | Pull to refresh | not designed. Ask the designer before adding it. |
 | Time zone | send and show times in IST, and do not trust the phone clock for check-in windows |
-| Long lists | use paging and keep loading ranks on scroll and the "Load next 20" button |
+| Long lists | use paging and keep loading ranks and attendees on scroll |
 | App returns from the background | call `refresh()` so the live event, points and rank are current |
 | Push messages | not designed. Needed if an event going live should wake the Events tab. |
 | Analytics and crash reports | not set up. Add one SDK and list what it collects in the privacy text. |
