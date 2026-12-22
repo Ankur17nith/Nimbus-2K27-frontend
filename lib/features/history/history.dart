@@ -151,8 +151,8 @@ class _History extends ConsumerState<History> {
             Container(
               color: n.ink,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
                 children: [
                   Caption(name, color: n.paper, bold: true, tracking: 1),
                   Caption('5 EVENTS · +50 PTS', color: n.paper),

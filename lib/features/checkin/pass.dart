@@ -75,14 +75,16 @@ class _Print extends State<Pass> {
                 child: glyph(Mark.tick, n.ink),
               ),
               space(16),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const InkText('Checked in.', size: 16),
-                  gap(3),
-                  const Caption('$today · $clock'),
-                  Caption(event.venue),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const InkText('Checked in.', size: 16),
+                    gap(3),
+                    const Caption('$today · $clock'),
+                    Caption(event.venue),
+                  ],
+                ),
               ),
             ],
           ),

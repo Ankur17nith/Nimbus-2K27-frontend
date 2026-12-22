@@ -55,17 +55,35 @@ class LeaderLine extends StatelessWidget {
   final Color? color;
   final double size;
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      InkText(label, size: size),
-      const Expanded(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 6),
-          child: DashedDivider(dots: true),
-        ),
-      ),
-      InkText(value, color: color, size: size),
-    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, bounds) {
+      final width =
+          MediaQuery.textScalerOf(context).scale(size) *
+          .61 *
+          (label.length + value.length);
+      if (width + 20 > bounds.maxWidth) {
+        return Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          runSpacing: 4,
+          children: [
+            InkText(label, size: size),
+            InkText(value, color: color, size: size),
+          ],
+        );
+      }
+      return Row(
+        children: [
+          InkText(label, size: size),
+          const Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6),
+              child: DashedDivider(dots: true),
+            ),
+          ),
+          InkText(value, color: color, size: size),
+        ],
+      );
+    },
   );
 }
 

@@ -141,3 +141,74 @@ List<Attendance> olderHistory(int offset) {
       ),
   ];
 }
+
+const planned = [
+  Event('solder', 'Soldering Night', '7:00 PM', 'EC Lab 3', day: 'Mon 22 Dec'),
+  Event(
+    'alumni',
+    'Alumni Robotics Talk',
+    '4:00 PM',
+    'Seminar Hall',
+    day: 'Wed 24 Dec',
+    status: Status.draft,
+  ),
+];
+const past = [
+  Event(
+    'opening',
+    'Inauguration Ceremony',
+    '9:00 AM',
+    'Main Auditorium',
+    status: Status.ended,
+  ),
+  Event(
+    'intro',
+    'Intro to Robotics · S4',
+    '5:00 PM',
+    'EC Lab',
+    day: 'Fri 19 Dec',
+    status: Status.ended,
+  ),
+  Event(
+    'line',
+    'Line Follower Lab',
+    '3:00 PM',
+    'EC Lab',
+    day: 'Thu 18 Dec',
+    status: Status.ended,
+  ),
+  Event(
+    'sensor',
+    'Sensor Basics',
+    '2:00 PM',
+    'EC Lab',
+    day: 'Tue 16 Dec',
+    status: Status.ended,
+  ),
+  Event(
+    'meet',
+    'Freshers Meetup',
+    '6:00 PM',
+    'Seminar Hall',
+    day: 'Mon 15 Dec',
+    status: Status.cancelled,
+  ),
+];
+const headcounts = {
+  'opening': 118,
+  'intro': 54,
+  'line': 41,
+  'sensor': 47,
+  'meet': 96,
+};
+
+/// Additional local rows for mock pagination and roll number search.
+final guestList = <Attendee>[
+  ...checkedIn,
+  for (int i = checkedIn.length; i < 62; i++)
+    (
+      name: students[i % students.length].name,
+      roll: "23BCS${(120 + i).toString().padLeft(3, '0')}",
+      time: "10:${(40 - i ~/ 6).toString().padLeft(2, '0')} AM",
+    ),
+];

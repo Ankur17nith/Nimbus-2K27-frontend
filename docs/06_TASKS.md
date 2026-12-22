@@ -118,24 +118,24 @@ Work top to bottom. One task = one small commit (split further if it grows). Tic
 
 ## Phase 9 — Admin (MVP-2)
 
-- [ ] T9.1 Admin tab bar variant and role gate (admin sees Desk). `feat(admin): add admin shell`
-- [ ] T9.2 Desk screen (stats, live card, upcoming list). `feat(admin): add desk`
-- [ ] T9.3 Admin events: upcoming, live, past + load more, empty, loading. `feat(admin): add events lists`
-- [ ] T9.4 New event form (fields: title, venue dropdown, date, time, fixed points row). `feat(admin): add new event form`
-- [ ] T9.5 Typing/focus states for each field. `feat(admin): add field focus states`
-- [ ] T9.6 Publish → Event published; Save draft → Events. `feat(admin): add publish flow`
-- [ ] T9.7 Manage live event screen. `feat(admin): add manage live`
-- [ ] T9.8 End event confirm, Cancel event confirm, Event ended. `feat(admin): add end and cancel flows`
-- [ ] T9.9 Dynamic QR: fresh, almost expired, refreshing loop (real 30 s timer). `feat(admin): add dynamic qr`
-- [ ] T9.10 QR offline state and projector view. `feat(admin): add qr offline and projector`
-- [ ] T9.11 Attendees list, search field, loading, loading more, empty. `feat(admin): add attendees`
-- [ ] T9.12 Export CSV (UI feedback only). `feat(admin): add export action`
-- [ ] T9.13 Hook the student scanner to the admin's current mock code. `feat(data): share rotating code with scanner`
-- [ ] T9.14 Wire admin navigation per `04_MOTION_AND_FLOWS.md`. `feat(admin): wire navigation`
+- [x] T9.1 Admin tab bar variant and role gate (admin sees Desk). `feat(admin): add admin shell`
+- [x] T9.2 Desk screen (stats, live card, upcoming list). `feat(admin): add desk`
+- [x] T9.3 Admin events: upcoming, live, past + load more, empty, loading. `feat(admin): add events lists`
+- [x] T9.4 New event form (fields: title, venue dropdown, date, time, fixed points row). `feat(admin): add new event form`
+- [x] T9.5 Typing/focus states for each field. `feat(admin): add field focus states`
+- [x] T9.6 Publish → Event published; Save draft → Events. `feat(admin): add publish flow`
+- [x] T9.7 Manage live event screen. `feat(admin): add manage live`
+- [x] T9.8 End event confirm, Cancel event confirm, Event ended. `feat(admin): add end and cancel flows`
+- [x] T9.9 Dynamic QR: fresh, almost expired, refreshing loop (real 30 s timer). `feat(admin): add dynamic qr`
+- [x] T9.10 QR offline state and projector view. `feat(admin): add qr offline and projector`
+- [x] T9.11 Attendees list, search field, loading, loading more, empty. `feat(admin): add attendees`
+- [x] T9.12 Export CSV (UI feedback only). `feat(admin): add export action`
+- [x] T9.13 Hook the student scanner to the admin's current mock code. `feat(data): share rotating code with scanner`
+- [x] T9.14 Wire admin navigation per `04_MOTION_AND_FLOWS.md`. `feat(admin): wire navigation`
 
 ## Phase 10 — Dev gallery completion and QA (MVP-3)
 
-- [ ] T10.1 Register every state from `03_SCREENS.md` in the gallery. `feat(dev): list all screen states`
+- [x] T10.1 Register every state from `03_SCREENS.md` in the gallery. `feat(dev): list all screen states`
 - [ ] T10.2 Golden tests for each screen's primary state in both themes. `test(<scope>): add screen goldens`
 - [ ] T10.3 Accessibility pass (semantics, tap targets, text scaling up to 1.3 without overflow). `fix(core): improve accessibility`
 - [ ] T10.4 Performance pass (profile mode, no jank on leaderboard entrance, shimmer, scrolling). `perf(core): reduce rebuilds`

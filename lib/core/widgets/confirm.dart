@@ -11,8 +11,9 @@ Future<bool> confirm(
   String title,
   String message,
   String yes,
-  String no,
-) async {
+  String no, {
+  String? caption,
+}) async {
   return await showModalBottomSheet<bool>(
         context: context,
         isScrollControlled: true,
@@ -37,6 +38,10 @@ Future<bool> confirm(
                   ),
                 ),
                 gap(20),
+                if (caption != null) ...[
+                  InkText(caption, size: 12, color: context.n.muted),
+                  gap(12),
+                ],
                 InkText(title, size: 32),
                 gap(12),
                 InkText(

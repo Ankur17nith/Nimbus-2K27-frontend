@@ -26,10 +26,15 @@ class Primer extends StatelessWidget {
               ),
               child: glyph(Mark.camera, n.ink, 56),
             ),
-            Sticker(
-              blocked ? 'BLOCKED' : 'ONE-TIME ASK',
-              angle: -.07,
-              stamp: true,
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Sticker(
+                  blocked ? 'BLOCKED' : 'ONE-TIME ASK',
+                  angle: -.07,
+                  stamp: true,
+                ),
+              ),
             ),
           ],
         ),
