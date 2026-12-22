@@ -61,8 +61,19 @@ class _History extends ConsumerState<History> {
       body: Slip(
         minHeight: 756,
         children: [
-          BackLink(
-            () => context.canPop() ? context.pop() : context.go('/profile'),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              gap(31),
+              Positioned(
+                left: 0,
+                right: 0,
+                child: BackLink(
+                  () =>
+                      context.canPop() ? context.pop() : context.go('/profile'),
+                ),
+              ),
+            ],
           ),
           const InkText('ATTENDANCE', size: 36),
           gap(6),
