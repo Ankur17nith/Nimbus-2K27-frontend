@@ -7,6 +7,7 @@ import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/data/repositories/providers.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/core/widgets/avatar.dart';
@@ -56,7 +57,7 @@ class _Events extends ConsumerState<Events> {
     });
     final campus = ref.read(campusProvider);
     try {
-      final result = await campus.events(value);
+      final result = await ref.read(eventsRepositoryProvider).events(value);
       if (!mounted || value != day) return;
       setState(() {
         items = result;
