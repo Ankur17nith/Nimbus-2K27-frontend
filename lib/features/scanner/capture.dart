@@ -4,6 +4,7 @@ import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/data/repositories/providers.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/scanner/primer.dart';
 import 'package:nimbus/features/scanner/camera.dart';
@@ -100,7 +101,9 @@ class _Capture extends ConsumerState<Capture> {
       return;
     }
     reading = true;
-    final outcome = await ref.read(campusProvider).scan(widget.id, payload);
+    final outcome = await ref
+        .read(checkinRepositoryProvider)
+        .scan(widget.id, payload);
     if (!mounted) return;
     if (outcome == Checkin.success) {
       setState(() => locked = true);

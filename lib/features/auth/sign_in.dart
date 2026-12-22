@@ -6,8 +6,17 @@ import 'package:nimbus/core/widgets/ui.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 
 class SignIn extends StatelessWidget {
-  const SignIn({super.key, required this.login, this.state = ''});
+  const SignIn({
+    super.key,
+    required this.login,
+    this.state = '',
+    this.loginAsAdmin,
+  });
   final VoidCallback login;
+
+  /// Demo only. A long press on the logo signs in as a club admin until the
+  /// backend returns the role at sign-in.
+  final VoidCallback? loginAsAdmin;
   final String state;
   @override
   Widget build(BuildContext context) {
@@ -29,7 +38,7 @@ class SignIn extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SignHeader(),
+              SignHeader(onLongPress: loginAsAdmin),
               gap(21),
               const DashedDivider(),
               gap(20),
@@ -127,13 +136,14 @@ class SignIn extends StatelessWidget {
 }
 
 class SignHeader extends StatelessWidget {
-  const SignHeader({super.key});
+  const SignHeader({super.key, this.onLongPress});
+  final VoidCallback? onLongPress;
   @override
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      const NimbusLogo(96),
+      GestureDetector(onLongPress: onLongPress, child: const NimbusLogo(96)),
       Text(
         'NO. 0000\n${today.toUpperCase()}\n$clock',
         textAlign: TextAlign.right,

@@ -123,9 +123,10 @@ class Campus
             .followedBy(schedule)
             .firstWhere((e) => e.id == id, orElse: () => live);
   @override
-  Future<bool> login(String email) async {
+  Future<Session?> login(String email) async {
     await network.delay();
-    return !network.offline && email.endsWith('@nith.ac.in');
+    if (network.offline || !email.endsWith('@nith.ac.in')) return null;
+    return (email: email, admin: admin);
   }
 
   @override
@@ -168,8 +169,23 @@ class Campus
   }
 
   @override
-  Future<List<Attendee>> guests() async {
+  Future<List<Attendee>> guests(String eventId) async {
     await network.delay();
     return guestList;
+  }
+
+  @override
+  Future<Event> saveEvent(Event event) async {
+    managed.removeWhere((e) => e.id == event.id);
+    managed.insert(0, event);
+    return event;
+  }
+
+  @override
+  Future<Event> closeEvent(String id, {required bool cancel}) async {
+    final index = managed.indexWhere((e) => e.id == id);
+    final closed = event(id).update(cancel ? Status.cancelled : Status.ended);
+    if (index >= 0) managed[index] = closed;
+    return closed;
   }
 }

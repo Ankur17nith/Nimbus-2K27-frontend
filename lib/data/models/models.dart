@@ -12,6 +12,9 @@ typedef LeaderEntry = ({String name, int points});
 typedef Attendance = ({String day, String name, String time, String venue});
 typedef Attendee = ({String name, String roll, String time});
 
+/// Who signed in. The backend decides [admin]; the app never guesses it.
+typedef Session = ({String email, bool admin});
+
 enum Checkin {
   success,
   invalid,

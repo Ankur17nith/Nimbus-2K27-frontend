@@ -7,6 +7,7 @@ import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/data/repositories/providers.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/core/widgets/avatar.dart';
@@ -56,7 +57,7 @@ class _Events extends ConsumerState<Events> {
     });
     final campus = ref.read(campusProvider);
     try {
-      final result = await campus.events(value);
+      final result = await ref.read(eventsRepositoryProvider).events(value);
       if (!mounted || value != day) return;
       setState(() {
         items = result;
@@ -77,11 +78,34 @@ class _Events extends ConsumerState<Events> {
     }
   }
 
+  final liveKey = GlobalKey();
+  String? seenLive;
+
+  /// Brings the live event into view whenever a different event goes live.
+  void followLive() {
+    final id = items.where((e) => e.status == Status.live).firstOrNull?.id;
+    if (id == seenLive) return;
+    seenLive = id;
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = liveKey.currentContext;
+      if (!mounted || target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        duration: Motion.push,
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(campusProvider);
+    final shown = !loading && variant != 'empty' && variant != 'offline';
+    if (shown) followLive();
     return Slip(
-      children: [
+      header: [
         gap(10),
         Row(
           children: [
@@ -93,6 +117,9 @@ class _Events extends ConsumerState<Events> {
         DayStrip(day, select),
         gap(9),
         const DashedDivider(),
+      ],
+      bottom: [if (shown) ...summary(data)],
+      children: [
         AnimatedSwitcher(
           duration: Motion.beat,
           child: loading
@@ -216,6 +243,9 @@ class _Events extends ConsumerState<Events> {
       gap(9),
       for (final event in items)
         EventRow(
+          key: event == items.where((e) => e.status == Status.live).firstOrNull
+              ? liveKey
+              : null,
           event,
           items.indexOf(event),
           dual: variant == 'two',
@@ -242,36 +272,48 @@ class _Events extends ConsumerState<Events> {
             context.push('/scan?id=${event.id}');
           },
         ),
-      const DashedDivider(solid: true),
-      gap(14),
-      Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        runSpacing: 4,
-        children: [
-          InkText(
-            variant == 'after' || data.confirmed.isNotEmpty
-                ? '2 OF 5 DONE'
-                : variant == 'pending' || data.pending.isNotEmpty
-                ? '1 WAITING'
-                : variant == 'two'
-                ? '5 EVENTS'
-                : '${items.length} EVENTS',
-            size: 12,
-          ),
-          InkText(
-            variant == 'after' || data.confirmed.isNotEmpty
-                ? 'EARNED TODAY ....... +20 PTS'
-                : 'SUBTOTAL ....... +${variant == 'pending'
-                      ? 10
-                      : items.length > 5
-                      ? 70
-                      : 30} PTS',
-            size: 12,
-          ),
-        ],
-      ),
+      gap(12),
     ],
   );
+
+  List<Widget> summary(Campus data) => [
+    gap(8),
+    const DashedDivider(solid: true),
+    gap(10),
+    Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      runSpacing: 4,
+      children: [
+        InkText(
+          variant == 'after' || data.confirmed.isNotEmpty
+              ? '2 OF 5 DONE'
+              : variant == 'pending' || data.pending.isNotEmpty
+              ? '1 WAITING'
+              : variant == 'two'
+              ? '5 EVENTS'
+              : '${items.length} EVENTS',
+          size: 12,
+        ),
+        InkText(
+          variant == 'after' || data.confirmed.isNotEmpty
+              ? 'EARNED TODAY ....... +20 PTS'
+              : 'SUBTOTAL ....... +${variant == 'pending'
+                    ? 10
+                    : items.length > 5
+                    ? 70
+                    : 30} PTS',
+          size: 12,
+        ),
+      ],
+    ),
+    gap(10),
+    const Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [Barcode(height: 24), Caption('TXN 0040')],
+    ),
+    gap(8),
+    const Caption('*** THANKS FOR SHOWING UP ***', center: true, bold: true),
+  ];
 }
 
 class EventSkeleton extends StatelessWidget {

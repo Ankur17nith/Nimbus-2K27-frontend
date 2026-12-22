@@ -7,6 +7,7 @@ import 'package:nimbus/features/admin/code_screen.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
 import 'package:nimbus/router/app_router.dart';
 import 'package:nimbus/data/mock/campus.dart';
+import 'package:nimbus/core/widgets/ui.dart' show NimbusLogo;
 import 'components_test.dart' show loadFonts;
 
 void main() {
@@ -124,5 +125,33 @@ void main() {
     expect(data.event('hack').status.name, 'cancelled');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('A long press on the sign-in logo opens the admin Desk', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [preferences.overrideWithValue(prefs)],
+    );
+    addTearDown(container.dispose);
+    container.read(routerProvider).go('/sign-in');
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const Nimbus()),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.longPress(find.byType(NimbusLogo));
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(container.read(campusProvider).admin, isTrue);
+    expect(
+      container.read(routerProvider).routeInformationProvider.value.uri.path,
+      '/admin/desk',
+    );
   });
 }
