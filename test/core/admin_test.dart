@@ -1,3 +1,4 @@
+import 'package:nimbus/data/session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +41,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('DESK'), findsNothing);
-    data.admin = true;
+    container.read(isAdminProvider.notifier).set(true);
     router.go('/admin/desk');
     await tester.pumpAndSettle();
     expect(find.text('DESK'), findsOneWidget);
@@ -148,7 +149,7 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    expect(container.read(campusProvider).admin, isTrue);
+    expect(container.read(isAdminProvider), isTrue);
     expect(
       container.read(routerProvider).routeInformationProvider.value.uri.path,
       '/admin/desk',

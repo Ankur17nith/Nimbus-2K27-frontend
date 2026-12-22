@@ -1,3 +1,4 @@
+import 'package:nimbus/data/session.dart';
 import 'package:nimbus/features/admin/code_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nimbus/app.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
 import 'package:nimbus/router/app_router.dart';
-import 'package:nimbus/data/mock/campus.dart';
 import 'components_test.dart' show loadFonts;
 
 void main() {
@@ -60,7 +60,7 @@ void main() {
       };
       for (final shot in shots.entries) {
         final admin = shot.value.startsWith('/admin');
-        container.read(campusProvider).admin = admin;
+        container.read(isAdminProvider.notifier).set(admin);
         router.go(shot.value);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));

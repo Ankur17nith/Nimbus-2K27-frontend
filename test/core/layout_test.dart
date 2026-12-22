@@ -1,3 +1,4 @@
+import 'package:nimbus/data/session.dart';
 import 'package:nimbus/dev/state_gallery.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nimbus/app.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
 import 'package:nimbus/router/app_router.dart';
-import 'package:nimbus/data/mock/campus.dart';
 import 'components_test.dart' show loadFonts;
 
 void main() {
@@ -31,7 +31,9 @@ void main() {
       UncontrolledProviderScope(container: container, child: const Nimbus()),
     );
     for (final shot in previews.entries) {
-      container.read(campusProvider).admin = shot.value.startsWith('/admin');
+      container
+          .read(isAdminProvider.notifier)
+          .set(shot.value.startsWith('/admin'));
       router.go('/sign-in?state=success');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));

@@ -1,8 +1,8 @@
+import 'package:nimbus/data/session.dart';
 import 'package:nimbus/data/app_data.dart';
 import 'package:nimbus/core/widgets/confirm.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
-import 'package:nimbus/data/mock/campus.dart';
 import 'package:nimbus/features/profile/theme_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
@@ -42,7 +42,7 @@ class _Profile extends ConsumerState<Profile> {
         !mounted) {
       return;
     }
-    ref.read(campusProvider).admin = false;
+    ref.read(isAdminProvider.notifier).set(false);
     await ref.read(preferences).setBool('signed', false);
     if (mounted) {
       context.go('/sign-in');
