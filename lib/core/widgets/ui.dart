@@ -54,6 +54,7 @@ class Caption extends StatelessWidget {
   );
 }
 
+/// Printed in a softened ink so it reads as a detail, not as a content block.
 class Barcode extends StatelessWidget {
   const Barcode({super.key, this.width = 150, this.height = 30, this.color});
   final double width, height;
@@ -61,7 +62,7 @@ class Barcode extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CustomPaint(
     size: Size(width, height),
-    painter: _Barcode(color ?? context.n.ink),
+    painter: _Barcode(color ?? context.n.ink.withValues(alpha: .45)),
   );
 }
 
