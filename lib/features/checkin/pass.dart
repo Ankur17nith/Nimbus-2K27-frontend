@@ -75,7 +75,26 @@ class Pass extends StatelessWidget {
             ],
           ),
           gap(26),
-          const DashedDivider(),
+          Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              DashedDivider(color: n.ink, dots: true),
+              for (final left in [true, false])
+                Positioned(
+                  left: left ? -32 : null,
+                  right: left ? null : -32,
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: n.bg,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           gap(22),
           Row(
             children: [
@@ -102,7 +121,7 @@ class Pass extends StatelessWidget {
               ),
             ],
           ),
-          gap(12),
+          gap(21),
           const DashedDivider(solid: true),
           gap(12),
           const InkText('NEXT RANK #11 NEEDS 5 MORE POINTS', size: 12),
