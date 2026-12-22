@@ -76,6 +76,11 @@ class _Input extends State<InputField> {
           child: Semantics(
             label: widget.label,
             child: TextField(
+              onTap: () {
+                if (focus.hasFocus) {
+                  focus.unfocus();
+                }
+              },
               onTapOutside: (_) => focus.unfocus(),
               onChanged: widget.onChanged,
               focusNode: focus,

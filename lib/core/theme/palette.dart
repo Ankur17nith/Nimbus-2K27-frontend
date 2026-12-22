@@ -33,7 +33,8 @@ abstract final class Palette {
   static const outline = Color(0xff6b6b70),
       white = Color(0xffffffff),
       black = Color(0xff161616),
-      codeMask = Color(0xff292b33),
+      codeBackdrop = Color(0xff22242a),
+      codeMask = Color(0xff2a2c33),
       camera = Color(0xff0e0e10),
       clear = Color(0x00000000);
   static const stops = [

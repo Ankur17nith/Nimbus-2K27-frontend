@@ -40,6 +40,14 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
           data: payload,
           backgroundColor: Palette.white,
           padding: const EdgeInsets.all(10),
+          eyeStyle: const QrEyeStyle(
+            eyeShape: QrEyeShape.square,
+            color: Palette.black,
+          ),
+          dataModuleStyle: const QrDataModuleStyle(
+            dataModuleShape: QrDataModuleShape.square,
+            color: Palette.black,
+          ),
         ),
       );
     }
@@ -123,7 +131,7 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
     final payload = codes.payload(e.id, now);
     void close() => context.go(path);
     return Scaffold(
-      backgroundColor: n.bg,
+      backgroundColor: n.dark ? Palette.codeBackdrop : n.bg,
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           20,
@@ -220,7 +228,7 @@ class _CodeScreen extends ConsumerState<CodeScreen> {
               Center(
                 child: SizedBox(
                   width: 246,
-                  child: Meter(seconds / 30, color: n.accent),
+                  child: Meter(seconds / 30, height: 8, color: n.accent),
                 ),
               ),
             ] else ...[
