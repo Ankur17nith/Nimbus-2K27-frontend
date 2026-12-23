@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:nimbus/core/widgets/banner.dart';
 import 'package:flutter/material.dart';
 import 'package:nimbus/core/theme/nimbus_theme.dart';
@@ -15,6 +17,8 @@ import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/core/widgets/avatar.dart';
 import 'package:nimbus/features/events/day_strip.dart';
 import 'package:nimbus/features/events/event_row.dart';
+import 'package:nimbus/features/events/feedback.dart';
+import 'package:nimbus/core/theme/theme_mode.dart';
 
 class Events extends ConsumerStatefulWidget {
   const Events(this.variant, {super.key});
@@ -28,6 +32,8 @@ class _Events extends ConsumerState<Events> {
   late List<Event> items = schedule.take(5).toList();
   bool loading = false;
   String variant = '';
+  final Set<String> feedbackQueued = {};
+  bool feedbackDialogOpen = false;
   @override
   void initState() {
     super.initState();
@@ -104,8 +110,10 @@ class _Events extends ConsumerState<Events> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(appDataProvider, (_, next) => queueFeedback(next));
     final data = ref.watch(campusProvider);
     final app = ref.watch(appDataProvider);
+    queueFeedback(app);
     final shown = !loading && variant != 'empty' && variant != 'offline';
     if (shown) followLive();
     return Slip(
@@ -139,6 +147,49 @@ class _Events extends ConsumerState<Events> {
         ),
       ],
     );
+  }
+
+  void queueFeedback(AppData app) {
+    if (!mounted || feedbackDialogOpen) return;
+    final ids = <String>{
+      ...app.events.map((event) => event.id),
+      ...app.managed.map((event) => event.id),
+    };
+    for (final id in ids) {
+      final event = app.find(id);
+      if (event == null ||
+          event.status != Status.ended ||
+          !app.confirmed.contains(id) ||
+          !feedbackQueued.add(id)) {
+        continue;
+      }
+      feedbackDialogOpen = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          feedbackDialogOpen = false;
+          return;
+        }
+        unawaited(presentFeedback(event));
+      });
+      return;
+    }
+  }
+
+  Future<void> presentFeedback(Event event) async {
+    feedbackDialogOpen = true;
+    try {
+      final prefs = ref.read(preferences);
+      final key = 'feedback_submitted_${event.id}';
+      if (prefs.getBool(key) != true) {
+        final submitted = await showEventFeedback(context, event);
+        if (submitted) await prefs.setBool(key, true);
+      }
+    } finally {
+      if (mounted) {
+        feedbackDialogOpen = false;
+        queueFeedback(ref.read(appDataProvider));
+      }
+    }
   }
 
   Widget saved() => Column(
