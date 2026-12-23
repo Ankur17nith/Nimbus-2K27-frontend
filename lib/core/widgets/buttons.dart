@@ -29,16 +29,19 @@ class _Press extends State<PrimaryButton> {
   @override
   Widget build(BuildContext context) {
     final n = context.n;
-    final ink = widget.color ?? (widget.outline ? n.ink : n.accent);
+    final disabled = widget.tap == null;
+    final ink = disabled
+        ? n.muted
+        : widget.color ?? (widget.outline ? n.ink : n.accent);
     return Semantics(
       button: true,
       enabled: widget.tap != null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.tap,
-        onTapDown: (_) => setState(() => pressed = true),
-        onTapCancel: () => setState(() => pressed = false),
-        onTapUp: (_) => setState(() => pressed = false),
+        onTapDown: disabled ? null : (_) => setState(() => pressed = true),
+        onTapCancel: disabled ? null : () => setState(() => pressed = false),
+        onTapUp: disabled ? null : (_) => setState(() => pressed = false),
         child: Opacity(
           opacity: pressed ? 0.85 : 1,
           child: Container(
@@ -49,6 +52,8 @@ class _Press extends State<PrimaryButton> {
                   ? n.ink
                   : widget.outline
                   ? Palette.clear
+                  : disabled
+                  ? n.card
                   : ink,
               border: Border.all(width: 2, color: ink),
             ),
@@ -67,7 +72,9 @@ class _Press extends State<PrimaryButton> {
                     ),
                   InkText(
                     widget.label,
-                    color: widget.google
+                    color: disabled
+                        ? n.muted
+                        : widget.google
                         ? Palette.black
                         : widget.outline
                         ? ink

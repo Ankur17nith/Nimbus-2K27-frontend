@@ -67,7 +67,7 @@ class Desk extends ConsumerWidget {
         for (final e in upcoming)
           GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () => context.push('/admin/events/new', extra: e),
+            onTap: () => context.push(editor(e)),
             child: Column(
               children: [
                 gap(e == upcoming.first ? 1 : 14),

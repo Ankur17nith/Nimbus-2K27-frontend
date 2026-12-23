@@ -190,9 +190,19 @@ class Campus
 
   @override
   Future<Event> saveEvent(Event event) async {
-    managed.removeWhere((e) => e.id == event.id);
-    managed.insert(0, event);
+    final index = managed.indexWhere((e) => e.id == event.id);
+    if (index < 0) {
+      managed.insert(0, event);
+    } else {
+      managed[index] = event;
+    }
     return event;
+  }
+
+  @override
+  Future<Event> extendEvent(String id, String end) async {
+    final open = event(id);
+    return saveEvent(open.update(open.status, end: end));
   }
 
   @override

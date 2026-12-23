@@ -11,6 +11,7 @@ import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/admin/shell.dart';
 import 'package:nimbus/core/widgets/input.dart';
 import 'package:nimbus/core/widgets/avatar.dart';
+import 'package:nimbus/core/widgets/notice.dart';
 
 class Attendees extends ConsumerStatefulWidget {
   const Attendees(this.event, this.variant, {super.key});
@@ -22,7 +23,10 @@ class Attendees extends ConsumerStatefulWidget {
 
 class _Attendees extends ConsumerState<Attendees> {
   final search = TextEditingController();
-  int count = 7;
+
+  /// Rows revealed so far. Scrolling near the end reveals the next page.
+  static const pageSize = 20;
+  int count = pageSize;
   late bool loading =
       widget.variant.isEmpty || widget.variant.startsWith('loading');
   late bool fetching = widget.variant == 'fetch';
@@ -63,13 +67,28 @@ class _Attendees extends ConsumerState<Attendees> {
     ).showSnackBar(const SnackBar(content: Text('CSV preview ready')));
   }
 
+  void askFeedback(Event e) => notice(
+    context,
+    'FEEDBACK\nFORM SENT.',
+    'Everyone who checked in to ${e.title} gets the feedback form.',
+    stamp: 'SENT',
+  );
+
+  List<Attendee> get results {
+    final query = search.text.trim().toLowerCase();
+    return records
+        .where((p) => '${p.name} ${p.roll}'.toLowerCase().contains(query))
+        .toList();
+  }
+
   Future<void> more() async {
+    if (loading || fetching || count >= results.length) return;
     setState(() => fetching = true);
     await Future<void>.delayed(const Duration(milliseconds: 1200));
     if (mounted) {
       setState(() {
         fetching = false;
-        count += 20;
+        count += pageSize;
       });
     }
   }
@@ -78,15 +97,12 @@ class _Attendees extends ConsumerState<Attendees> {
   Widget build(BuildContext context) {
     final n = context.n;
     final e = widget.event;
-    final query = search.text.trim().toLowerCase();
-    final results = records
-        .where((p) => '${p.name} ${p.roll}'.toLowerCase().contains(query))
-        .toList();
+    final results = this.results;
     final page = results.take(count);
     return Slip(
       backInset: 10,
       minHeight: 756,
-      children: [
+      header: [
         BackLink(() => back(context, manage(e)), inset: 10),
         const InkText('ATTENDEES', size: 36),
         gap(4),
@@ -96,9 +112,30 @@ class _Attendees extends ConsumerState<Attendees> {
           '',
           search,
           hint: 'Search name or roll no.',
-          onChanged: (_) => setState(() => count = 7),
+          onChanged: (_) => setState(() => count = pageSize),
         ),
-        gap(12),
+        gap(6),
+      ],
+      // Only the list scrolls. The buttons keep their place.
+      bottom: [
+        if (!loading && records.isNotEmpty) ...[
+          gap(10),
+          Caption('Showing ${page.length} of ${results.length}'),
+          gap(8),
+          PrimaryButton('ASK FOR FEEDBACK', () => askFeedback(e), height: 44),
+          gap(10),
+          SecondaryButton(
+            exporting ? 'EXPORTING ...' : 'EXPORT CSV',
+            exporting ? null : export,
+            height: 44,
+            color: n.ink,
+          ),
+          gap(6),
+        ],
+      ],
+      onEnd: more,
+      children: [
+        gap(6),
         if (loading)
           ShimmerController(
             reverse: widget.variant == 'loading2',
@@ -169,22 +206,11 @@ class _Attendees extends ConsumerState<Attendees> {
             ),
             const DashedDivider(),
           ],
-          gap(12),
-          Caption('Showing ${page.length} of ${results.length}'),
-          gap(8),
-          if (page.length < results.length)
-            SecondaryButton(
-              fetching ? 'LOADING NEXT 20 ...' : 'LOAD NEXT 20',
-              fetching ? null : more,
-              height: 44,
-            ),
-          gap(58),
-          SecondaryButton(
-            exporting ? 'EXPORTING ...' : 'EXPORT CSV',
-            exporting ? null : export,
-            height: 44,
-            color: n.ink,
-          ),
+          if (fetching) ...[
+            gap(12),
+            const Caption('LOADING MORE ...', center: true, bold: true),
+            gap(12),
+          ],
         ],
       ],
     );

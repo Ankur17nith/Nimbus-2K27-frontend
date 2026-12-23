@@ -31,6 +31,14 @@ String? timeError(String start, String end) {
   return null;
 }
 
+/// `1H 48M` from [now] until [end], or null when [end] has passed.
+String? timeLeft(String now, String end) {
+  final from = clockMinutes(now), to = clockMinutes(end);
+  if (from == null || to == null || to <= from) return null;
+  final left = to - from;
+  return '${left ~/ 60}H ${(left % 60).toString().padLeft(2, '0')}M';
+}
+
 /// `Sat 20 Dec`, the way events print their day.
 String dayLabel(DateTime date) => DateFormat('EEE d MMM').format(date);
 

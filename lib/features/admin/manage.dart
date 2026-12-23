@@ -10,6 +10,7 @@ import 'package:nimbus/data/app_data.dart';
 import 'package:nimbus/data/repositories/providers.dart';
 import 'package:nimbus/data/mock/fixtures.dart';
 import 'package:nimbus/data/models/models.dart';
+import 'package:nimbus/features/admin/event_time.dart';
 import 'package:nimbus/features/admin/shell.dart';
 import 'package:nimbus/core/widgets/avatar.dart';
 
@@ -58,9 +59,35 @@ class _Manage extends ConsumerState<Manage> {
     }
   }
 
+  void snack(String text) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  /// Picks a later closing time for check-in.
+  Future<void> extend(Event e) async {
+    final closes = parseTime(e.end) ?? TimeOfDay.now();
+    final minutes = (closes.hour * 60 + closes.minute + 30).clamp(0, 1439);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+      helpText: 'CHECK-IN CLOSES AT · NOW ${e.end}',
+      confirmText: 'EXTEND',
+      builder: pickerTheme,
+    );
+    if (picked == null || !mounted) return;
+    final end = timeLabel(context, picked);
+    if (timeError(e.end, end) != null) {
+      snack('Pick a time after ${e.end}.');
+      return;
+    }
+    await ref.read(adminRepositoryProvider).extendEvent(e.id, end);
+    await ref.read(appDataProvider.notifier).refresh();
+    if (mounted) snack('Check-in now closes at $end.');
+  }
+
   @override
   Widget build(BuildContext context) {
-    final e = widget.event;
+    final e = ref.watch(appDataProvider).find(widget.event.id) ?? widget.event;
+    final left = timeLeft(clock, e.end);
     final n = context.n;
     final path = manage(e);
     return Scaffold(
@@ -105,7 +132,7 @@ class _Manage extends ConsumerState<Manage> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Caption(
-                    'CLOSES ${e.end} · 1H 12M',
+                    'CLOSES ${e.end}${left == null ? '' : ' · $left'}',
                     bold: true,
                     color: n.ink,
                   ),
@@ -127,7 +154,7 @@ class _Manage extends ConsumerState<Manage> {
               Expanded(
                 child: SecondaryButton(
                   'EXTEND WINDOW',
-                  () => context.go('/admin/events?state=live'),
+                  () => extend(e),
                   height: 48,
                 ),
               ),

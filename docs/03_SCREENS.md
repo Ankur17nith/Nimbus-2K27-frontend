@@ -89,8 +89,8 @@ Frame size is 390 x 844. Skip the fake status bar and "SAMPLE DATA" in every fra
 
 ## Club admin app (MVP-2)  (`features/admin/`)
 
-Bottom tab bar on Desk/Events/Attendees screens: middle tab (boards position) opens **Attendees/Reports**;
-the last tab opens the student Profile; labels `REPORTS` and `PROFILE` are visible on `5:5428` (verify the complete set there).
+Bottom tab bar on Desk/Events/Attendees screens: `EVENTS`, `DESK` and `PROFILE`. This replaces the `REPORTS` tab in Figma.
+An upcoming event opens `EDIT EVENT` with its details filled in: `SAVE CHANGES`, plus `PUBLISH EVENT` for a draft.
 
 - `5:5428` Desk: header `CLUB DESK · ROBOTICS CLUB`, `DESK`, `Sat 20 Dec · 3 events this week`, `ADMIN` sticker, stats
   (`148 CHECK-INS`, `3 EVENTS`, `62 LIVE NOW`), live event card (`LIVE`, `Project Showcase`, venue/time, `checked in`, buttons
