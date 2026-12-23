@@ -9,3 +9,19 @@ class IsAdmin extends Notifier<bool> {
   bool build() => false;
   void set(bool value) => state = value;
 }
+
+final feedbackPromptedProvider =
+    NotifierProvider<FeedbackPromptedEvents, Set<String>>(
+      FeedbackPromptedEvents.new,
+    );
+
+class FeedbackPromptedEvents extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  bool markPrompted(String eventId) {
+    if (state.contains(eventId)) return false;
+    state = {...state, eventId};
+    return true;
+  }
+}

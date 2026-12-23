@@ -119,7 +119,7 @@ class _EventFeedbackSheetState extends State<EventFeedbackSheet> {
               else
                 Wrap(
                   spacing: 8,
-                  runSpacing: 8,
+                  runSpacing: 4,
                   children: [
                     for (final option in [...options, 'OTHERS'])
                       _ReviewOption(
@@ -183,8 +183,8 @@ class _RatingStar extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            InkText(
-              '★',
+            Icon(
+              selected ? Icons.star : Icons.star_border,
               size: 18,
               color: selected ? context.n.accent : context.n.muted,
             ),
@@ -219,7 +219,7 @@ class _ReviewOption extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: const BoxConstraints(minHeight: 40),
         child: Center(
           widthFactor: 1,
           child: Sticker(

@@ -19,6 +19,7 @@ import 'package:nimbus/features/events/day_strip.dart';
 import 'package:nimbus/features/events/event_row.dart';
 import 'package:nimbus/features/events/feedback.dart';
 import 'package:nimbus/core/theme/theme_mode.dart';
+import 'package:nimbus/data/session.dart';
 
 class Events extends ConsumerStatefulWidget {
   const Events(this.variant, {super.key});
@@ -32,7 +33,6 @@ class _Events extends ConsumerState<Events> {
   late List<Event> items = schedule.take(5).toList();
   bool loading = false;
   String variant = '';
-  final Set<String> feedbackQueued = {};
   bool feedbackDialogOpen = false;
   @override
   void initState() {
@@ -160,12 +160,16 @@ class _Events extends ConsumerState<Events> {
       if (event == null ||
           event.status != Status.ended ||
           !app.confirmed.contains(id) ||
-          !feedbackQueued.add(id)) {
+          ref.read(feedbackPromptedProvider).contains(id)) {
         continue;
       }
       feedbackDialogOpen = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) {
+          feedbackDialogOpen = false;
+          return;
+        }
+        if (!ref.read(feedbackPromptedProvider.notifier).markPrompted(id)) {
           feedbackDialogOpen = false;
           return;
         }
