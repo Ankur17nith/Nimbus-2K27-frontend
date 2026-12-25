@@ -119,14 +119,9 @@ void main() {
     expect(c.read(campusProvider).event('showcase').end, '1:00 PM');
   });
 
-  testWidgets('Attendees scroll under fixed buttons and feedback confirms', (
-    tester,
-  ) async {
+  testWidgets('Attendees scroll under fixed export button', (tester) async {
     await open(tester, '/admin/events/showcase/attendees');
-    final spots = {
-      for (final label in ['ASK FOR FEEDBACK', 'EXPORT CSV'])
-        label: tester.getTopLeft(find.text(label)),
-    };
+    final spots = {'EXPORT CSV': tester.getTopLeft(find.text('EXPORT CSV'))};
     final title = tester.getTopLeft(find.text('ATTENDEES'));
     expect(find.text('Showing 20 of 62'), findsOneWidget);
     for (int i = 0; i < 6; i++) {
@@ -140,10 +135,5 @@ void main() {
       expect(tester.getTopLeft(find.text(key)), value);
     }
     expect(tester.getTopLeft(find.text('ATTENDEES')), title);
-
-    await tap(tester, 'ASK FOR FEEDBACK');
-    expect(find.text('FEEDBACK\nFORM SENT.'), findsOneWidget);
-    await tap(tester, 'DONE');
-    expect(find.text('FEEDBACK\nFORM SENT.'), findsNothing);
   });
 }

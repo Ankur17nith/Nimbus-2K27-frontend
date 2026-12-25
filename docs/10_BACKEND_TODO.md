@@ -124,7 +124,7 @@ Done when: a student account cannot reach `/admin/desk`, a club account opens th
 | New or edit event (`admin/event_form.dart`) | `saveEvent` already goes through the repository. Show the server's error text if it refuses. Send the date as a real date, not the label `Sat 20 Dec`. Points per check-in is fixed at `+10`; make it a field if the backend allows other values. |
 | Live event (`admin/manage.dart`) | real checked-in count, expected count, close time and `1H 12M`. The two confirm dialogs already call `closeEvent`. Replace `The 62 students...` with the real count. **EXTEND WINDOW** calls `extendEvent`; the server must check the new time too. |
 | Dynamic QR (`admin/code_screen.dart`) | see step 8 |
-| Attendees (`admin/attendees.dart`) | real list and search. Replace the fake paging at lines 58 and 68. **ASK FOR FEEDBACK** only shows a confirmation: add an endpoint that sends the form, and show the popup after it succeeds. **EXPORT CSV** is simulated: ask the backend for a CSV link or build the file from the list and share it. |
+| Attendees (`admin/attendees.dart`) | real list and search. Replace the fake paging at lines 58 and 68. **EXPORT CSV** is simulated: ask the backend for a CSV link or build the file from the list and share it. |
 | Receipts after publish and end (`admin/receipt.dart`) | replace `TXN 0107`, `TXN 0108`, `640 points`, `240 codes shown` and the duration with server values |
 
 ## Step 7 — Student screens
