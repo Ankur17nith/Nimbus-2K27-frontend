@@ -37,12 +37,13 @@ class AdminHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Caption('CLUB DESK · ${ref.watch(clubProvider).toUpperCase()}'),
+      Caption(ref.watch(deskProvider)),
       gap(2),
       Row(
         children: [
           Expanded(child: InkText(title, size: 36)),
-          if (badge) const Sticker('ADMIN'),
+          if (badge)
+            Sticker(ref.watch(isAppTeamProvider) ? 'ADMIN' : 'ORGANISER'),
         ],
       ),
       gap(4),
@@ -75,6 +76,72 @@ Future<bool> attempt(
     messenger.showSnackBar(SnackBar(content: Text(failure(e))));
   }
   return false;
+}
+
+/// A row of choices with one of them on.
+class Segments extends StatelessWidget {
+  const Segments(
+    this.labels,
+    this.selected,
+    this.choose, {
+    super.key,
+    this.size = 14,
+  });
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> choose;
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    final n = context.n;
+    return Row(
+      children: [
+        for (final (i, label) in labels.indexed)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: i == selected,
+              child: GestureDetector(
+                onTap: () => choose(i),
+                child: Container(
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: i == selected ? n.ink : n.paper,
+                    border: Border.all(color: n.ink, width: 1.5),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: InkText(
+                      label,
+                      size: size,
+                      color: i == selected ? n.paper : n.ink,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Why a list did not load, and a button to try again.
+class Problem extends StatelessWidget {
+  const Problem(this.text, this.retry, {super.key});
+  final String text;
+  final VoidCallback retry;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      gap(65),
+      Caption(text, center: true),
+      gap(24),
+      SecondaryButton('TRY AGAIN', retry),
+    ],
+  );
 }
 
 /// How full an event is, or null when the club gave no expected number.

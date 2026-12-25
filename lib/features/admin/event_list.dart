@@ -1,12 +1,12 @@
 import 'package:nimbus/data/app_data.dart';
 import 'package:flutter/material.dart';
-import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
 import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nimbus/data/models/models.dart';
+import 'package:nimbus/data/session.dart';
 import 'package:nimbus/features/admin/shell.dart';
 import 'package:nimbus/features/admin/desk.dart';
 
@@ -56,7 +56,7 @@ class _AdminEvents extends ConsumerState<AdminEvents> {
 
   @override
   Widget build(BuildContext context) {
-    final n = context.n;
+    final team = ref.watch(isAppTeamProvider);
     final items = ref
         .watch(appDataProvider)
         .managed
@@ -81,30 +81,13 @@ class _AdminEvents extends ConsumerState<AdminEvents> {
           'EVENTS',
           '${ref.watch(appDataProvider).managed.length} in total',
         ),
-        Row(
-          children: [
-            for (int i = 0; i < 3; i++)
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => setState(() {
-                    filter = i;
-                    loading = false;
-                  }),
-                  child: Container(
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: filter == i ? n.ink : n.paper,
-                      border: Border.all(color: n.ink, width: 1.5),
-                    ),
-                    child: InkText(
-                      filters[i],
-                      color: filter == i ? n.paper : n.ink,
-                    ),
-                  ),
-                ),
-              ),
-          ],
+        Segments(
+          filters,
+          filter,
+          (i) => setState(() {
+            filter = i;
+            loading = false;
+          }),
         ),
         ConstrainedBox(
           constraints: BoxConstraints(minHeight: empty && !loading ? 264 : 494),
@@ -173,7 +156,8 @@ class _AdminEvents extends ConsumerState<AdminEvents> {
                         Caption(
                           filter == 1
                               ? 'Started ${e.time} · ${e.count} checked in'
-                              : '${e.day} · ${e.time} · ${filter == 2 ? '${e.count} checked in' : e.venue}',
+                              : '${e.day} · ${e.time} · ${filter == 2 ? '${e.count} checked in' : e.venue}'
+                                    '${team && e.club.isNotEmpty ? ' · ${e.club}' : ''}',
                         ),
                         gap(10),
                         const DashedDivider(),
