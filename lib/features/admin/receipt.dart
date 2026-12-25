@@ -65,13 +65,21 @@ class EventReceipt extends StatelessWidget {
             () => context.push(ended ? '$path/attendees' : '$path/qr'),
             height: 48,
           ),
+          if (ended) ...[
+            gap(10),
+            SecondaryButton(
+              'DECLARE WINNERS',
+              () => context.push('$path/winners'),
+              height: 48,
+            ),
+          ],
           gap(10),
           SecondaryButton(
             'BACK TO DESK',
             () => context.go('/admin/desk'),
             height: 48,
           ),
-          gap(114),
+          gap(ended ? 56 : 114),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

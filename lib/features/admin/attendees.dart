@@ -141,6 +141,15 @@ class _Attendees extends ConsumerState<Attendees> {
             height: 44,
             color: n.ink,
           ),
+          if (e.status == Status.ended) ...[
+            gap(8),
+            SecondaryButton(
+              'WINNERS',
+              () => context.push('${manage(e)}/winners'),
+              height: 44,
+              color: n.ink,
+            ),
+          ],
           gap(6),
         ],
       ],
@@ -182,10 +191,7 @@ class _Attendees extends ConsumerState<Attendees> {
             ),
           )
         else if (problem case final text?) ...[
-          gap(65),
-          Caption(text, center: true),
-          gap(24),
-          SecondaryButton('TRY AGAIN', () {
+          Problem(text, () {
             setState(() => loading = true);
             load();
           }),
