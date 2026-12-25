@@ -16,7 +16,6 @@ import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/admin/desk.dart';
 import 'package:nimbus/features/admin/event_time.dart';
 import 'package:nimbus/features/admin/shell.dart';
-import 'package:nimbus/core/paint/icons.dart';
 import 'package:nimbus/core/widgets/confirm.dart';
 import 'package:nimbus/core/widgets/input.dart';
 
