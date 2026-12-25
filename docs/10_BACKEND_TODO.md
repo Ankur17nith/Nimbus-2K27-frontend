@@ -133,6 +133,7 @@ Done when: a student account cannot reach `/admin/desk`, a club account opens th
 |---|---|
 | Events (`events/events.dart`) | The day strip shows `15` to `21` December. Build it from the current week. Replace `Sat 20 Dec`, `10:42 AM` (`today` and `clock` in `fixtures.dart`) with the device clock and server time. Replace `NIMBUS FEST` with the real festival tag or hide it. Replace `2 OF 5 DONE`, `+30 PTS`, `+70 PTS` with sums from the list. Replace `Saved 10:31 AM` with the real save time. |
 | Event row (`events/event_row.dart`) | `CHECKED IN 10:44 AM` becomes the check-in timestamp. `+10` becomes the event's points. |
+| Event feedback (`events/feedback.dart`) | Send the 1–10 rating, selected review options and any custom `Others` text to the server. |
 | Auto-scroll to the live event (`events/events.dart`, `followLive`) | works when the list changes. Make the list refresh when an event goes live: a timer or a push message that calls `refresh()`. |
 | Event details (`events/details.dart`) | `OPENS IN 2H 15M` is a fixed string: compute it from the start time. `ATTENDED 2:04 PM` becomes the check-in time. `6 SESSIONS`, `SESSION 5` and the series list come from `Event.sessions`. Load the event by id. |
 | Scanner (`scanner/capture.dart`, `scanner/camera.dart`) | send the scanned text to `CheckinRepository.scan` and map the answer. Delete the camera-free shortcut and the `outcome` and `allowed` switches on `Campus`. |
