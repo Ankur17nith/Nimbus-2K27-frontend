@@ -26,7 +26,9 @@ import 'package:nimbus/core/theme/theme_mode.dart';
 import 'package:nimbus/core/motion/motion.dart';
 import 'package:nimbus/core/motion/transitions.dart';
 import 'package:nimbus/core/widgets/tabs.dart';
+import 'package:nimbus/data/api/config.dart';
 import 'package:nimbus/data/app_data.dart';
+import 'package:nimbus/data/clock.dart';
 
 /// The event a route names, from the loaded app data.
 Event eventOf(Ref ref, String id) =>
@@ -34,8 +36,11 @@ Event eventOf(Ref ref, String id) =>
 
 final routerProvider = Provider<GoRouter>((ref) {
   final prefs = ref.watch(preferences);
+  final api = ref.watch(apiProvider);
   final router = GoRouter(
     initialLocation: '/launch',
+    // The server can end the session. The app then returns to sign-in.
+    refreshListenable: api?.session,
     redirect: (context, state) {
       final path = state.uri.path;
       if (path == '/launch' ||
@@ -43,7 +48,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           kDebugMode && path == '/dev/states') {
         return null;
       }
-      if (!(prefs.getBool('signed') ?? false)) return '/sign-in';
+      if (!(prefs.getBool('signed') ?? false) ||
+          api != null && api.session.value == null) {
+        return '/sign-in';
+      }
       if (path.startsWith('/admin') && !ref.read(isAdminProvider)) {
         return '/events';
       }
@@ -190,15 +198,15 @@ String variant(GoRouterState state) =>
 String stateFor(String? value, {required bool release}) =>
     value == null || release && !appStates.contains(value) ? '' : value;
 
-class EventPage extends StatefulWidget {
+class EventPage extends ConsumerStatefulWidget {
   const EventPage(this.event, this.state, {super.key});
   final Event event;
   final String state;
   @override
-  State<EventPage> createState() => _Details();
+  ConsumerState<EventPage> createState() => _Details();
 }
 
-class _Details extends State<EventPage> {
+class _Details extends ConsumerState<EventPage> {
   late bool loading = widget.state.isEmpty;
   @override
   void initState() {
@@ -210,14 +218,23 @@ class _Details extends State<EventPage> {
     }
   }
 
+  /// The event as the server last sent it. A link may carry an older copy.
+  Event get event {
+    final given = widget.event;
+    final latest = ref.watch(appDataProvider).find(given.id);
+    if (latest?.startsAt == null) return given;
+    return latest!.markedAt != null ? latest.update(Status.attended) : latest;
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
     duration: Motion.beat,
     child: Details(
-      widget.event,
+      event,
       () => context.canPop() ? context.pop() : context.go('/events'),
       () => context.push('/scan?id=${widget.event.id}'),
       variant: loading ? 'loading' : widget.state,
+      now: ref.watch(nowProvider)(),
       key: ValueKey(loading),
     ),
   );
