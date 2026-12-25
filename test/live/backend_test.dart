@@ -101,6 +101,74 @@ void main() {
       contains('8,WELL_ORGANISED;OTHERS,"More, please"'),
     );
 
+    // The app team works on every club's events and on accounts.
+    final team = await signIn('admin@nimbus.local');
+    expect(team.session.value!.appTeam, isTrue);
+    expect(club.session.value!.appTeam, isFalse);
+    final office = ApiRepository(team);
+    expect(
+      (await office.bootstrap()).managed.map((e) => e.id),
+      contains(event.id),
+    );
+    final guest = (await desk.guests(event.id)).single;
+    expect(await desk.winners(event.id), isEmpty);
+    await desk.declareWinners(
+      event.id,
+      [
+        [guest.id],
+      ],
+      equal: false,
+      replace: false,
+    );
+    expect((await desk.winners(event.id)).single.points, 45);
+    await desk.declareWinners(
+      event.id,
+      [
+        [guest.id],
+      ],
+      equal: false,
+      replace: true,
+    );
+
+    final won = await office.account(guest.id);
+    final bonus = won.entries.firstWhere(
+      (e) => e.reason == 'winner bonus' && e.reversible,
+    );
+    await office.reversePoints(bonus.id);
+    expect((await office.account(guest.id)).points, won.points - 45);
+    expect(await desk.winners(event.id), isEmpty);
+    await expectLater(
+      desk.reversePoints(won.entries.last.id),
+      throwsA(isA<ApiException>()),
+    );
+
+    final name = 'Test Club ${now.microsecondsSinceEpoch}';
+    await office.addClub(name);
+    var clubs = await office.clubs();
+    expect(clubs.last.name, name);
+    await office.moveClub(clubs.last.id, up: true);
+    clubs = await office.clubs();
+    final added = clubs[clubs.length - 2];
+    expect(added.name, name);
+
+    final second = (await office.accounts(
+      search: 'student2',
+      role: Role.student,
+    )).accounts.single;
+    await office.setRole(second.id, Role.organizer, clubId: added.id);
+    final promoted = await signIn('student2@nimbus.local');
+    expect(promoted.session.value!.admin, isTrue);
+    expect(promoted.session.value!.club, name);
+    await office.setActive(second.id, false);
+    await expectLater(
+      signIn('student2@nimbus.local'),
+      throwsA(isA<ApiException>()),
+    );
+    await office.setActive(second.id, true);
+    await office.setRole(second.id, Role.student);
+    await office.removeClub(added.id);
+    expect((await office.clubs()).map((c) => c.id), isNot(contains(added.id)));
+
     await student.renew();
     await phone.profile();
     await student.logout();
