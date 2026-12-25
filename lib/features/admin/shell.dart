@@ -3,7 +3,10 @@ import 'package:nimbus/core/theme/nimbus_theme.dart';
 import 'package:nimbus/core/theme/type.dart';
 import 'package:nimbus/core/theme/spacing.dart';
 import 'package:nimbus/core/widgets/ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nimbus/data/api/client.dart';
+import 'package:nimbus/data/session.dart';
 import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/core/widgets/tabs.dart';
 
@@ -26,15 +29,15 @@ class AdminShell extends StatelessWidget {
   );
 }
 
-class AdminHeader extends StatelessWidget {
+class AdminHeader extends ConsumerWidget {
   const AdminHeader(this.title, this.subtitle, {super.key, this.badge = false});
   final String title, subtitle;
   final bool badge;
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context, WidgetRef ref) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Caption('CLUB DESK · ROBOTICS CLUB'),
+      Caption('CLUB DESK · ${ref.watch(clubProvider).toUpperCase()}'),
       gap(2),
       Row(
         children: [
@@ -56,6 +59,26 @@ void back(BuildContext context, [String fallback = '/admin/desk']) {
     context.go(fallback);
   }
 }
+
+/// Runs [action] and shows why it failed. Returns whether it worked.
+Future<bool> attempt(
+  BuildContext context,
+  Future<void> Function() action,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await action();
+    return true;
+  } on ApiException catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(failure(e))));
+  } on StateError catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(failure(e))));
+  }
+  return false;
+}
+
+/// How full an event is, or null when the club gave no expected number.
+double? turnout(Event e) => e.expected == null ? null : e.count / e.expected!;
 
 String manage(Event e) => '/admin/events/${e.id}';
 String editor(Event e) => '${manage(e)}/edit';
