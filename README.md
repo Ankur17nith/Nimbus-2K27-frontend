@@ -2,7 +2,7 @@
 
 **Be there. Get counted.** Nimbus is a campus events and attendance app for NIT Hamirpur students.
 Students sign in with their college Google account, scan an event QR to mark attendance, earn points,
-and climb the club and student leaderboards. Club admins create events and run a rotating (dynamic) QR.
+and climb the club and student leaderboards. Club organisers create events and run a rotating (dynamic) QR.
 
 This repository contains the Flutter (Dart) app. Built with an `API_URL` it uses the Nimbus backend.
 Built without one it runs on made-up demo data, which needs no server.
@@ -126,7 +126,8 @@ The golden images are pixel comparisons, so a different Flutter version fails th
 |---|---|
 | Launch animation | Open the app. The logo grows into the sign-in or the Events tab. Swipe the app away from recents and open it again to see it again. |
 | Student | On the sign-in screen tap **Continue with Google**. You land on the Events tab. Try the Leaderboard and Profile tabs and the day strip. |
-| Club admin (demo) | On the sign-in screen, **press and hold the Nimbus logo**. You land on the club Desk. Create an event, publish it, open its QR, view attendees, end or cancel it. |
+| Club organiser (demo) | On the sign-in screen, **press and hold the Nimbus logo**. You land on the club Desk. Create an event, publish it, open its QR, view attendees, end or cancel it, and declare its winners. |
+| App team (demo) | On the sign-in screen, **double-tap the Nimbus logo**. The same tabs open, and the Desk also has users, roles, points and the club ranking. |
 | Check in | Tap **MARK ATTENDANCE** on the live event and allow the camera. Scan the QR from the admin's phone. One phone cannot scan its own screen, so use two phones. |
 | Theme | Profile > theme selector switches **PAPER** (light) and **CARBON** (dark). |
 | Log out | Profile > **LOG OUT**. This also leaves the admin Desk. |

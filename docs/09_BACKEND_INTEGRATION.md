@@ -26,6 +26,16 @@ the values inside an APK.
 6. iOS needs more: an iOS app in Firebase, its `FIREBASE_APP_ID`, and `GIDClientID` with its URL scheme in
    `ios/Runner/Info.plist`. This has not been done or tested.
 
+## Roles
+
+| Server role | In the app | Can do |
+|---|---|---|
+| `STUDENT` | student side | attend, earn points, give feedback |
+| `ORGANIZER` | club side, shown as ORGANISER | create and run the events of their club, declare winners |
+| `ADMIN` | the same club side for every club, shown as ADMIN | also users, roles, blocking, reversing points and the club ranking (`lib/features/team/`) |
+
+The app team are the admins. The first one is made on the server with `npm run seed:admin`. They make the others in the app.
+
 ## How it works
 
 | Part | File |
@@ -37,7 +47,7 @@ the values inside an APK.
 | Choice between API and demo data | `lib/data/repositories/providers.dart` |
 
 - Tokens are in secure storage. When the server ends the session, the app goes back to sign-in.
-- The role comes from the server. The long press on the logo works on demo data only.
+- The role comes from the server. The long press and double tap on the logo work on demo data only.
 - `StateError` means offline: the screens show their offline design. `ApiException` means the server refused: its message is shown.
 - Every tab reads `appDataProvider`. Call its `refresh()` after a change.
 - A scan is not stored while offline. The code dies after a few seconds, so the student has to scan again.
@@ -58,7 +68,7 @@ It creates events, so never point it at the real server. `flutter test` alone sk
 
 - No screen lets a student enter roll number, department and year (`PATCH /profile/me`). Until then the pass and the CSV have
   no roll number for new accounts.
-- No screen lets a club declare winners (`POST /points/events/:id/results`).
+- The Winners page has no way to say that two places tie. Equal share covers the case where every place ties.
 - The backend has no expected number of students and no event series. Those parts show on demo data only.
 - The `TXN` numbers are decoration.
 - The release build is signed with the debug key.
