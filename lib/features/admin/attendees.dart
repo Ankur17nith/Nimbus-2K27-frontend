@@ -11,7 +11,6 @@ import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/admin/shell.dart';
 import 'package:nimbus/core/widgets/input.dart';
 import 'package:nimbus/core/widgets/avatar.dart';
-import 'package:nimbus/core/widgets/notice.dart';
 
 class Attendees extends ConsumerStatefulWidget {
   const Attendees(this.event, this.variant, {super.key});
@@ -67,13 +66,6 @@ class _Attendees extends ConsumerState<Attendees> {
     ).showSnackBar(const SnackBar(content: Text('CSV preview ready')));
   }
 
-  void askFeedback(Event e) => notice(
-    context,
-    'FEEDBACK\nFORM SENT.',
-    'Everyone who checked in to ${e.title} gets the feedback form.',
-    stamp: 'SENT',
-  );
-
   List<Attendee> get results {
     final query = search.text.trim().toLowerCase();
     return records
@@ -122,8 +114,6 @@ class _Attendees extends ConsumerState<Attendees> {
           gap(10),
           Caption('Showing ${page.length} of ${results.length}'),
           gap(8),
-          PrimaryButton('ASK FOR FEEDBACK', () => askFeedback(e), height: 44),
-          gap(10),
           SecondaryButton(
             exporting ? 'EXPORTING ...' : 'EXPORT CSV',
             exporting ? null : export,
