@@ -16,6 +16,7 @@ import 'package:nimbus/data/models/models.dart';
 import 'package:nimbus/features/admin/desk.dart';
 import 'package:nimbus/features/admin/event_time.dart';
 import 'package:nimbus/features/admin/shell.dart';
+import 'package:nimbus/features/team/pick_club.dart';
 import 'package:nimbus/core/widgets/confirm.dart';
 import 'package:nimbus/core/widgets/input.dart';
 
@@ -48,6 +49,7 @@ class _EventForm extends ConsumerState<EventForm> {
   bool saving = false;
   @override
   void dispose() {
+    clubName.dispose();
     for (final c in values) {
       c.dispose();
     }
@@ -67,6 +69,10 @@ class _EventForm extends ConsumerState<EventForm> {
         ).showSnackBar(const SnackBar(content: Text('Fill all four fields.')));
         return;
       }
+    }
+    if (pickingClub && owner == null) {
+      snack('Choose the club that runs it.');
+      return;
     }
     final times = strings.last
         .split(RegExp('[–-]'))
@@ -90,7 +96,7 @@ class _EventForm extends ConsumerState<EventForm> {
       start,
       strings[1],
       day: strings[2],
-      club: edit?.club ?? ref.read(clubProvider),
+      club: edit?.club ?? owner?.name ?? ref.read(clubProvider),
       end: end,
       description: edit?.description ?? '',
       sessions: edit?.sessions ?? const [],
@@ -105,8 +111,9 @@ class _EventForm extends ConsumerState<EventForm> {
     try {
       final done = await attempt(
         context,
-        () async =>
-            saved = await ref.read(adminRepositoryProvider).saveEvent(event),
+        () async => saved = await ref
+            .read(adminRepositoryProvider)
+            .saveEvent(event, clubId: owner?.id),
       );
       if (!done) return;
     } on SavedAsDraft catch (e) {
@@ -231,33 +238,22 @@ class _EventForm extends ConsumerState<EventForm> {
   }.where((venue) => venue.isNotEmpty).toList();
 
   /// Small, standard or flagship: how many points the winners share.
-  Widget tiers() => Row(
-    children: [
-      for (final value in Tier.values)
-        Expanded(
-          child: Semantics(
-            button: true,
-            selected: value == tier,
-            child: GestureDetector(
-              onTap: () => setState(() => tier = value),
-              child: Container(
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: value == tier ? context.n.ink : context.n.paper,
-                  border: Border.all(color: context.n.ink, width: 1.5),
-                ),
-                child: InkText(
-                  value.name.toUpperCase(),
-                  size: 12,
-                  color: value == tier ? context.n.paper : context.n.ink,
-                ),
-              ),
-            ),
-          ),
-        ),
-    ],
+  Widget tiers() => Segments(
+    [for (final value in Tier.values) value.name.toUpperCase()],
+    tier.index,
+    (i) => setState(() => tier = Tier.values[i]),
+    size: 12,
   );
+
+  /// The app team creates events for any club, so it has to say which one.
+  late final bool pickingClub = edit == null && ref.read(isAppTeamProvider);
+  final clubName = TextEditingController();
+  ClubItem? owner;
+  Future<String?> chooseClub() async {
+    final club = await pickClub(context, ref);
+    if (club != null) owner = club;
+    return club?.name;
+  }
 
   Widget field(int i) => InputField(
     const ['EVENT TITLE', 'VENUE', 'DATE', 'TIME'][i],
@@ -278,7 +274,11 @@ class _EventForm extends ConsumerState<EventForm> {
   );
   @override
   Widget build(BuildContext context) {
-    final club = ref.watch(clubProvider);
+    final club = pickingClub
+        ? 'App team'
+        : edit?.club.isNotEmpty ?? false
+        ? edit!.club
+        : ref.watch(clubProvider);
     return Scaffold(
       body: Slip(
         backInset: 10,
@@ -302,6 +302,18 @@ class _EventForm extends ConsumerState<EventForm> {
             ],
           ),
           gap(12),
+          if (pickingClub) ...[
+            InputField(
+              'CLUB',
+              clubName,
+              picker: chooseClub,
+              pickerIcon: RotatedBox(
+                quarterTurns: 1,
+                child: glyph(Mark.next, context.n.ink, 17),
+              ),
+            ),
+            gap(8),
+          ],
           field(0),
           gap(8),
           field(1),
