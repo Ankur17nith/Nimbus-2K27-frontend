@@ -2,6 +2,10 @@ import 'package:nimbus/data/session.dart';
 import 'package:nimbus/features/admin/attendees.dart';
 import 'package:nimbus/features/admin/code_screen.dart';
 import 'package:nimbus/features/admin/manage.dart';
+import 'package:nimbus/features/admin/winners.dart';
+import 'package:nimbus/features/team/account_page.dart';
+import 'package:nimbus/features/team/accounts.dart';
+import 'package:nimbus/features/team/club_order.dart';
 import 'package:nimbus/features/admin/receipt.dart';
 import 'package:nimbus/features/admin/event_form.dart';
 import 'package:nimbus/features/admin/event_list.dart';
@@ -54,6 +58,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
       if (path.startsWith('/admin') && !ref.read(isAdminProvider)) {
         return '/events';
+      }
+      if (path.startsWith('/admin/team') && !ref.read(isAppTeamProvider)) {
+        return '/admin/desk';
       }
       return null;
     },
@@ -131,6 +138,30 @@ final routerProvider = Provider<GoRouter>((ref) {
           // The keyboard covers the buttons instead of squeezing the list.
           resize: false,
         ),
+      ),
+      screen(
+        '/admin/events/:id/winners',
+        (s) => AdminShell(
+          0,
+          Winners(eventOf(ref, s.pathParameters['id']!)),
+          resize: false,
+        ),
+        from: const Offset(1, 0),
+      ),
+      screen(
+        '/admin/team/users',
+        (_) => const AdminShell(1, Accounts(), resize: false),
+        from: const Offset(1, 0),
+      ),
+      screen(
+        '/admin/team/users/:id',
+        (s) => AccountPage(s.pathParameters['id']!),
+        from: const Offset(1, 0),
+      ),
+      screen(
+        '/admin/team/clubs',
+        (_) => const AdminShell(1, ClubOrder()),
+        from: const Offset(1, 0),
       ),
       // Features
       if (kDebugMode) screen('/dev/states', (_) => const StateGallery()),

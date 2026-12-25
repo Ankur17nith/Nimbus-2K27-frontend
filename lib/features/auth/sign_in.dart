@@ -15,6 +15,7 @@ class SignIn extends StatelessWidget {
     this.state = '',
     this.detail = '',
     this.loginAsAdmin,
+    this.loginAsAppTeam,
   });
   final VoidCallback login;
 
@@ -22,8 +23,9 @@ class SignIn extends StatelessWidget {
   final Session session;
   final DateTime now;
 
-  /// Demo data only. A long press on the logo signs in as a club admin.
-  final VoidCallback? loginAsAdmin;
+  /// Demo data only. A long press on the logo signs in as a club organizer,
+  /// a double tap as the app team.
+  final VoidCallback? loginAsAdmin, loginAsAppTeam;
   final String state;
 
   /// The refused account in the `rejected` state, or the reason in `error`.
@@ -49,7 +51,11 @@ class SignIn extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SignHeader(now, onLongPress: loginAsAdmin),
+              SignHeader(
+                now,
+                onLongPress: loginAsAdmin,
+                onDoubleTap: loginAsAppTeam,
+              ),
               gap(21),
               const DashedDivider(),
               gap(20),
@@ -149,15 +155,19 @@ class SignIn extends StatelessWidget {
 }
 
 class SignHeader extends StatelessWidget {
-  const SignHeader(this.now, {super.key, this.onLongPress});
+  const SignHeader(this.now, {super.key, this.onLongPress, this.onDoubleTap});
   final DateTime now;
-  final VoidCallback? onLongPress;
+  final VoidCallback? onLongPress, onDoubleTap;
   @override
   Widget build(BuildContext context) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      GestureDetector(onLongPress: onLongPress, child: const NimbusLogo(96)),
+      GestureDetector(
+        onLongPress: onLongPress,
+        onDoubleTap: onDoubleTap,
+        child: const NimbusLogo(96),
+      ),
       Text(
         'NO. 0000\n${dayLabel(now).toUpperCase()}\n${clockLabel(now)}',
         textAlign: TextAlign.right,

@@ -104,14 +104,22 @@ class Desk extends ConsumerWidget {
               ],
             ),
           ),
+        if (ref.watch(isAppTeamProvider)) ...[
+          gap(18),
+          const LeaderLine('APP TEAM', '', null, 12),
+          gap(10),
+          for (final (label, path) in const [
+            ('USERS, ROLES AND POINTS', '/admin/team/users'),
+            ('CLUB RANKING', '/admin/team/clubs'),
+          ]) ...[
+            SecondaryButton(label, () => context.push(path), height: 44),
+            gap(8),
+          ],
+        ],
         gap(30),
         const NewButton(),
         gap(18),
-        Caption(
-          '*** CLUB DESK · ${ref.watch(clubProvider).toUpperCase()} ***',
-          center: true,
-          bold: true,
-        ),
+        Caption('*** ${ref.watch(deskProvider)} ***', center: true, bold: true),
       ],
     );
   }

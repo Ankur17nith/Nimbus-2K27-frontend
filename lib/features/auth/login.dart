@@ -28,9 +28,11 @@ class _Login extends ConsumerState<Login> {
   String detail = personalEmail;
   Session? session;
 
-  Future<void> login({bool admin = false}) async {
+  Future<void> login({bool admin = false, bool appTeam = false}) async {
     if (state.isEmpty || state == 'offline') {
-      ref.read(campusProvider).admin = admin;
+      ref.read(campusProvider)
+        ..admin = admin
+        ..appTeam = appTeam;
     }
     if (state == 'rejected') {
       setState(() => state = '');
@@ -49,6 +51,7 @@ class _Login extends ConsumerState<Login> {
       if (!mounted) return;
       // The role comes from the sign-in result, not from the screen.
       ref.read(isAdminProvider.notifier).set(result.admin);
+      ref.read(isAppTeamProvider.notifier).set(result.appTeam);
       setState(() {
         session = result;
         state = 'success';
@@ -90,6 +93,9 @@ class _Login extends ConsumerState<Login> {
     now: ref.watch(nowProvider)(),
     loginAsAdmin: ref.watch(apiProvider) == null
         ? () => login(admin: true)
+        : null,
+    loginAsAppTeam: ref.watch(apiProvider) == null
+        ? () => login(admin: true, appTeam: true)
         : null,
   );
 }

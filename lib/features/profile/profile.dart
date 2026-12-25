@@ -45,6 +45,7 @@ class _Profile extends ConsumerState<Profile> {
       return;
     }
     ref.read(isAdminProvider.notifier).set(false);
+    ref.read(isAppTeamProvider.notifier).set(false);
     await ref.read(preferences).setBool('signed', false);
     await ref.read(authRepositoryProvider).logout();
     if (mounted) {
