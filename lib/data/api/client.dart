@@ -100,6 +100,10 @@ class ApiClient {
   Future<Json> patch(String path, Json body) async =>
       await _call('PATCH', path, body: body) as Json;
 
+  Future<Json> put(String path, Json body) async =>
+      await _call('PUT', path, body: body) as Json;
+  Future<Json> delete(String path) async => await _call('DELETE', path) as Json;
+
   /// For the endpoints that sign in or out.
   Future<Json> auth(String path, Json body) async =>
       await _call('POST', '/auth/$path', body: body, signedIn: false) as Json;
@@ -220,6 +224,7 @@ class ApiClient {
       email: user['email'] as String,
       name: user['name'] as String? ?? '',
       admin: user['redirectTo'] == 'admin_dashboard',
+      appTeam: user['role'] == 'ADMIN',
       club: club?['name'] as String? ?? '',
       clubId: club?['id'] as String?,
     );

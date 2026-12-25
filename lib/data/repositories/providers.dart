@@ -40,6 +40,9 @@ final feedbackRepositoryProvider = Provider<FeedbackRepository>(
 final adminRepositoryProvider = Provider<AdminRepository>(
   (ref) => ref.watch(_apiRepository) ?? ref.watch(campusProvider),
 );
+final appTeamRepositoryProvider = Provider<AppTeamRepository>(
+  (ref) => ref.watch(_apiRepository) ?? ref.watch(campusProvider),
+);
 final qrRepositoryProvider = Provider<QrRepository>((ref) {
   final api = ref.watch(apiProvider);
   return api == null ? ref.watch(campusProvider).codes : ApiQr(api);

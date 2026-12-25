@@ -29,6 +29,7 @@ const demoSession = (
   email: collegeEmail,
   name: 'Aarav Sharma',
   admin: false,
+  appTeam: false,
   club: club,
   clubId: null,
 );
@@ -142,13 +143,13 @@ const clubs = [
   'Quiz Club',
 ];
 const checkedIn = [
-  (name: 'Aarav Sharma', roll: '22BCS045', time: '10:44 AM'),
-  (name: 'Meera K.', roll: '22BEC012', time: '10:44 AM'),
-  (name: 'Rohan T.', roll: '23BCS101', time: '10:43 AM'),
-  (name: 'Ishita B.', roll: '22BME077', time: '10:43 AM'),
-  (name: 'Kabir S.', roll: '23BEE020', time: '10:42 AM'),
-  (name: 'Ananya R.', roll: '22BCS118', time: '10:41 AM'),
-  (name: 'Dev P.', roll: '22BEC064', time: '10:40 AM'),
+  (id: '22BCS045', name: 'Aarav Sharma', roll: '22BCS045', time: '10:44 AM'),
+  (id: '22BEC012', name: 'Meera K.', roll: '22BEC012', time: '10:44 AM'),
+  (id: '23BCS101', name: 'Rohan T.', roll: '23BCS101', time: '10:43 AM'),
+  (id: '22BME077', name: 'Ishita B.', roll: '22BME077', time: '10:43 AM'),
+  (id: '23BEE020', name: 'Kabir S.', roll: '23BEE020', time: '10:42 AM'),
+  (id: '22BCS118', name: 'Ananya R.', roll: '22BCS118', time: '10:41 AM'),
+  (id: '22BEC064', name: 'Dev P.', roll: '22BEC064', time: '10:40 AM'),
 ];
 const planned = [
   Event(
@@ -221,6 +222,7 @@ final guestList = <Attendee>[
   ...checkedIn,
   for (int i = checkedIn.length; i < 62; i++)
     (
+      id: 'guest-$i',
       name: students[i % students.length].name,
       roll: "23BCS${(120 + i).toString().padLeft(3, '0')}",
       time: "10:${(40 - i ~/ 6).toString().padLeft(2, '0')} AM",

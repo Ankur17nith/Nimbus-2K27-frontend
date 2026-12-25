@@ -14,6 +14,7 @@ class ApiRepository
         AttendanceRepository,
         FeedbackRepository,
         AdminRepository,
+        AppTeamRepository,
         BootstrapRepository {
   ApiRepository(this.api);
   final ApiClient api;
@@ -261,6 +262,7 @@ class ApiRepository
       for (final item in _items(data)) {
         final user = item['user'] as Json;
         guests.add((
+          id: user['id'] as String,
           name: user['name'] as String? ?? '',
           roll: user['rollNumber'] as String? ?? user['email'] as String,
           time: clockLabel(_time(item['markedAt'])),
@@ -272,7 +274,7 @@ class ApiRepository
   }
 
   @override
-  Future<Event> saveEvent(Event event) async {
+  Future<Event> saveEvent(Event event, {String? clubId}) async {
     String iso(DateTime time) => time.toUtc().toIso8601String();
     final body = {
       'title': event.title,
@@ -285,7 +287,7 @@ class ApiRepository
     final data = created
         ? await api.post('/events', {
             ...body,
-            'clubId': ?api.session.value?.clubId,
+            'clubId': ?clubId ?? api.session.value?.clubId,
           })
         : await api.patch('/events/${event.id}', body);
     final saved = data['event'] as Json;
@@ -319,4 +321,125 @@ class ApiRepository
   @override
   Future<String> attendanceCsv(String eventId) =>
       api.text('/events/$eventId/attendance/export');
+
+  @override
+  Future<List<Winner>> winners(String eventId) async {
+    final data = await api.get('/points/events/$eventId/results');
+    return [
+      for (final w in (data['winners'] as List).cast<Json>())
+        (name: w['name'] as String, points: w['amount'] as int),
+    ];
+  }
+
+  @override
+  Future<void> declareWinners(
+    String eventId,
+    List<List<String>> places, {
+    required bool equal,
+    required bool replace,
+  }) async {
+    final path = '/points/events/$eventId/results';
+    final ranked = places.length > 1 && !equal;
+    final body = {
+      'mode': places.length == 1
+          ? 'SOLO'
+          : equal
+          ? 'EQUAL'
+          : 'RANKED',
+      'winners': [
+        for (final (i, ids) in places.indexed)
+          {'userIds': ids, if (ranked) 'rank': i + 1},
+      ],
+    };
+    await (replace ? api.put(path, body) : api.post(path, body));
+  }
+
+  static Account _account(Json u) => (
+    id: u['id'] as String,
+    name: u['name'] as String? ?? '',
+    email: u['email'] as String,
+    roll: u['rollNumber'] as String? ?? '',
+    role: Role.values.byName((u['role'] as String).toLowerCase()),
+    active: u['isActive'] as bool,
+    club: (u['club'] as Json?)?['name'] as String? ?? '',
+  );
+
+  @override
+  Future<({List<Account> accounts, int total})> accounts({
+    String search = '',
+    Role? role,
+    int offset = 0,
+  }) async {
+    final data = await api.get(
+      '/admin/users?limit=50&offset=$offset'
+      '&search=${Uri.encodeQueryComponent(search)}'
+      '&role=${role?.name ?? ''}',
+    );
+    return (
+      accounts: _items(data).map(_account).toList(),
+      total: (data['pagination'] as Json)['total'] as int,
+    );
+  }
+
+  @override
+  Future<({Account account, int points, List<PointsEntry> entries})> account(
+    String id,
+  ) async {
+    final entries = <PointsEntry>[];
+    Json data;
+    do {
+      data = await api.get(
+        '/admin/users/$id/points?limit=100&offset=${entries.length}',
+      );
+      for (final e in _items(data)) {
+        final reason = (e['reason'] as String).replaceAll('_', ' ');
+        entries.add((
+          id: e['id'] as String,
+          amount: e['amount'] as int,
+          title: (e['event'] as Json?)?['title'] as String? ?? 'Points',
+          reason: reason,
+          at: _time(e['createdAt']),
+          reversible: e['reversible'] as bool,
+        ));
+      }
+    } while ((data['pagination'] as Json)['hasMore'] as bool);
+    return (
+      account: _account(data['user'] as Json),
+      points: data['totalPoints'] as int,
+      entries: entries,
+    );
+  }
+
+  @override
+  Future<void> setRole(String id, Role role, {String? clubId}) => api.patch(
+    '/admin/users/$id/role',
+    {'role': role.name.toUpperCase(), 'clubId': ?clubId},
+  );
+
+  @override
+  Future<void> setActive(String id, bool active) =>
+      api.patch('/admin/users/$id/status', {'isActive': active});
+
+  @override
+  Future<void> reversePoints(String entryId) =>
+      api.post('/points/$entryId/reverse', const {});
+
+  @override
+  Future<List<ClubItem>> clubs() async => [
+    for (final c in _items(await _board('clubs')))
+      (id: c['id'] as String, name: c['name'] as String),
+  ];
+
+  @override
+  Future<void> addClub(String name) =>
+      api.post('/leaderboards/clubs', {'name': name});
+
+  @override
+  Future<void> moveClub(String id, {required bool up}) => api.patch(
+    '/leaderboards/clubs/$id/move',
+    {'direction': up ? 'up' : 'down'},
+  );
+
+  @override
+  Future<void> removeClub(String id) => api.delete('/leaderboards/clubs/$id');
 }

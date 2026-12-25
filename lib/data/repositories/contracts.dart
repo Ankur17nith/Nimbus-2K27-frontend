@@ -61,7 +61,8 @@ abstract interface class AdminRepository {
   /// Creates an event when its id is empty, or edits it. A draft stays hidden
   /// from students. [Status.live] publishes it. Returns it with its id.
   /// Throws [SavedAsDraft] when it was created but not published.
-  Future<Event> saveEvent(Event event);
+  /// [clubId] is for the app team, which creates events for any club.
+  Future<Event> saveEvent(Event event, {String? clubId});
 
   /// Moves the time check-in closes for a live event to [end], such as
   /// `1:00 PM`.
@@ -72,6 +73,49 @@ abstract interface class AdminRepository {
 
   /// The attendee list of [eventId] as a CSV file.
   Future<String> attendanceCsv(String eventId);
+
+  /// Who won [eventId], best first. Empty until the winners are declared.
+  Future<List<Winner>> winners(String eventId);
+
+  /// Gives the winners their points. [places] holds attendee ids, best place
+  /// first. Everyone in one place is a team and gets the full points of it.
+  /// With [equal] every place gets the same. [replace] takes back the points
+  /// of the winners declared before.
+  Future<void> declareWinners(
+    String eventId,
+    List<List<String>> places, {
+    required bool equal,
+    required bool replace,
+  });
+}
+
+/// What only the app team may do.
+abstract interface class AppTeamRepository {
+  /// One page of accounts by name, starting after [offset].
+  Future<({List<Account> accounts, int total})> accounts({
+    String search = '',
+    Role? role,
+    int offset = 0,
+  });
+
+  /// An account with all its points, newest first.
+  Future<({Account account, int points, List<PointsEntry> entries})> account(
+    String id,
+  );
+
+  /// The account has to sign in again after a change. An organizer runs the
+  /// events of the club [clubId].
+  Future<void> setRole(String id, Role role, {String? clubId});
+  Future<void> setActive(String id, bool active);
+
+  /// Takes back the points of one entry. This cannot be undone.
+  Future<void> reversePoints(String entryId);
+
+  /// Clubs in the order of the leaderboard.
+  Future<List<ClubItem>> clubs();
+  Future<void> addClub(String name);
+  Future<void> moveClub(String id, {required bool up});
+  Future<void> removeClub(String id);
 }
 
 /// What the QR screen shows at one moment. [label] is the short code printed

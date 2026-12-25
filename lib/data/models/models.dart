@@ -17,14 +17,46 @@ typedef LeaderEntry = ({String name, int points});
 
 /// One check-in and the moment it was recorded.
 typedef Attendance = ({DateTime at, String name, String venue});
-typedef Attendee = ({String name, String roll, String time});
+typedef Attendee = ({String id, String name, String roll, String time});
 
-/// Who signed in. The backend decides [admin]; the app never guesses it.
+/// A student and the bonus they won at an event.
+typedef Winner = ({String name, int points});
+
+/// What an account may do. An organizer runs the events of a club. An admin is
+/// a member of the app team and can change everything.
+enum Role { student, organizer, admin }
+
+/// An account as the app team sees it. [club] is empty when it has none.
+typedef Account = ({
+  String id,
+  String name,
+  String email,
+  String roll,
+  Role role,
+  bool active,
+  String club,
+});
+
+/// One line of a student's points. Only a [reversible] one can be taken back.
+typedef PointsEntry = ({
+  String id,
+  int amount,
+  String title,
+  String reason,
+  DateTime at,
+  bool reversible,
+});
+typedef ClubItem = ({String id, String name});
+
+/// Who signed in. The backend decides the role; the app never guesses it.
+/// [admin] opens the club side, for organizers and the app team. [appTeam] adds
+/// the pages that only the app team may use.
 /// [club] is empty when the account belongs to no club.
 typedef Session = ({
   String email,
   String name,
   bool admin,
+  bool appTeam,
   String club,
   String? clubId,
 });

@@ -21,7 +21,7 @@ class CurrentSession extends Notifier<Session?> {
   }
 }
 
-/// True while a club admin is signed in. The sign-in result sets it and
+/// True while an organizer or the app team is signed in. The sign-in result sets it and
 /// logging out clears it. The router reads it to guard the `/admin` routes.
 final isAdminProvider = NotifierProvider<IsAdmin, bool>(IsAdmin.new);
 
@@ -33,7 +33,26 @@ class IsAdmin extends Notifier<bool> {
   void set(bool value) => state = value;
 }
 
-/// The club the signed-in admin works for.
+/// True while a member of the app team is signed in. They see every club side
+/// page and the ones under `/admin/team`.
+final isAppTeamProvider = NotifierProvider<IsAppTeam, bool>(IsAppTeam.new);
+
+class IsAppTeam extends Notifier<bool> {
+  @override
+  bool build() =>
+      ref.watch(apiProvider) != null &&
+      (ref.watch(sessionProvider)?.appTeam ?? false);
+  void set(bool value) => state = value;
+}
+
+/// The line at the top of the club side pages.
+final deskProvider = Provider<String>(
+  (ref) => ref.watch(isAppTeamProvider)
+      ? 'APP TEAM · ALL CLUBS'
+      : 'CLUB DESK · ${ref.watch(clubProvider).toUpperCase()}',
+);
+
+/// The club the signed-in organizer works for.
 final clubProvider = Provider<String>((ref) {
   final club = ref.watch(sessionProvider)?.club ?? '';
   return club.isEmpty ? 'NIMBUS' : club;
