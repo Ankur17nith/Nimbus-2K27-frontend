@@ -66,8 +66,8 @@ It creates events, so never point it at the real server. `flutter test` alone sk
 
 ## Still open
 
-- No screen lets a student enter roll number, department and year (`PATCH /profile/me`). Until then the pass and the CSV have
-  no roll number for new accounts.
+- The server reads the roll number from the college email (`21bce001@nith.ac.in`). No screen lets a student enter department
+  and year (`PATCH /profile/me`), so the pass and the CSV do not have those for new accounts.
 - The Winners page has no way to say that two places tie. Equal share covers the case where every place ties.
 - The backend has no expected number of students and no event series. Those parts show on demo data only.
 - The `TXN` numbers are decoration.
